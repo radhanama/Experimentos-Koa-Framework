@@ -73,7 +73,45 @@ células da mesma amostra não mudam. Do passo 8 em diante a conta é sobre obra
 14. [x] **Baseline CSO Classifier** (sem LLM) nas mesmas 130 obras.
 15. [ ] **Votação**: lite ×3 com voto 2/3 contra forte ×1.
 16. [ ] **Custo em US$** por modelo/cenário (tokens enviados/recebidos × preço da API).
-17. [ ] **Prompt por modelo**: 3–4 variantes por modelo.
+17. [ ] **Prompt por modelo**: 3–4 variantes por modelo. Enquadramento (revisão de
+    24/10): cada modelo tem um **perfil de comportamento** e a instrução precisa compensar
+    o desvio dele. Não é só quantidade (fala demais / de menos): também apego à lista,
+    literalidade, carga por chamada, texto longo, erro de sentido e custo de raciocínio.
+    Analisar as variantes nesses eixos e preencher «prompt recomendado por modelo» em
+    `koa-modelos-fracos/PERFIS.md`.
+
+#### Protocolo: afinar numa amostra, validar em outra, só então rodar em escala
+
+Decisão de 24/10, 14h40, tomada **antes** de ver qualquer resultado da afinação. O fim a
+fim (passo 11) e a outra área (passo 18) só rodam com o prompt que cada modelo ganhou na
+afinação. Rodar a escala inteira com um prompt que não é o melhor daquele modelo mediria
+o prompt, não o modelo. A KB do 3.1-flash-lite/central que estava em curso termina e fica
+como ponto de comparação. O resto da fila foi suspenso.
+
+1. **Afinação** (`afinar.sh` → `cen_afinar.json`): amostra do Q3, 3 professores de CC × 40
+   obras, 120 obras, 98 delas com gabarito do autor. São 4 modelos (2.5-flash-lite,
+   3.1-flash-lite, 3.5-flash-lite, 3.5-flash) × 5 prompts (padrão, central, top3, literal,
+   conter) com `emb30`, mais os dois lite 3.x com central e literal **sem** lista
+   (`nenhum`). Todas as rodadas são da mesma data, e o padrão roda de novo junto, em vez
+   de vir do Q3.
+2. **Critério fixado antes** de ver os resultados:
+   - **elegível**: cobertura ≥ 0,90 das obras distintas;
+   - **primário**: `acerta` contra o autor (obra com ≥ 1 palavra-chave do autor achada,
+     limiar 0,75);
+   - **desempate** dentro do ruído (≤ 2pp): F1 de recall e precisão contra o autor; depois,
+     o menor custo em tokens de saída;
+   - **padrão por inércia**: o prompt de produção só é trocado se o vencedor ganhar por
+     mais de 2pp.
+3. **Validação** em amostra DIFERENTE: as 130 obras do Q4, com resumo. Vencedor contra
+   padrão, por modelo, medidos pelo núcleo dos fortes e pelo gabarito. Se a vantagem não
+   se repetir, fica o padrão.
+4. **Escala**: fim a fim (KBs de CC inteira) e Psicologia com o prompt validado de cada
+   modelo; votação (passo 15) e tese em pedaços (F5) também com o vencedor.
+
+Para o artigo: «Os prompts foram calibrados por modelo numa amostra de afinação; o
+critério de escolha foi fixado antes de os resultados serem conhecidos, e o prompt
+escolhido foi validado em amostra independente antes da execução em escala.» Isso também
+responde a uma objeção previsível: «o modelo fraco perdeu porque o prompt era do forte».
 18. [ ] **Outra área** (não-CC): repetir Q6 numa área sem CSO.
 19. [ ] **Ollama** (qwen2.5:3b/0.5b) — por último, amostra pequena; só se o usuário não vetar.
 

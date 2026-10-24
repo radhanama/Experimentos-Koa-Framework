@@ -989,6 +989,7 @@ alfa-sinucleína
 alfabetizacao crianca down
 alfabetizacao digital
 alfabeto manual em libras
+algae
 algan
 algan/gan
 algan/gan hemts
@@ -1127,6 +1128,7 @@ alocação de identidade de célula física
 alocação do root sequence index
 alocação e agendamento de unidades de resgate
 alocação rsi
+alpha-complex
 alpha-synuclein
 alpha zero
 alphabet and languages
@@ -1138,6 +1140,7 @@ alta dependabilidade
 alta velocidade
 alternative analysis
 alternative criteria
+alternative medicine
 alternative production plans
 alternative rna splicing
 alternative splicing
@@ -2980,6 +2983,7 @@ behavioral sciences
 behavioral synthesis
 behavioral patterns
 behaviors during covid-19 pandemic
+beidou
 beirut port explosion
 belief
 belief propagation
@@ -3277,6 +3281,7 @@ biorthogonal
 biosequence annotation
 biosequence processing systems
 biosphere
+biosynthesis
 biotax
 biotechnology
 biotecnologia ambiental
@@ -3335,9 +3340,11 @@ black hole attack
 black scholes model
 black-box optimization
 blackboard
+blast
 blast implementation
 blast processing
 blastp
+ble
 ble beacon
 ble technology
 ble technology tracking system
@@ -3550,6 +3557,7 @@ brain computer interface (bci)
 brain computer interfaces (bcis)
 brain machine interface
 brain signals
+brain tumor
 brain wave
 brain-computer interface
 brain-computer interface (bci)
@@ -4075,6 +4083,7 @@ características morfológicas radiculares
 características extraídas
 carbide tools
 carbides
+carbides according to their morphologies
 carbon
 carbon balance
 carbon dots
@@ -4098,6 +4107,7 @@ cardiac structures segmentation
 cardinalidade
 cardinality
 cardiology
+cardiomyocytes
 cardiovascular diseases
 cardiovascular system
 career entry competition
@@ -4207,6 +4217,7 @@ catamaran
 catamarã
 catboost
 catch block
+categorical analysis
 categorical equalizers
 categorical formalization
 categorical imputation
@@ -4737,6 +4748,7 @@ cisalhamento em sistemas granulares 3d
 cisc
 cisplatin
 cistos resistentes a drouagem
+citation
 citation extraction
 citation paths
 citation graph
@@ -5320,6 +5332,7 @@ collaborative optimization
 collaborative practices
 collaborative recommendation
 collaborative reference recommendation
+collaborative research portal
 collaborative software development
 collaborative softwares
 collaborative strategies design
@@ -6436,6 +6449,7 @@ consulta por conteudo
 consulta www
 consulta sql
 consultant performance
+consultants
 consultas de vizinho mais próximo
 consultas expandidas
 consultation room problems
@@ -6848,6 +6862,7 @@ coplanar waveguides
 copom minutes disclosure
 coppe technology space
 copper concentrates
+copper-nps
 copper-transporter gene
 coprocessor
 coprodução
@@ -6878,6 +6893,7 @@ core-shell nanoparticles
 core developers
 core network
 coresident
+cork
 corner detection
 corner detector
 corner point
@@ -7282,6 +7298,7 @@ cryptosystems
 crystal direction
 crystal lattices
 crystal oscillators
+crystal structure
 crystal whiskers
 crystal morphology
 crystalline index
@@ -9854,6 +9871,7 @@ drug discovery
 drug encapsulating molecules
 drug resistance
 drugs
+dry eye
 dry eye categorization
 dry trees
 drylands
@@ -9864,6 +9882,7 @@ ds1(2536)-k
 ds3 logic
 ds slam slam
 dsa
+dscep
 dsdm
 dsl
 dsp
@@ -10256,6 +10275,7 @@ educational strategy
 educational technologies
 educational technology
 educational technology centers
+educational television
 educational texts
 educational tool
 educational video gamification as a service
@@ -10444,6 +10464,7 @@ electrical impe dance tomography (eit)
 electrical impedance tomography
 electrical installation irregularity detection
 electrical losses
+electrical sector
 electrical studies
 electrical disturbance assessment
 electrical power systems
@@ -11078,6 +11099,7 @@ environmental economic valuation techniques
 environmental education
 environmental education project evaluation model
 environmental engineering
+environmental ethics
 environmental feasibility studies
 environmental impact
 environmental inspection
@@ -11191,6 +11213,7 @@ equivalent single-layered radial composite system
 equivalent static loads method
 equivalent layer approach
 equívocos
+er
 er logical stage modelling
 er-doped
 era
@@ -11514,6 +11537,7 @@ evaluating methods
 evaluation
 evaluation and registration methodology
 evaluation capacity building
+evaluation ethics
 evaluation index
 evaluation index system
 evaluation model
@@ -11855,6 +11879,7 @@ extracao caracteristicas
 extracao características
 extracao citacao
 extracao de conhecimento
+extracellular matrix
 extracting information
 extracting solutions
 extraction
@@ -11893,6 +11918,7 @@ eye tracking data
 eye tracking glasses
 eyetracking technology
 f color center emission
+f colour centre
 f region
 f-2 measure
 f. a. hayek
@@ -12637,6 +12663,7 @@ flaw characterization
 fleet management
 fleet operations
 fleet tracking
+fleet3d
 flexibacter
 flexibacteraceae
 flexibilidade
@@ -12793,6 +12820,7 @@ food prices
 food security
 food avoidance
 foot and knee movement
+football
 football match
 football match analysis
 foraging behaviors
@@ -12829,6 +12857,7 @@ foreground objects
 foreground regions
 foreground segmentation
 foreign currencies
+foreign exchange
 foreign exchange market
 foreign exchange portfolio
 foreign function interface
@@ -13299,6 +13328,7 @@ funções de forma exatas
 funções de transferência multidimensionais
 funções semivariograma
 funções de morese discretas
+furnace
 furnas educator program
 furniture
 furos em vigas
@@ -13750,6 +13780,7 @@ genetic marker
 genetic markers
 genetic material
 genetic method
+genetic models
 genetic network programming
 genetic operators
 genetic polymorphism
@@ -13898,6 +13929,7 @@ geometry super-resolution
 geometry driven compression
 geometry polyhedrica
 geomorphological features
+geomorphology modeling
 geophysical prospecting
 geopolitical entity
 geoprocessing
@@ -14305,6 +14337,7 @@ graph g
 graph grammar
 graph grammars
 graph knowledge-base
+graph laplacian
 graph layout
 graph matching
 graph matchings
@@ -14349,6 +14382,7 @@ graphic composition
 graphic design
 graphic design metrics
 graphic editor
+graphic engineering
 graphic industry
 graphic media
 graphic methods
@@ -15565,6 +15599,7 @@ hypothyroidism
 i
 i*
 i* diagnoses
+i-beam
 i-profiles
 i-sections
 i/o device driver
@@ -16173,6 +16208,7 @@ industrial investigation
 industrial maintenance
 industrial management
 industrial manipulators
+industrial parts
 industrial practices
 industrial production line
 industrial relations
@@ -16468,6 +16504,7 @@ insertion loss
 insertion of three-dimensional objects
 inserção adaptativa de elementos coesivos
 inserção de fraturas discretas
+inside
 insider attack
 insight communication
 insights
@@ -17483,6 +17520,7 @@ k-means clustering
 k-means clustering algorithm
 k-means clustering method
 k-means method
+k-mer
 k-nearest neighbor
 k-nearest neighbor classifier
 k-nearest neighbors
@@ -17701,6 +17739,7 @@ labeling scheme
 labelled deduction
 lablua
 labo 8221
+labor
 labor force
 labor market
 laboratorios
@@ -18177,6 +18216,7 @@ lif-lidar
 life cycle analysis
 life long learning
 life on the screen
+life table
 life-long learning
 life-times
 lifecycle management
@@ -19228,6 +19268,7 @@ marine diesel-biodiesel-ethanol blends
 marine engines
 marine radar
 marine water
+marine water mapped
 marine biodiversity
 marine pollution
 marinha do brasil
@@ -19329,6 +19370,7 @@ mastan2
 master and doctoral training
 master plan
 master plan development
+master production schedule
 master surgical schedule problem
 master thesis
 master's and doctoral consolidation
@@ -20017,6 +20059,7 @@ mfcc
 mfi-transsw+
 mgh2
 mhealth
+mheg
 mheg standard objects interchange
 mhm1
 mhm method
@@ -20508,6 +20551,7 @@ mobile adhoc grids
 mobile crowd sensing
 mobile health
 mobile sensors
+mobilehealthnet
 mobilemedia
 mobilidade
 mobilidade de dados e codigo
@@ -20855,6 +20899,7 @@ molecular biology domain
 molecular biomarkers
 molecular computing
 molecular dynamics simulation
+molecular electronics
 molecular mechanisms
 molecular shape analysis
 molecular systems
@@ -25313,6 +25358,7 @@ power control schemes
 power controlled
 power distribution network
 power electric systems
+power flow
 power gains
 power grid simulation
 power harvesting
@@ -25326,6 +25372,7 @@ power method
 power networks
 power of a point
 power outage
+power quality
 power saving mechanism
 power state
 power supplies
@@ -26659,6 +26706,7 @@ quadratic-time algorithm
 quadratic motion paths
 quadratic outlines
 quadratura de smolyak
+quadrature
 quadrature amplitude modulation
 quadrature amplitude modulation (qam)
 quadrature phase shift keying
@@ -28319,6 +28367,7 @@ reutilização em sistemas de comunicação
 revelation
 revelation 5:1-8
 revenue
+revenue protection
 revenue sharing contracts
 revenue-sharing
 reverberant environment
@@ -29079,6 +29128,7 @@ scientific experiment management
 scientific information
 scientific initiation scholarships
 scientific issues
+scientific journals
 scientific knowledge
 scientific knowledge graphs
 scientific machine learning
@@ -29214,6 +29264,7 @@ secondary electrons
 secondary mirror
 secondary networks
 secondary paths
+secondary school examination
 secondary system
 secondary user
 secondary users
@@ -29670,6 +29721,7 @@ separation of duty
 separation of trimebutin
 separation performance
 separator vessel control
+separators
 separação de preocupações
 separável
 sepsis
@@ -30445,6 +30497,7 @@ skin color model
 skin color models
 skin detection
 skin effect
+skin lesion
 skin scraping
 skin zone permeability estimation
 skin-color detection
@@ -30587,8 +30640,10 @@ smartphone
 smartphone dependency
 smartphone-based
 smartphones
+smartsub
 smash
 sme
+smear layer-removal studies
 smear layer co site microscopy
 smeared and discrete approaches
 smell clusters
@@ -30945,6 +31000,7 @@ soil-conductor gap formation
 soil structure interaction
 soja
 solar cell efficiency
+solar power
 solar system
 solar energy generation
 solar panels energy generation
@@ -31666,6 +31722,7 @@ stereoscopic video
 stereoscopic vision
 stft
 sti
+sticker
 stiff equations
 stiffness
 stiffness identification
@@ -31728,6 +31785,7 @@ stochasticity
 stock exchange
 stock exchange competition
 stock indices
+stock investment
 stock market
 stock market forecasting and simulation
 stock market prediction
@@ -32068,6 +32126,7 @@ successive refinement
 suction bucket jackets
 suction cup
 sufficient conditions
+sugar cane cultivation
 sugar metabolism
 sugar metabolism pathways
 sugarcane
@@ -32651,6 +32710,7 @@ target tracking systems
 target trajectory
 target hypermedia authoring language
 tariff mode
+task analysis
 task duplication
 task graph
 task libraries
@@ -32672,8 +32732,10 @@ tasks
 tasks scheduling
 tasktype
 tate pairing
+tattoo
 tatuagens
 tautology
+tax
 tax collection analysis
 tax law
 tax rates
@@ -33275,6 +33337,7 @@ therapy
 thermafil
 thermafil system
 thermal annealing
+thermal dispatch
 thermal finite elements
 thermal image
 thermal images
@@ -33313,6 +33376,7 @@ thick samples
 thick-thin plate structures
 thickness measurement campaigns planning
 thin plate spline
+thin sections
 thing description
 think aloud
 think-aloud web searches
@@ -34063,6 +34127,7 @@ truth values
 truth-functionality
 truthful
 truthful mechanisms
+trypanosoma cruzi
 três décadas de pesquisa
 tse
 tsv
@@ -34847,6 +34912,7 @@ value-based reinforcement learning
 value sensitive design
 valuing swing options
 valve control
+valves
 valência verbal
 van der pol oscillator
 vanarsena
@@ -35504,6 +35570,7 @@ voice activity detectors
 voice aging
 voice anti-spoofing
 voice conversion
+voice disorders
 voice over internet protocol
 voice over internet protocol (voip)
 voice over ip
@@ -35587,6 +35654,7 @@ vírus zika
 w-ray
 w3c prov compliant data representation
 w shape profile indices
+wachspress
 wachspress finite elements
 wafer level packaging
 wag injectors
@@ -35831,6 +35899,7 @@ web services development process
 web services discovery
 web software
 web spam
+web template
 web testing tools
 web tool
 web traffic
@@ -35985,6 +36054,7 @@ wind farm
 wind flow
 wind forcing
 wind loads
+wind power
 wind power curtailment
 wind speed time series analysis
 wind turbine blades

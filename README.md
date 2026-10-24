@@ -49,6 +49,11 @@ execução, o modelo, a lista de candidatos do vocabulário, o corte do texto e 
   escritas pelos próprios autores no Lattes como gabarito.
 - **Piso de ruído medido.** O mesmo modelo, rodado 3 vezes, concorda ~0,68 por par; as
   métricas contra o autor variam ±2pp. Diferença menor que isso não é resultado.
+- **Prompt calibrado por modelo antes da escala.** Cada modelo é afinado numa amostra
+  pequena (`codigo/vm/afinar.sh`). O critério de escolha foi fixado antes de ver os
+  resultados: acerto contra o autor, com cobertura ≥ 0,90. O vencedor é validado em
+  outra amostra, e só então roda no corpus inteiro. O prompt de produção só é trocado
+  quando o vencedor ganha acima do ruído. Detalhes em `notas/artigo-modelos.md`, passo 17.
 - **Temperatura 0,2**, a de produção. Não usamos 0 para medir o sistema como ele roda.
 
 ## Atualizar

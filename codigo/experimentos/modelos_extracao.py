@@ -164,10 +164,16 @@ _ONTOLOGIA = ("Use os "
               "canônicos extraídos do título. ")
 _LITERAL = ("Use termos técnicos como aparecem no próprio título/resumo (em inglês), "
             "sem trocar por sinônimos de lista. ")
+# «conter»: para quem fala DEMAIS e copia a lista (2.5-flash-lite com ontologia grande):
+# número fixo como no top3 e a lista só vale quando o próprio texto trata do conceito.
+_SO_SE_NO_TEXTO = ("Use um item de 'conceitos_da_ontologia' SÓ se o próprio título/resumo "
+                   "tratar dele; senão, use o termo técnico do texto. Não acrescente conceitos "
+                   "da lista que o trabalho não menciona. ")
 VARIANTES = {
     "central": [(_SO_POUCO, _CENTRAL)],
     "top3": [(_SO_POUCO, _TOP3)],
     "literal": [(_SO_POUCO, _CENTRAL), (_ONTOLOGIA, _LITERAL)],
+    "conter": [(_SO_POUCO, _TOP3), (_ONTOLOGIA, _SO_SE_NO_TEXTO)],
 }
 
 
@@ -310,7 +316,7 @@ def main() -> int:
     ap.add_argument("--so-com-resumo", action="store_true")
     ap.add_argument("--resumo-min", type=int, default=0)
     ap.add_argument("--min-obras", type=int, default=10)
-    ap.add_argument("--prompt", default="padrao", choices=["padrao", "central", "top3", "literal"])
+    ap.add_argument("--prompt", default="padrao", choices=["padrao"] + sorted(VARIANTES))
     a = ap.parse_args()
 
     from configuracao import chaves_gemini
