@@ -1,0 +1,364 @@
+# -*- coding: utf-8 -*-
+"""Extração de papéis sob variação de MODELO, VOCABULÁRIO e TAMANHO DO TEXTO.
+
+Responde, sem juiz, as perguntas do artigo:
+
+* **modelo** — até onde um modelo mais fraco serve? (`--modelos`)
+* **vocabulário no contexto** — recuperar ~30 conceitos por embedding ajuda, ou
+  tanto faz mandar nada / mandar muito? (`--vocab`)
+* **tamanho do texto** — título só vs. título+resumo, e lote de 20/80/200
+  trabalhos por chamada: texto maior extrai pior? (`--texto`, `--lote`)
+
+Por que sem juiz: na nossa própria bateria o modelo-juiz muda o resultado mais
+que o sistema (±7pp de ruído, e o pódio inverte com a troca do juiz). Aqui as
+métricas são objetivas e a comparação é PAREADA — os mesmos professores, as
+mesmas obras, para todo modelo:
+
+  json_ok            a resposta era JSON parseável
+  cobertura          obras devolvidas ÷ obras DISTINTAS enviadas (o prompt exige todas;
+                     coautoria entre professores da amostra vai em dois lotes)
+  fatos              linhas Prolog produzidas
+  conceitos          conceitos distintos extraídos
+  controlados        conceitos que são do vocabulário CONTROLADO (CSO/VIVO)
+  papel_fora         papéis fora do catálogo (vira unmapped knowledge)
+  segundos           tempo de parede
+  jaccard_ref        concordância com o modelo de referência, por par (obra, conceito)
+
+Uso (dentro do contêiner):
+    python3 scripts/experimentos/modelos_extracao.py \
+        --modelos gemini-2.5-flash-lite,gemini-3.5-flash \
+        --amostra 6 --max-obras 40 [--vocab emb30] [--texto titulo+resumo] [--lote 80]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, "/app")
+
+LINHA = re.compile(r"^\s*([a-z_][\w]*)\s*\(\s*'([^']*)'\s*,\s*'([^']*)'\s*\)\s*\.")
+REF_PADRAO = "gemini-2.5-flash-lite"      # o gerador de produção, base da comparação
+
+
+def _driver():
+    from configuracao import neo4j_credenciais
+    from neo4j import GraphDatabase
+    uri, u, p = neo4j_credenciais()
+    return GraphDatabase.driver(uri, auth=(u, p))
+
+
+def amostra(driver, n_profs: int, max_obras: int, area: str,
+            so_resumo: bool = False, resumo_min: int = 0, min_obras: int = 10) -> list[dict]:
+    """Professores com mais obras na área, e as obras de cada um.
+
+    Determinístico (ordem por nome) para que toda condição veja o MESMO corpus.
+    `so_resumo`: só obras COM resumo — para a comparação título × título+resumo
+    não ser diluída pelos 93% que não têm resumo nenhum.
+    """
+    filtro = "AND coalesce(x.abstract,'') <> '' " if so_resumo else ""
+    if resumo_min:       # textos LONGOS: só aí cortar ou não o resumo faz diferença
+        filtro += "AND size(coalesce(x.abstract,'')) >= %d " % resumo_min
+    with driver.session() as s:
+        nomes = [r["nome"] for r in s.run(
+            "MATCH (p:Professor)-[:ATUA_EM]->(a:AreaAtuacao) WHERE a.area CONTAINS $A "
+            "AND NOT coalesce(p.situacao,'') IN ['DEMITIDO'] "
+            "MATCH (p)-[:PRODUZIU]->(x:Producao) WHERE x.titulo IS NOT NULL " + filtro +
+            "WITH p, count(x) AS n WHERE n >= $MIN "
+            "RETURN p.nome AS nome ORDER BY n DESC, p.nome LIMIT $N",
+            A=area, N=n_profs, MIN=min_obras)]
+        saida = []
+        for nome in sorted(nomes):
+            obras = s.run(
+                "MATCH (p:Professor {nome:$n})-[:PRODUZIU]->(x:Producao) "
+                "WHERE x.titulo IS NOT NULL " + filtro +
+                "RETURN coalesce(x.ontologyId, toString(id(x))) AS uid, x.titulo AS titulo, "
+                "coalesce(x.abstract,'') AS abstract "
+                "ORDER BY uid LIMIT $M", n=nome, M=max_obras).data()
+            if obras:
+                saida.append({"professor": nome, "obras": obras})
+    return saida
+
+
+def _candidatos_fixos(modo: str, driver, original):
+    """Substitui `embedding_candidates` conforme a condição de vocabulário.
+
+    A troca é em `ontologies.growth`, não no extrator: ele importa a função
+    DENTRO de `extract_professor_roles`, então um atributo no módulo dele não
+    seria visto.
+    """
+    if modo.startswith("emb"):
+        n = int(modo[3:] or 30)
+        return lambda texto, drv, top_n=30: original(texto, drv, top_n=n)
+    if modo == "nenhum":
+        return lambda texto, drv, top_n=30: []
+    if modo.startswith("grande"):
+        n = int(modo.split(":")[1]) if ":" in modo else 2000
+        with driver.session() as s:
+            rotulos = [r["l"] for r in s.run(
+                "MATCH (o:OntologyClass) WHERE o.label IS NOT NULL "
+                "RETURN o.label AS l ORDER BY o.label LIMIT $N", N=n)]
+        return lambda texto, drv, top_n=30: list(rotulos)
+    if modo in ("controlada", "tudo"):
+        # A ontologia INTEIRA no prompt — a alternativa ao embedding. Uma grafia
+        # por rótulo (o vocabulário tem «a_b» e «a b»).
+        filtro = "AND coalesce(o.grown,false) = false " if modo == "controlada" else ""
+        with driver.session() as s:
+            vistos, rotulos = set(), []
+            for r in s.run("MATCH (o:OntologyClass) WHERE o.label IS NOT NULL " + filtro +
+                           "RETURN o.label AS l ORDER BY o.label"):
+                chave = r["l"].lower().replace("_", " ").strip()
+                if chave and chave not in vistos:
+                    vistos.add(chave)
+                    rotulos.append(r["l"].replace("_", " "))
+        return lambda texto, drv, top_n=30: list(rotulos)
+    raise SystemExit("--vocab: use embN | nenhum | grande:N | controlada | tudo")
+
+
+def _cobertura_vocabulario(driver, conceitos: set[str]) -> tuple[int, int]:
+    """(existem no vocabulário, são do vocabulário CONTROLADO).
+
+    Controlado = nó que veio de uma ontologia de verdade (CSO, VIVO), isto é
+    `grown = false`; o resto foi crescido das próprias produções. O rótulo é
+    procurado nas duas grafias porque o vocabulário tem as duas
+    («genetic_algorithms» e «genetic algorithms»).
+    """
+    if not conceitos:
+        return 0, 0
+    q = ("UNWIND $C AS c MATCH (o:OntologyClass) "
+         "WHERE toLower(o.label) IN [toLower(c), toLower(replace(c,'_',' '))] %s "
+         "RETURN count(DISTINCT c) AS n")
+    with driver.session() as s:
+        existe = s.run(q % "", C=sorted(conceitos)).single()["n"]
+        contr = s.run(q % "AND coalesce(o.grown, false) = false",
+                      C=sorted(conceitos)).single()["n"]
+    return existe, contr
+
+
+def provedor_de(modelo: str) -> tuple[str, bool]:
+    """(provedor, precisa_de_chave) a partir do nome do modelo."""
+    return ("gemini", True) if modelo.startswith("gemini") else ("ollama", False)
+
+
+# Variante de prompt para modelos fracos: eles leem «extraia POUCO» ao pé da letra
+# e devolvem obras vazias. Pede o conceito CENTRAL primeiro, sempre presente.
+_SO_POUCO = ("Para títulos vagos ou genéricos, extraia POUCO "
+             "mas correto — nunca invente para preencher. ")
+_CENTRAL = ("Para CADA trabalho, o PRIMEIRO item da lista é o conceito CENTRAL — o tema "
+            "principal de que o trabalho trata; todo trabalho com título tem um, nunca "
+            "deixe a lista vazia. Depois dele, até 4 conceitos secundários (métodos, "
+            "domínios de aplicação) só se aparecerem no título/resumo; nunca invente. ")
+
+
+# «top3»: número FIXO de conceitos, em ordem de importância — tira do modelo a
+# decisão de quanto falar (o lite fala de menos, o 2.5-flash de mais).
+_TOP3 = ("Para CADA trabalho, liste de 1 a 3 conceitos, em ORDEM de importância (o "
+         "primeiro é o tema central); todo trabalho com título tem pelo menos um. ")
+# «literal»: conceitos com as palavras do próprio trabalho, sem puxar para a
+# ontologia — o mapeamento ao vocabulário fica todo para depois (resolve_or_grow).
+_ONTOLOGIA = ("Use os "
+              "'conceitos_da_ontologia' quando forem pertinentes; pode adicionar conceitos "
+              "canônicos extraídos do título. ")
+_LITERAL = ("Use termos técnicos como aparecem no próprio título/resumo (em inglês), "
+            "sem trocar por sinônimos de lista. ")
+VARIANTES = {
+    "central": [(_SO_POUCO, _CENTRAL)],
+    "top3": [(_SO_POUCO, _TOP3)],
+    "literal": [(_SO_POUCO, _CENTRAL), (_ONTOLOGIA, _LITERAL)],
+}
+
+
+def _variar_prompt(texto_prompt: str, variante: str) -> str:
+    if variante == "padrao":
+        return texto_prompt
+    corpo = json.loads(texto_prompt)
+    for velho, novo in VARIANTES[variante]:
+        if velho not in corpo["instrucao"]:     # prompt do extrator mudou
+            raise RuntimeError("variante %r: trecho a trocar não achado" % variante)
+        corpo["instrucao"] = corpo["instrucao"].replace(velho, novo)
+    return json.dumps(corpo, ensure_ascii=False)
+
+
+def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
+          lote: int, provider: str, api_key: str, prompt: str = "padrao",
+          guardar_linhas: bool = False) -> dict:
+    from app.instances import academic_role_extractor as ex
+    from ontologies import growth
+
+    os.environ["KOA_ENRICH_BATCH"] = str(lote)
+    original = growth.embedding_candidates
+    growth.embedding_candidates = _candidatos_fixos(vocab, driver, original)
+
+    # Quanto texto REALMENTE foi enviado: é o eixo da tabela de limites, e não
+    # dá para deduzir do lote (resumo varia, vocabulário varia).
+    tamanhos: list[int] = []
+    exemplos: list[str] = []
+    prompt_original = ex._build_prompt
+
+    # O extrator corta o resumo em 1.200 caracteres; para medir texto MAIOR (ou
+    # menor) o corte é refeito aqui, sobre os trabalhos que vão para o prompt.
+    corte = None if not texto.startswith("resumo:") else texto.split(":")[1]
+    integrais = {o["uid"]: o.get("abstract") or "" for d in dados for o in d["obras"]}
+
+    def _espiao(*a, **k):
+        if corte is not None:
+            trabalhos = a[3] if len(a) > 3 else k["trabalhos"]
+            for t in trabalhos:
+                inteiro = integrais.get(t["uid"], "")
+                if inteiro:
+                    t["resumo"] = inteiro if corte == "integral" else inteiro[:int(corte)]
+        texto_prompt = _variar_prompt(prompt_original(*a, **k), prompt)
+        tamanhos.append(len(texto_prompt))
+        if not exemplos:        # o prompt LITERAL da 1ª chamada, para o anexo do artigo
+            exemplos.append(texto_prompt)
+        return texto_prompt
+
+    ex._build_prompt = _espiao
+    ex.reset_unmapped()
+
+    # Tokens REAIS cobrados (usageMetadata do Gemini), para o custo em US$: o
+    # koa-framework chama a API por httpx e descarta esse bloco.
+    from koa.features.answer_enhancer import service as svc
+    uso = {"entrada": 0, "saida": 0, "raciocinio": 0}
+    post_original = svc.httpx.post
+
+    def _post(*a, **k):
+        resp = post_original(*a, **k)
+        try:
+            u = resp.json().get("usageMetadata") or {}
+            uso["entrada"] += int(u.get("promptTokenCount") or 0)
+            uso["saida"] += int(u.get("candidatesTokenCount") or 0)
+            uso["raciocinio"] += int(u.get("thoughtsTokenCount") or 0)
+        except Exception:
+            pass
+        return resp
+
+    svc.httpx.post = _post
+
+    pares, fatos, enviadas, t0 = set(), 0, 0, time.time()
+    distintas = {o["uid"] for d in dados for o in d["obras"]}
+    linhas_brutas: list[str] = []
+    uids_recebidos: set[str] = set()
+    for item in dados:
+        obras = []
+        for o in item["obras"]:
+            r = {"uid": o["uid"], "titulo": o["titulo"]}
+            if texto != "titulo" and o.get("abstract"):
+                r["abstract"] = o["abstract"]
+            obras.append(r)
+        enviadas += len(obras)
+        try:
+            linhas = ex.extract_professor_roles(
+                item["professor"], obras, driver,
+                provider=provider, api_key=api_key, model=modelo)
+        except Exception as exc:                      # modelo indisponível/recusa
+            print("    ! %s: %s" % (item["professor"][:28], str(exc)[:70]), flush=True)
+            continue
+        linhas_brutas.extend(linhas)
+        for ln in linhas:
+            m = LINHA.match(ln)
+            if m:
+                fatos += 1
+                uids_recebidos.add(m.group(2))
+                pares.add((m.group(2), m.group(3)))
+    growth.embedding_candidates = original
+    ex._build_prompt = prompt_original
+    svc.httpx.post = post_original
+
+    nao_mapeados = ex.unmapped_knowledge() or {}
+    conceitos = {c for _, c in pares}
+    no_vocab, controlados = _cobertura_vocabulario(driver, conceitos)
+    return {
+        "modelo": modelo, "vocab": vocab, "texto": texto, "lote": lote,
+        "prompt": prompt, "obras_enviadas": enviadas, "obras_com_fato": len(uids_recebidos),
+        "obras_distintas": len(distintas),
+        "cobertura": round(len(uids_recebidos) / len(distintas), 3) if distintas else 0.0,
+        "fatos": fatos, "conceitos": len(conceitos),
+        "no_vocab": no_vocab, "controlados": controlados,
+        "pct_controlado": round(controlados / len(conceitos), 3) if conceitos else 0.0,
+        "papel_fora": sum(len(v) for v in nao_mapeados.values()) if isinstance(nao_mapeados, dict) else 0,
+        "chamadas": len(tamanhos),
+        "prompt_chars_med": int(sum(tamanhos) / len(tamanhos)) if tamanhos else 0,
+        "prompt_chars_max": max(tamanhos) if tamanhos else 0,
+        "tokens_est_max": round(max(tamanhos) / 4) if tamanhos else 0,
+        "segundos": round(time.time() - t0, 1),
+        "tokens_entrada": uso["entrada"], "tokens_saida": uso["saida"],
+        "tokens_raciocinio": uso["raciocinio"],
+        "instrucao": json.loads(exemplos[0])["instrucao"] if exemplos else "",
+        "_prompt_exemplo": exemplos[0] if exemplos else "",
+        "_pares": sorted("%s|%s" % p for p in pares),
+        "_tam": {o["uid"]: len(o.get("abstract") or "") for d in dados for o in d["obras"]},
+        "_linhas": linhas_brutas if guardar_linhas else [],
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--modelos", default=REF_PADRAO)
+    ap.add_argument("--amostra", type=int, default=6)
+    ap.add_argument("--max-obras", type=int, default=40)
+    ap.add_argument("--area", default="Ciência da Computação")
+    ap.add_argument("--vocab", default="emb30")
+    ap.add_argument("--texto", default="titulo+resumo",
+                    help="titulo | titulo+resumo (corte do extrator, 1200) | resumo:N | resumo:integral")
+    ap.add_argument("--lote", type=int, default=80)
+    ap.add_argument("--ref", default=REF_PADRAO)
+    ap.add_argument("--saida", default="/tmp/modelos_extracao.json")
+    ap.add_argument("--so-com-resumo", action="store_true")
+    ap.add_argument("--resumo-min", type=int, default=0)
+    ap.add_argument("--min-obras", type=int, default=10)
+    ap.add_argument("--prompt", default="padrao", choices=["padrao", "central", "top3", "literal"])
+    a = ap.parse_args()
+
+    from configuracao import chaves_gemini
+    chave_gemini = chaves_gemini()[0]
+    driver = _driver()
+    dados = amostra(driver, a.amostra, a.max_obras, a.area, so_resumo=a.so_com_resumo,
+                    resumo_min=a.resumo_min, min_obras=a.min_obras)
+    total = sum(len(d["obras"]) for d in dados)
+    print("amostra: %d professores, %d obras | vocab=%s texto=%s lote=%d"
+          % (len(dados), total, a.vocab, a.texto, a.lote), flush=True)
+
+    linhas, ref_pares = [], None
+    for modelo in [m.strip() for m in a.modelos.split(",") if m.strip()]:
+        print("  → %s" % modelo, flush=True)
+        prov, precisa_chave = provedor_de(modelo)
+        r = rodar(modelo, dados, driver, vocab=a.vocab, texto=a.texto, lote=a.lote,
+                  provider=prov, api_key=chave_gemini if precisa_chave else "",
+                  prompt=a.prompt)
+        # Só a PRIMEIRA execução do modelo de referência vira referência — com o
+        # mesmo modelo repetido (piso de ruído), cada execução se comparava a si mesma.
+        if modelo == a.ref and ref_pares is None:
+            ref_pares = set(r["_pares"])
+        if ref_pares is not None:
+            p = set(r["_pares"])
+            uni = len(ref_pares | p)
+            r["jaccard_ref"] = round(len(ref_pares & p) / uni, 3) if uni else 0.0
+        linhas.append(r)
+        print("    fatos=%-5d conceitos=%-4d controlados=%-4d (%.0f%%) cobertura=%.2f papel_fora=%-3d %.0fs%s"
+              % (r["fatos"], r["conceitos"], r["controlados"], 100 * r["pct_controlado"],
+                 r["cobertura"], r["papel_fora"], r["segundos"],
+                 "  jaccard=%.2f" % r["jaccard_ref"] if "jaccard_ref" in r else ""), flush=True)
+        json.dump({"gerado_em": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                   "amostra": {"professores": len(dados), "obras": total,
+                               "area": a.area, "max_obras": a.max_obras},
+                   "condicao": {"vocab": a.vocab, "texto": a.texto, "lote": a.lote},
+                   "resultados": linhas}, open(a.saida, "w"), ensure_ascii=False, indent=1)
+
+    print("\n%-24s %6s %9s %11s %9s %8s %7s %6s" %
+          ("modelo", "fatos", "conceitos", "controlados", "cobertura", "tok_máx", "jaccard", "seg"))
+    for r in linhas:
+        print("%-24s %6d %9d %5d (%3.0f%%) %9.2f %8d %7s %6.0f"
+              % (r["modelo"][:24], r["fatos"], r["conceitos"], r["controlados"],
+                 100 * r["pct_controlado"], r["cobertura"], r["tokens_est_max"],
+                 ("%.2f" % r["jaccard_ref"]) if "jaccard_ref" in r else "—", r["segundos"]))
+    print("SALVO:", a.saida)
+    driver.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

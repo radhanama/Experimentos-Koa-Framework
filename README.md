@@ -1,0 +1,64 @@
+# Modelos mais fracos no KOA — material de reprodução
+
+Material do artigo sobre o uso de LLMs mais baratos na metodologia KOA (Seabra, 2026)
+aplicada ao QuemPUC: onde a qualidade cai, por quê, e como a instrução precisa mudar
+de um modelo para outro.
+
+> A. Seabra de Medeiros, *Constructing and Exploring Knowledge for Decision Support*,
+> tese de doutorado, PUC-Rio, 2026. Orientador: Sérgio Lifschitz; coorientador: Daniel Schwabe.
+
+## O que tem aqui
+
+| caminho | conteúdo |
+|---|---|
+| `ANEXOS.md` | **Anexos do artigo**, gerados dos arquivos: parâmetros fixos, cada prompt e cada variante, que prompt cada modelo recebeu em cada experimento, o perfil medido de cada modelo e os preços |
+| `PERFIS.md` | Perfil de comportamento de cada modelo e a instrução que compensa o desvio de cada um |
+| `COMANDOS.md` | O comando exato de cada experimento |
+| `prompts/` | Os prompts **inteiros** como vão para a API, em cada variante e modo de vocabulário, com professor e obras reais |
+| `dados/` | O resultado bruto de cada experimento (JSON), inclusive os pares (obra, conceito) de cada célula |
+| `codigo/experimentos/` | Os scripts dos experimentos |
+| `codigo/quempuc/` | O extrator do QuemPUC que os scripts instrumentam, e o commit de onde veio (`COMMIT`) |
+| `codigo/vm/` | Os scripts que encadearam as rodadas na VM, com todas as células |
+| `notas/artigo-modelos.md` | O caderno do experimento: método, resultados, leitura de cada passo, estado da arte |
+
+## Como reproduzir
+
+Os experimentos instrumentam o pipeline do QuemPUC sem mudá-lo: trocam, em tempo de
+execução, o modelo, a lista de candidatos do vocabulário, o corte do texto e a instrução
+(`modelos_extracao.rodar`). Para rodar de novo é preciso:
+
+1. **O QuemPUC** no commit de `codigo/quempuc/COMMIT`, com o contêiner de pé.
+2. **O grafo Neo4j** com os currículos Lattes dos docentes e a ontologia (CSO + VIVO +
+   conceitos crescidos). Os currículos são públicos, mas a carga é a do QuemPUC.
+3. **Uma chave da API Gemini** na variável de ambiente do contêiner (nunca em arquivo).
+4. Copiar `codigo/experimentos/*.py` para `/app/scripts/experimentos/` e rodar os comandos
+   de `COMANDOS.md`, um de cada vez.
+
+**Sem o grafo**, ainda dá para:
+- refazer toda a análise sobre `dados/` (`centralidade.py`, `posicao_lote.py`, `cascata.py`);
+- mandar os prompts de `prompts/` para qualquer modelo e comparar com os pares em `dados/`.
+
+**Custo de referência:** reextrair as 7.276 obras de Ciência da Computação com o
+2.5-flash-lite custou cerca de US$ 0,38 (556 mil tokens de entrada, 813 mil de saída).
+
+## Decisões de método
+
+- **Sem LLM-juiz.** Na nossa bateria, trocar o juiz muda o resultado mais do que trocar o
+  sistema (±7pp). As medidas são objetivas e pareadas: mesmas obras para todo modelo,
+  concordância por par (obra, conceito), núcleo dos modelos fortes, e palavras-chave
+  escritas pelos próprios autores no Lattes como gabarito.
+- **Piso de ruído medido.** O mesmo modelo, rodado 3 vezes, concorda ~0,68 por par; as
+  métricas contra o autor variam ±2pp. Diferença menor que isso não é resultado.
+- **Temperatura 0,2**, a de produção. Não usamos 0 para medir o sistema como ele roda.
+
+## Atualizar
+
+```bash
+./sincronizar.sh ../quempuc    # traz código, dados e notas; regenera ANEXOS.md
+```
+
+## Dados pessoais
+
+`dados/` e `prompts/` contêm nomes de docentes e títulos/resumos de produções, tirados
+dos currículos Lattes públicos. A tese do Antony e a proposta usada nos testes de texto
+longo **não** estão aqui; só os resultados.

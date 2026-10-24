@@ -1,0 +1,697 @@
+# Artigo — modelos mais fracos no KOA
+
+Estado vivo do experimento. Cada passo registra o que rodou, o número e o que conclui.
+Tese do artigo: **a metodologia KOA (Seabra, 2026) compra capacidade de modelo** — se a
+ancoragem ontológica e a execução simbólica carregam o raciocínio, um LLM barato basta,
+e isso é argumento de **custo**, além de explicabilidade. Citar: A. Seabra de Medeiros,
+*Constructing and Exploring Knowledge for Decision Support*, tese de doutorado, PUC-Rio, 2026.
+
+## Perguntas
+
+- **Q1** Vários modelos Gemini: a partir de que ponto a qualidade cai?
+- **Q2** O limite de contexto influencia? (tamanho do prompt por chamada)
+- **Q3** Reduzir a ontologia enviada por embedding ajuda? (vocabulário no contexto)
+- **Q4** Texto muito grande extrai pior? (título × título+resumo; lote grande)
+- **Q5** Quais etapas do processo — extração, busca — precisam de modelo melhor?
+- **Entregável:** tabela por modelo — que entrada aguenta, se precisa de embedding, qualidade, custo/tempo.
+
+Fora por ora: modelos locais (Ollama tem `qwen2.5:3b` e `qwen2.5:0.5b` prontos; rodar depois).
+
+## Escada de modelos
+
+`gemini-2.5-flash-lite` (produção) · `gemini-3.1-flash-lite` · `gemini-3.5-flash-lite` ·
+`gemini-2.5-flash` · `gemini-3.5-flash` · teto opcional `gemini-2.5-pro`.
+Não existem mais: 2.0 e 1.5 (aposentados pelo Google). `gemini-4-argon`: sem cota.
+
+## Método
+
+Métricas **sem juiz** (o juiz muda o resultado mais que o sistema — ±7pp, pódio invertido),
+comparação **pareada** (mesmas obras para todo modelo). Ferramentas:
+`scripts/experimentos/modelos_extracao.py` (uma condição) e `grade_modelos.py` (varredura).
+
+*Nota de cobertura (24/10, 2ª rodada)*: obras em coautoria entre professores da mesma
+amostra são enviadas duas vezes. Até o passo 7 a cobertura foi dividida pelos ENVIOS; as
+amostras têm 229/240, 114/120, 125/130 e 527/600 obras distintas, então as coberturas
+antigas estão subestimadas em ~5% (12% na de contexto, já corrigida). Comparações entre
+células da mesma amostra não mudam. Do passo 8 em diante a conta é sobre obras distintas.
+
+## Passos
+
+1. [x] **Banco de ensaio + piso de ruído** (24/10). Mesmo modelo, 240 obras, 3 execuções,
+   temperatura **0,2** (a de produção, fixada no `koa-framework`; corrigido em 24/10 — antes
+   constava 0): jaccard entre execuções **0,65–0,70** (pares obra×conceito); só **55%**
+   dos pares estáveis nas 3. Agregados estáveis: fatos 523–545, controlados 58–62%,
+   cobertura 0,91 nas três. ⇒ diferença de **qualidade agregada > ~4pp é sinal**;
+   concordância entre modelos se lê contra o **teto de ~0,68**, não contra 1,0.
+2. [x] **Q3 — vocabulário/embedding** (24/10, 29 min). Escada × {emb30, nenhum, grande:2000},
+   lote 80, 3 professores × 40 obras. Resultado e leitura em «Resultados — Q3».
+3. [x] **Q2/Q4 — contexto** (24/10, 45 min). 2 professores prolíficos × 300 obras, lotes
+   {25, 100, 300}. Resultado em «Resultados — contexto».
+4. [x] **Q4 — texto** (24/10). Título × título+resumo nas MESMAS 130 obras com resumo
+   (4 professores). Resultado em «Resultados — texto».
+5. [x] **Q5 — busca por etapa** (24/10, 2h47). Bateria de 34 perguntas, sem juiz, 13 rodadas.
+   Resultado em «Resultados — Q5».
+6. [x] **Tabela final** por modelo e respostas Q1–Q5 (abaixo). Dados brutos em
+   `docs/artigo-modelos-dados/`.
+7. [x] **Q6 — ideia central × prompt** (24/10). Ver «Resultados — Q6».
+
+### Segunda rodada (24/10 →) — um passo por vez, registrar resultado aqui
+
+8. [x] **Cenários** (F5 — tese picotada — na fila, `rodada4.sh`) (rodando na vm034, `cenarios.log`; JSONs `/tmp/cen_*.json` no contêiner):
+   F1 texto natural (título/300/1200/integral), F2 ontologia (nenhum/emb10–300/controlada/
+   tudo), F3 tese do Antony 1k→643k, F4 proposta da Luciana. Analisar e registrar.
+9. [x] **Posição no lote** (sem chamada nova): obras do fim do lote saem piores?
+   `grade_contexto.json`, ordem = uid ordenado dentro do professor.
+10. [x] **Gabarito dos autores**: contar obras com PALAVRAS-CHAVE nos XML do Lattes; se houver
+    volume, medir precisão/recall por modelo contra elas (casamento normalizado + embedding).
+11. [ ] **Fim a fim**: KB de um recorte (professores de CC da bateria) reconstruída com modelo
+    fraco (3.5-flash-lite/central) × produção → bateria de 34 sem juiz (intent/atoms/top3).
+12. [x] **Cascata** (FrugalGPT): lite extrai; obras com 0–1 conceito sobem ao forte. Custo ×
+    núcleo × controlados contra «tudo no forte».
+13. [x] **Recortar antes × mapear depois** (DNB): vocab nenhum + mapeamento por embedding ao
+    vocabulário controlado, por modelo, contra emb30/controlada.
+14. [x] **Baseline CSO Classifier** (sem LLM) nas mesmas 130 obras.
+15. [ ] **Votação**: lite ×3 com voto 2/3 contra forte ×1.
+16. [ ] **Custo em US$** por modelo/cenário (tokens enviados/recebidos × preço da API).
+17. [ ] **Prompt por modelo**: 3–4 variantes por modelo.
+18. [ ] **Outra área** (não-CC): repetir Q6 numa área sem CSO.
+19. [ ] **Ollama** (qwen2.5:3b/0.5b) — por último, amostra pequena; só se o usuário não vetar.
+
+> **Parado em 24/10, 11h30: os créditos pré-pagos da API Gemini acabaram** (HTTP 402
+> «prepayment credits are depleted»). O primeiro 402 aparece no meio da KB de controle
+> (2.5-flash-lite, `fim_a_fim.log` linha 67): ela saiu com cobertura de 0,05, e as KBs de
+> 3.5-lite e 3.1-lite saíram vazias. Os três `/tmp/kb_*.pl` do contêiner **não valem** e
+> precisam ser refeitos. `fim_a_fim.sh`, `rodada3.sh` e `rodada4.sh` foram interrompidos sem
+> gastar nada. Os passos 11, 15, 16, 17, 18 e o F5 esperam crédito novo. Ao retomar, rodar
+> de novo `fim_a_fim.sh` → `rodada3.sh` → `rodada4.sh`. O `rodada3.sh` espera o
+> `== FIM`, então tirar do `fim_a_fim.log` a linha de aborto ou apontar para log novo.
+
+## Resultados
+
+### Q3 — vocabulário no contexto (embedding × nada × ontologia grande)
+
+3 professores, 120 obras, lote 80, título+resumo. `controlados` = conceitos distintos do
+vocabulário controlado (CSO/VIVO), em número absoluto; `%ctr` é razão e **engana quando o
+volume desaba** (19 conceitos a 84% são 16 controlados). Prompt: ~2,8k tokens (emb30 / nada)
+e ~15k tokens (2.000 conceitos).
+
+| modelo | vocab | fatos | conceitos | controlados | %ctr | cobertura | seg |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | emb30 | 270 | 201 | 101 | 50% | 0,88 | 162 |
+| 2.5-flash-lite | nenhum | 305 | 241 | 115 | 48% | 0,91 | 116 |
+| 2.5-flash-lite | grande:2000 | 351 | 278 | **127** | 46% | **0,93** | 107 |
+| 3.1-flash-lite | emb30 | 97 | 19 | 16 | 84% | 0,73 | 22 |
+| 3.1-flash-lite | nenhum | 187 | 96 | 59 | 62% | 0,88 | 54 |
+| 3.1-flash-lite | grande:2000 | 185 | 52 | 34 | 65% | 0,93 | 39 |
+| 3.5-flash-lite | emb30 | 128 | 69 | 39 | 56% | 0,72 | 34 |
+| 3.5-flash-lite | nenhum | 177 | 95 | 59 | 62% | 0,87 | 40 |
+| 3.5-flash-lite | grande:2000 | 132 | 24 | 19 | 79% | 0,88 | 24 |
+| 2.5-flash | emb30 | 269 | 197 | 99 | 50% | 0,88 | 204 |
+| 2.5-flash | nenhum | 321 | 232 | 112 | 48% | 0,88 | 237 |
+| 2.5-flash | grande:2000 | 343 | 265 | 129 | 49% | 0,90 | 253 |
+| 3.5-flash | emb30 | 258 | 188 | 89 | 47% | 0,93 | 122 |
+| 3.5-flash | nenhum | 257 | 197 | 83 | 42% | 0,93 | 142 |
+| 3.5-flash | grande:2000 | 279 | 199 | 89 | 45% | 0,95 | 155 |
+
+Concordância com 2.5-flash-lite (emb30), contra o teto de ruído ~0,68: 2.5-flash **0,51** ·
+3.5-flash **0,39** · 3.5-flash-lite **0,18** · 3.1-flash-lite **0,06**.
+
+**Leitura.**
+1. **Reduzir a ontologia por embedding NÃO melhorou nenhum modelo.** Na família 2.5, mandar
+   2.000 conceitos (~15k tokens) deu MAIS conceitos controlados (101→127) e cobertura maior
+   (0,88→0,93) — acima do piso (cobertura era 0,91 constante nas 3 repetições). Nos *lite* novos,
+   a lista curta de 30 candidatos foi a PIOR condição (cobertura 0,72–0,73): o modelo se agarra
+   aos candidatos e pula obras. O embedding se justifica por **custo de tokens**, não por qualidade.
+2. **Sem efeito de limite de contexto nesta escala:** 2,8k → 15k tokens não degradou ninguém
+   (todos longe de 1M). O teste de contexto de verdade é a etapa 3.
+3. **Escada (prévia de Q1):** 2.5-flash-lite ≈ 2.5-flash em tudo (99–129 controlados, mesma
+   cobertura) com **metade do tempo** — o maior não compra nada. 3.5-flash tem a melhor cobertura
+   (0,93–0,95) mas menos conceitos controlados (83–89). O **ponto de quebra** são os *lite* das
+   gerações 3.x: rápidos (22–54 s) e esparsos — 16–59 controlados, concordância 0,06–0,18,
+   muito abaixo do teto; extraem pouco e outra coisa.
+4. Ressalva: «controlado» ≠ «correto». Esta etapa mede ancoragem e completude, não acerto do
+   conceito; o acerto entra na etapa 5 (busca) e no gabarito.
+
+### Q2/Q4 — contexto: lote de 25, 100 e 300 obras por chamada
+
+2 professores mais prolíficos de CC, 600 obras, vocabulário emb30, título+resumo. O lote
+define o tamanho do prompt: ~2,8k, ~6k e ~15k tokens (todos a ~1,5% do limite de 1M).
+*Correção (24/10, 2ª rodada)*: as 600 obras são **527 distintas** (coautorias entre os
+dois professores vão nos dois lotes); a cobertura abaixo é sobre as 527 — antes estava
+dividida por 600 e saía subestimada (0,83–0,88). As leituras relativas não mudam.
+
+| modelo | lote | tokens | fatos | conceitos | controlados | cobertura | seg |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | 25 | 2,8k | 1212 | 568 | 279 | 0,94 | 472 |
+| 2.5-flash-lite | 100 | 6,1k | 1471 | 726 | **329** | 0,99 | 387 |
+| 2.5-flash-lite | 300 | 14,9k | 1507 | 727 | 301 | 0,99 | **350** |
+| 3.5-flash | 25 | 2,8k | 1280 | 552 | 268 | 1,00 | 519 |
+| 3.5-flash | 100 | 6,1k | 1239 | 514 | 229 | 1,00 | 405 |
+| 3.5-flash | 300 | 14,9k | 947 | 340 | **165** | 1,00 | 287 |
+| 3.5-flash-lite | 25 | 2,8k | 656 | 201 | 123 | 0,82 | 127 |
+| 3.5-flash-lite | 100 | 6,1k | 662 | 134 | 88 | 0,91 | 85 |
+| 3.5-flash-lite | 300 | 14,9k | 322 | 17 | **15** | **0,55** | 38 |
+
+**Leitura.**
+1. **O limite anunciado (1M tokens) não é o limite útil.** A degradação começa duas ordens de
+   grandeza antes, e o ponto depende do modelo — é isso que entra na tabela final.
+2. **2.5-flash-lite é robusto até ~15k tokens**: cobertura 0,94→0,99 e mais conceitos
+   controlados com lote maior; o lote pequeno (25) é o PIOR (−5pp de cobertura, −15% de
+   controlados) e o mais lento. Para este modelo, juntar obras numa chamada ajuda.
+3. **3.5-flash mantém a cobertura (1,00) mas extrai mais raso** com texto grande: −38% de
+   conceitos controlados de 25 para 300 obras. Responde todas as obras, com menos em cada.
+4. **3.5-flash-lite desaba**: a partir de ~6k tokens perde profundidade e em ~15k responde
+   só metade das obras (cobertura 0,55) com 17 conceitos. Limite útil: lotes de ≤25 obras.
+5. Resposta a «texto muito grande extrai pior?»: **sim, mas não para todos** — o modelo mais
+   barato da família 2.5 é o mais tolerante; os maiores e os *lite* novos pioram.
+
+### Q4 — texto: só título × título+resumo
+
+As mesmas 130 obras, todas com resumo (média 1.088 caracteres, ~270 tokens por obra; o
+extrator corta em 1.200), lote 80, emb30. Única variável: mandar ou não o resumo.
+
+| modelo | só título: fatos · controlados · cobertura | título+resumo: fatos · controlados · cobertura | Δ controlados | seg (resumo) |
+|---|---|---|---|---|
+| 2.5-flash-lite | 314 · 116 · 0,95 | 553 · **190** · 0,96 | **+64%** | 282 |
+| 2.5-flash | 386 · 132 · 0,92 | 755 · **246** · 0,96 | **+86%** | 520 |
+| 3.5-flash | 295 · 89 · 0,96 | 380 · 119 · 0,96 | +34% | 200 |
+| 3.5-flash-lite | 169 · 73 · 0,76 | 225 · 65 · **0,91** | −11% | 46 |
+| 3.1-flash-lite | 138 · 41 · 0,75 | 204 · 43 · **0,90** | +5% | 46 |
+
+**Leitura.**
+1. **Mais texto por obra ajuda — muito — quando o modelo sabe usar.** Na família 2.5 o resumo
+   quase dobra os conceitos controlados (+64% e +86%). Isso confirma por medição o que a
+   seção de capacidade do documento de arquitetura dizia por argumento: o maior ganho
+   pendente da base é **cobrir os 93% de obras sem resumo**, não trocar de modelo.
+2. **Nos *lite* 3.x o resumo não acrescenta conhecimento**: só conserta a cobertura
+   (0,75 → 0,90). Eles respondem mais obras, mas não extraem mais em cada uma.
+3. **Texto «grande» por obra ≠ texto grande por chamada.** Aqui cada obra cresce ~15× (título
+   → título+resumo) e nenhum modelo piora; na etapa de contexto, o que derrubava os *lite* era
+   o NÚMERO de obras por chamada. O inimigo é a lista longa, não o texto longo.
+4. 2.5-flash com resumo é o mais rico (246), mas o 2.5-flash-lite entrega **77% disso na
+   metade do tempo** — o mesmo padrão das etapas anteriores.
+
+### Q5 — quais etapas da busca precisam de modelo melhor
+
+Bateria de 34 perguntas, KB de produção, sem juiz. Referência: `gemini-3.5-flash` em todas as
+etapas. Cada número é a **concordância com a referência**: mesma intenção, jaccard dos
+conceitos ancorados, jaccard do top-3 de pessoas. A referência rodada duas vezes dá o piso de
+ruído — só conta o que cair claramente abaixo dele.
+
+| rodada | intenção | conceitos | top-3 | zeros | seg |
+|---|---|---|---|---|---|
+| *referência × referência (ruído)* | 0,94 | 0,92 | 0,94 | 7 | 938 |
+| busca inteira em 2.5-flash-lite | 0,97 | 0,82 | 0,88 | 6 | **405** |
+| busca inteira em 3.1-flash-lite | 0,94 | 0,84 | 0,89 | 6 | **282** |
+| busca inteira em 3.5-flash-lite | 0,94 | 0,82 | 0,88 | 9 | **281** |
+| busca inteira em 2.5-flash | 0,91 | 0,82 | 0,86 | 7 | 806 |
+| só **extrair entidades** fraca (3.1-flash-lite) | 0,94 | 0,93 | 0,94 | 6 | 798 |
+| só **pessoa ou tema** fraca | 1,00 | 0,95 | 0,95 | 7 | 990 |
+| só **resolver o tema** fraca | 0,97 | **0,84** | **0,89** | 6 | 799 |
+| só **gerar a consulta** fraca | 1,00 | 0,95 | 0,97 | 7 | 805 |
+| só **executar a consulta** fraca | 1,00 | 0,92 | 0,93 | 7 | 946 |
+| só **evidência combinada** fraca | 1,00 | 0,98 | 1,00 | 7 | 904 |
+| só **explicar evidência** fraca | 1,00 | 0,95 | 0,96 | 7 | 857 |
+
+**Leitura.**
+1. **Na busca, o tamanho do modelo quase não importa.** Os quatro modelos, do maior
+   (2.5-flash) ao mais barato (3.x-lite), se afastam da referência na MESMA medida
+   (conceitos 0,82–0,84). O desvio é de «trocou de modelo», não de «trocou por um mais
+   fraco» — e os *lite* rodam a bateria **3 a 4× mais rápido**.
+2. **Uma única etapa responde por esse desvio: resolver o tema.** Com o modelo fraco só ali,
+   os conceitos caem para 0,84 — exatamente o desvio da busca inteira. As outras seis
+   etapas com LLM ficam dentro do ruído.
+3. **Gerar a consulta com o modelo fraco não muda nada** (0,95 / 0,97). A hipótese de que essa
+   seria a etapa exigente estava errada: o contrato estruturado (a consulta tem de caber no
+   TBox) e o executor simbólico seguram o modelo pequeno. É a tese do artigo medida.
+4. Ressalva: concordância com a referência não é acerto. Esta bateria mede estabilidade da
+   resposta; o acerto (precisão julgada, gabarito humano) é a próxima medição. E a etapa de
+   explicação vem depois do ranking — a qualidade do TEXTO dela não é medida aqui.
+
+### Passo 8 — cenários: tamanho do texto × quanto da ontologia vai no prompt
+
+`scripts/experimentos/cenarios.py`; dados `cen_texto.json`, `cen_ontologia.json`,
+`cen_tese.json`. Modelos: 2.5-flash-lite (produção), 3.5-flash-lite (fraco), 3.5-flash (forte).
+
+**F1 — texto natural de tamanhos diferentes.** 59 obras (10 professores de qualquer
+área) com resumo ≥2.000 caracteres (média ~2,6k); emb30. O extrator corta o resumo em
+1.200; aqui o corte é refeito para 300, 1.200 e o resumo inteiro.
+
+| modelo | só título | resumo 300 | resumo 1.200 (produção) | resumo inteiro |
+|---|---|---|---|---|
+| 2.5-flash-lite — conceitos/obra | 2,71 | 3,16 | 5,59 | 6,29 |
+| 2.5-flash-lite — controlados | 17 | 22 | 56 | 51 |
+| 3.5-flash — conceitos/obra | 2,67 | 3,00 | 3,28 | 3,24 |
+| 3.5-flash-lite — conceitos/obra | 1,41 (cob 0,79) | 1,72 | 1,97 | 2,10 |
+
+**Há teto por obra, e ele é do modelo**: o 3.5-flash para em ~3 conceitos/obra a partir
+de 300 caracteres; o 3.5-flash-lite em ~2; o 2.5-flash-lite continua subindo até ~6 e
+ganha pouco depois do corte de 1.200 (+0,7 conceito/obra, controlados iguais). O
+corte atual de 1.200 caracteres não está deixando qualidade na mesa.
+
+**F2 — quanto da ontologia mandar.** As 125 obras com resumo do Q4, resumo 1.200.
+`embN` = os N vizinhos por embedding (o limiar de similaridade do `growth` corta antes:
+emb300 só acrescenta ~1,6k tokens, não 300 rótulos); `controlada` = CSO+VIVO inteiras
+(~15 mil rótulos, **95k tokens** por chamada); `tudo` = + os crescidos (**224k tokens**).
+Medidas: controlados; núcleo dos fortes (acerta/confirm, como no Q6); gabarito dos
+autores nas 32 obras que o têm (rec/prec, limiar 0,75).
+
+| modelo | vocab | tokens/chamada | controlados | cob. | acerta núcleo | confirm | rec autor | prec autor |
+|---|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | nenhum | 10,7k | 195 | 1,00 | 1,00 | 0,86 | 0,50 | 0,40 |
+| 2.5-flash-lite | emb10 | 10,7k | 206 | 1,00 | 0,99 | 0,88 | 0,42 | 0,47 |
+| 2.5-flash-lite | emb30 | 10,8k | 188 | 1,00 | 0,98 | 0,91 | 0,48 | 0,40 |
+| 2.5-flash-lite | emb100 | 11,0k | 186 | 1,00 | 0,99 | 0,83 | 0,47 | 0,43 |
+| 2.5-flash-lite | controlada | **95k** | **331** | 1,00 | 0,98 | **0,59** | **0,56** | **0,27** |
+| 2.5-flash-lite | tudo | **224k** | 177 | **0,55** | 0,53 | 0,56 | 0,19 | 0,25 |
+| 3.5-flash-lite | nenhum | 10,7k | 79 | 0,99 | **0,72** | 0,71 | 0,26 | 0,41 |
+| 3.5-flash-lite | emb10 | 10,7k | 85 | 1,00 | 0,74 | 0,65 | 0,24 | 0,38 |
+| 3.5-flash-lite | emb30 | 10,8k | 51 | 0,88 | 0,49 | 0,54 | 0,26 | 0,49 |
+| 3.5-flash-lite | emb100 | 11,0k | 44 | 0,99 | 0,38 | 0,38 | 0,24 | 0,69 |
+| 3.5-flash-lite | controlada | 95k | 59 | **0,54** | 0,39 | 0,73 | 0,22 | 0,48 |
+| 3.5-flash-lite | tudo | 224k | 41 | **0,43** | 0,26 | 0,54 | 0,27 | 0,31 |
+| 3.5-flash | nenhum | 10,7k | 127 | 1,00 | 0,96 | 0,82 | 0,45 | 0,51 |
+| 3.5-flash | emb30 | 10,8k | 110 | 1,00 | 0,94 | 0,82 | 0,47 | 0,59 |
+| 3.5-flash | emb100 | 11,0k | 57 | 0,68 | 0,54 | 0,70 | 0,38 | 0,53 |
+| 3.5-flash | controlada | 95k | 130 | 1,00 | 0,79 | 0,66 | 0,40 | 0,49 |
+| 3.5-flash | tudo | 224k | 147 | 1,00 | 0,96 | 0,75 | 0,51 | 0,45 |
+
+(cobertura reescalada para as 125 obras distintas; a célula 3.5-flash/emb100 tem uma
+falha de chamada — cobertura 0,68 — e deve ser lida como ruído de API.)
+
+Leitura:
+1. **Mandar a ontologia controlada inteira (95k tokens, ~9× a entrada) não compensa**:
+   no 2.5-flash-lite dá +76% de «controlados» e o maior recall contra o autor (0,56),
+   mas a precisão cai de ~0,40–0,47 para 0,27 e a concordância com os outros modelos
+   de 0,91 para 0,59 — o modelo passa a **escolher rótulos da lista** em vez de dizer
+   do que a obra trata. «Mais conceitos controlados» não é «melhor».
+2. **Ontologia inteira + crescidos (224k) quebra o 2.5-flash-lite** (responde metade
+   das obras); o 3.5-flash aguenta 224k sem perder cobertura. Limite útil de lista no
+   prompt: 2.5-flash-lite ≤ ~100k tokens, 3.5-flash-lite ≤ ~11k, 3.5-flash ≥ 224k.
+3. **Embedding × nada**: para os fortes, empate dentro do ruído (núcleo 0,94–1,00; rec
+   autor 0,45–0,50). Para o 3.5-flash-lite, **nada ou só 10 vizinhos é melhor** que
+   30–100 (núcleo 0,72–0,74 × 0,38–0,49) — a lista longa o faz repetir rótulos dela. O
+   embedding serve para **economizar contexto**, e só com lista curta.
+4. Como o mapeamento ao vocabulário controlado acontece DEPOIS (`resolve_or_grow`), a
+   linha «nenhum» já é a estratégia do DNB (gerar livre, mapear depois) — ver passo 13.
+
+**F3 — um documento uma ordem de grandeza maior: a tese do Antony** (643 mil caracteres;
+cada corte enviado como UMA obra).
+
+| corte | 2.5-flash-lite emb30 | 2.5-flash-lite controlada | 3.5-flash emb30 | 3.5-flash-lite emb30 |
+|---|---|---|---|---|
+| 1k caracteres | 5 | 1 | 2 | 2 |
+| 4k | 7 | 6 | 3 | 3 |
+| 16k | 14 | 11 | 4 | 4 |
+| 64k (~17k tokens) | 17 | 17 | 5 | 5 |
+| 256k (~65k tokens) | 15 | 14 | 3 | **0** |
+| inteira (~150k tokens) | 31 | 14 | 5 | **0** |
+
+O 3.5-flash devolve, para a tese inteira, exatamente as ideias centrais —
+decision_support_systems, knowledge_construction, knowledge_representation,
+neurosymbolic_ai, ontological_support — **com o mesmo número de conceitos (≈5) para 4k
+ou 643k caracteres**. O 2.5-flash-lite vai a 15–31, com duplicatas e periferia
+(«architectural_knowledge_exploiting» duas vezes, «it_service_contracts», «bndes»).
+O 3.5-flash-lite devolve **vazio** a partir de ~65k tokens.
+
+Leitura:
+1. **Bate no teto, sim**: tratado como uma obra só, um documento de 643k caracteres
+   rende o mesmo que um de 16–64k. Texto 40× maior ≠ 40× mais conceitos — o modelo
+   resume. Para extrair o documento todo é preciso **picotar** (F5, na fila).
+2. **«Extrai menos mas pega a ideia central» é exatamente o 3.5-flash** com texto longo.
+3. O limite útil de TEXTO do 3.5-flash-lite (~17k tokens) é o mesmo do de LISTA
+   (~11k): o problema dele é tamanho de entrada, não o tipo.
+
+**F4 — segundo documento: a proposta de dissertação da Luciana** (21 mil caracteres,
+~7k tokens; agora com tokens reais da API):
+
+| corte | 2.5-flash-lite | 3.5-flash | 3.5-flash-lite |
+|---|---|---|---|
+| 1k | 3 | 2 | 2 |
+| 4k | 4 | 3 | 2 |
+| 16k | 19 | 5 | 4 |
+| inteira (21k) | 25 | 4 | 4 |
+| tokens saída / raciocínio (inteira) | 574 / 0 | 111 / **1.587** | 83 / 0 |
+
+Mesmo padrão da tese: o 3.5-flash fica em 4–5 conceitos centrais (on_dbtuning,
+tuning_method, spin, swrl, database_tuning); o 2.5-flash-lite vai a 25 com detalhe
+útil (allegrograph, dexter, tpc_h, materialized_view) **e erros de sentido**
+(«parameter_efficient_tuning», «fine_tuning_learning», «intelligent_tutoring_systems»:
+confunde *tuning* de banco de dados com ajuste fino de redes). Mais conceitos traz
+mais periferia e mais erro — o que o gabarito dos autores já mostrava (passo 10).
+Custo escondido: o 3.5-flash gasta ~14× mais tokens **raciocinando** do que respondendo,
+cobrados como saída.
+
+### Passo 9 — posição dentro do lote («lost in the middle»?)
+
+Sem chamada nova (`scripts/experimentos/posicao_lote.py` sobre `grade_contexto.json`,
+ordem em `ordem_contexto.json`). Só as 454 obras exclusivas de um professor (as em
+coautoria vão em dois lotes, em posições diferentes). Posição do lote em 5 faixas;
+cobertura por faixa (entre parênteses, a MESMA obra no lote de 25, controle):
+
+| modelo | lote | faixa 1 (início) | 2 | 3 | 4 | 5 (fim) |
+|---|---|---|---|---|---|---|
+| 2.5-flash-lite | 300 | 0,96 (0,95) | 1,00 (0,93) | 0,99 (0,90) | 1,00 (0,90) | 1,00 (0,99) |
+| 3.5-flash | 300 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+| 3.5-flash-lite | 100 | 0,90 (0,68) | 0,92 (0,78) | 0,86 (0,84) | 0,92 (0,82) | 0,88 (0,90) |
+| 3.5-flash-lite | 300 | 0,49 (0,82) | 0,50 (0,65) | 0,55 (0,79) | 0,48 (0,75) | 0,50 (0,95) |
+
+Conceitos por obra seguem o mesmo padrão (3.5-flash cai de 2,3 para 1,6 em todas as
+faixas por igual com lote 300).
+
+**Leitura.** **Não há efeito de posição** nesta tarefa: nem a curva em U de Liu et al.
+(2024), nem queda no fim do prompt (que indicaria saída truncada). Quando um modelo
+piora com lote grande, piora **igual em todas as posições**: o 3.5-flash-lite com 300
+obras pula ~metade delas espalhadas pelo lote todo, e o 3.5-flash fica mais raso em
+todas. O efeito é de **carga** (quantas obras por chamada), não de **onde** a obra está —
+reordenar o lote não resolveria; diminuir o lote, sim. Diferença para os benchmarks de
+agulha-no-palheiro: lá a informação útil é uma; aqui toda obra é «agulha».
+
+### Passo 10 — gabarito dos autores (palavras-chave do Lattes)
+
+O XML do Lattes traz `PALAVRAS-CHAVE` (até 6) por produção, escritas pelo próprio
+autor; a ingestão não as carrega. `scripts/experimentos/gabarito_autores.py construir`
+lê os zips dos 69 professores de CC com CV e casa por título normalizado:
+**4.289 de 8.478 produções (51%) têm palavras-chave do autor** — mas só 263 delas
+têm também resumo (quem tem resumo raramente tem palavra-chave, e vice-versa).
+
+Medida: o autor escreve em PT e o extrator em EN, então o casamento é por
+similaridade de embedding (o mesmo embedder da busca) ≥ limiar; calibrado à mão
+(`calibrar`): ≥0,75 os pares batem («Aprendizado por Reforço»↔reinforcement learning
+0,73; «Redes Neurais»↔neural networks 0,75; «Interpretação Sísmica»↔seismic
+interpretation 0,85); abaixo de ~0,70 aparecem vizinhos errados. Relato 0,75 (e 0,70
+entre parênteses; a ordem entre modelos não muda). `rec` = palavras do autor achadas
+entre os conceitos; `prec` = conceitos que batem com alguma palavra do autor (limite
+INFERIOR: o autor dá poucas palavras); `acerta` = obras com ≥1 palavra do autor achada.
+Denominador = todas as obras da amostra que têm gabarito (as não respondidas contam).
+
+**Piso de ruído** (2.5-flash-lite, mesmas 153 obras, 3 execuções): rec 0,270–0,279,
+prec 0,344–0,364, acerta 0,58–0,60 → diferenças de ~2pp são ruído.
+
+**Amostra do Q3** (98 obras com gabarito, quase todas só com título):
+
+| modelo | vocab | c/obra | rec | prec | acerta |
+|---|---|---|---|---|---|
+| 2.5-flash-lite | emb30 | 2,23 | 0,32 (0,41) | 0,38 (0,48) | 0,64 (0,74) |
+| 2.5-flash-lite | grande:2000 | 3,01 | 0,31 (0,43) | 0,29 (0,38) | 0,59 (0,72) |
+| 2.5-flash | emb30 | 2,26 | 0,29 (0,41) | 0,36 (0,48) | 0,62 (0,74) |
+| 3.5-flash | emb30 | 2,27 | 0,26 (0,38) | 0,33 (0,45) | 0,57 (0,72) |
+| 3.5-flash-lite | emb30 | 1,01 | 0,19 (0,27) | **0,53 (0,68)** | 0,43 (0,53) |
+| 3.5-flash-lite | nenhum | 1,51 | 0,25 (0,34) | 0,45 (0,58) | 0,59 (0,74) |
+| 3.1-flash-lite | emb30 | 0,90 | 0,13 (0,20) | 0,41 (0,52) | 0,34 (0,43) |
+| 3.1-flash-lite | nenhum | 1,62 | 0,24 (0,36) | 0,40 (0,56) | 0,57 (0,71) |
+
+**Amostra do Q4/Q6** (só 32 obras com resumo E gabarito — indicativo):
+
+| modelo / prompt | c/obra | rec | prec | acerta |
+|---|---|---|---|---|
+| 2.5-flash-lite / padrão | 3,72 | **0,52** | 0,45 | **0,94** |
+| 2.5-flash / padrão | 3,56 | 0,48 | 0,47 | 0,91 |
+| 3.5-flash / padrão | 3,16 | 0,46 | 0,49 | 0,91 |
+| 3.5-flash-lite / padrão | 2,00 | 0,34 | 0,59 | 0,81 |
+| 3.5-flash-lite / central | 1,41 | 0,30 | **0,69** | 0,78 |
+| 3.1-flash-lite / padrão | 1,91 | 0,21 | 0,34 | 0,53 |
+| 3.1-flash-lite / central | 2,25 | 0,26 | 0,35 | 0,63 |
+| 2.5-flash-lite / só título | 2,31 | 0,41 | 0,54 | 0,81 |
+
+**Leitura.**
+1. **Primeira medida de ACERTO (não de concordância) — e confirma a hierarquia**:
+   2.5-flash-lite ≥ 2.5-flash ≥ 3.5-flash > 3.5-flash-lite > 3.1-flash-lite em recall e
+   em «acerta». O modelo de produção (o mais barato da família 2.5) é o melhor também
+   contra o autor.
+2. **A hipótese «extrai menos mas acerta» vale para a PRECISÃO**: o 3.5-flash-lite tem
+   a maior precisão de todos (0,53–0,69 contra 0,33–0,49 dos fortes) — o pouco que
+   diz bate com o autor. O que ele perde é recall: acha ~60% do que os fortes acham.
+3. **Mais vocabulário no prompt = menos precisão** (2.5-flash-lite: 0,38 com emb30 →
+   0,29 com grande:2000): mais conceitos por obra, mais deles fora do que o autor diria.
+   Reforça que «mais conceitos controlados» (Q3) não é o mesmo que «melhor».
+4. **Para os lite 3.x, tirar o recorte por embedding ajuda contra o autor também**
+   (acerta 0,34→0,57 e 0,43→0,59 com «nenhum») — mesma direção do Q3.
+5. Resumo ajuda o forte (2.5-flash-lite rec 0,41→0,52 de só título para título+resumo).
+6. Limites: recall absoluto baixo (~0,3) porque palavra do autor nem sempre está no
+   título (e 93% das obras não têm resumo); amostra com resumo pequena (32).
+
+### Passo 12 — cascata (FrugalGPT): o barato extrai, o caso difícil sobe
+
+**Achado de preço que muda o desenho** (tabela oficial da API, out/2026, US$ por milhão
+de tokens entrada/saída): 2.5-flash-lite **0,10/0,40**; 3.1-flash-lite 0,25/1,50;
+3.5-flash-lite 0,30/2,50; 2.5-flash 0,30/2,50; 3.5-flash ~1,50/9,00 (fonte secundária;
+a página oficial não o lista). **O modelo de produção é o mais barato da escada** — os
+*lite* novos são mais fracos E 2,5–6× mais caros. «Modelo mais fraco» ≠ «mais barato»;
+uma cascata que comece num 3.x-lite não faz sentido. A cascata útil é 2.5-flash-lite → forte.
+
+Sem chamada nova (`scripts/experimentos/cascata.py`): na amostra do Q3 (114 obras, 98 com
+gabarito dos autores), as obras em que o 2.5-flash-lite devolveu ≤ k conceitos recebem
+os conceitos do modelo forte nas mesmas obras.
+
+| cascata | obras que sobem | rec autor | prec autor | acerta autor |
+|---|---|---|---|---|
+| só 2.5-flash-lite (referência) | 0% | 0,315 | 0,384 | 0,643 |
+| → 2.5-flash, k=0 (vazias) | 8% | 0,322 | 0,384 | 0,663 |
+| → 2.5-flash, k=1 | 10% | 0,326 | 0,387 | 0,673 |
+| → 2.5-flash, k=2 | 60% | 0,330 | 0,399 | 0,684 |
+| → 3.5-flash, k=1 | 10% | 0,326 | 0,377 | 0,673 |
+| 3.5-flash-lite → 2.5-flash-lite, k=1 | 68% | 0,315 | 0,402 | 0,673 |
+
+**Leitura.** A cascata ganha +2–3pp em «acerta» subindo 8–10% das obras — no limite do
+piso de ruído (~2pp). As obras em que o barato fica vazio são, em geral, difíceis para
+todos (títulos vagos, sem resumo): o forte acerta pouco mais nelas. Subir 60% das obras
+dá +4pp — sinal pequeno por um custo ~4× maior. Conclusão: **o 2.5-flash-lite sozinho já
+está perto do teto que o forte alcança nesta tarefa**; o retorno de qualidade está em dar
+mais texto às obras (resumo), não em modelo melhor. A cascata do FrugalGPT compensa
+quando há distância de qualidade entre os degraus — aqui, na extração, quase não há.
+
+### Passo 13 — recortar antes (embedding no prompt) × mapear depois (DNB)
+
+Não precisou de rodada nova: o extrator já mapeia DEPOIS todo conceito ao vocabulário
+(`resolve_or_grow` por embedding; o que não casa vira conceito crescido). Logo:
+`nenhum` = gerar livre + mapear depois (a estratégia do DNB na SemEval-2025);
+`embN` = recortar antes + mapear depois; `controlada` = a lista toda antes.
+Juntando Q3 (98 obras com gabarito, quase só título), F2 (125 obras com resumo, núcleo
++ 32 com gabarito) e passo 10:
+
+| modelo | melhor estratégia | evidência |
+|---|---|---|
+| 2.5-flash-lite | **empate** nenhum ≈ emb10–30; lista toda piora a precisão | núcleo 0,98–1,00 nas três; rec autor 0,48–0,50; prec 0,40–0,47 × 0,27 com a lista toda |
+| 3.5-flash | **empate** nenhum ≈ emb30 | núcleo 0,96 × 0,94; rec autor 0,45 × 0,47 |
+| 3.5-flash-lite | **mapear depois** (nenhum) ou recorte mínimo (emb10) | núcleo 0,72–0,74 × 0,49 (emb30); acerta autor (Q3) 0,59 × 0,43 |
+| 3.1-flash-lite | **mapear depois** (nenhum) | acerta autor (Q3) 0,57 × 0,34; controlados 59 × 16 |
+
+**Leitura.** Recortar a ontologia antes **não melhora a qualidade de nenhum modelo** e
+**piora a dos fracos**; o ganho do recorte é só de contexto (que, com ~10k tokens, já
+é pequeno). Para o modelo fraco, a ordem certa é a do DNB: deixar o LLM dizer do que
+a obra trata com as próprias palavras e mapear ao vocabulário depois, por embedding —
+um passo barato e determinístico (o lado simbólico de novo absorvendo trabalho do LLM).
+
+### Passo 14 — baseline sem LLM: CSO Classifier
+
+`scripts/experimentos/baseline_cso.py` (cso-classifier 4.0.1, Salatino et al. 2019;
+módulos sintático+semântico, sem enriquecimento por ancestrais), num ambiente à parte,
+nas mesmas obras. Custo: zero chamadas de API, ~2 min para 468 obras numa CPU ARM.
+
+Contra o gabarito dos autores (limiar 0,75; 0,70 entre parênteses):
+
+| amostra | sistema | c/obra | rec | prec | acerta |
+|---|---|---|---|---|---|
+| Q3, 98 obras (quase só título) | CSO Classifier | 2,34 | 0,17 (0,21) | 0,31 (0,41) | 0,40 (0,44) |
+| | 2.5-flash-lite emb30 | 2,23 | **0,32** (0,41) | **0,38** (0,48) | **0,64** (0,74) |
+| | 3.5-flash-lite emb30 | 1,01 | 0,19 (0,27) | 0,53 (0,68) | 0,43 (0,53) |
+| | 3.1-flash-lite emb30 | 0,90 | 0,13 (0,20) | 0,41 (0,52) | 0,34 (0,43) |
+| ruído, 153 obras | CSO Classifier | 2,61 | 0,16 (0,22) | 0,27 (0,38) | 0,38 (0,47) |
+| | 2.5-flash-lite (3 exec.) | 2,30 | **0,27** (0,36) | **0,35** (0,45) | **0,59** (0,69) |
+| Q4, 32 obras com resumo | CSO Classifier | **7,91** | 0,39 (0,50) | 0,27 (0,40) | 0,78 (0,88) |
+| | 2.5-flash-lite | 3,72 | **0,52** (0,63) | **0,45** (0,55) | **0,94** (1,00) |
+| | 3.5-flash-lite | 2,00 | 0,34 (0,39) | 0,59 (0,73) | 0,81 (0,88) |
+
+Contra o núcleo dos modelos fortes (Q4, 125 obras): CSO Classifier acerta o núcleo em
+0,67 das obras (3.5-flash-lite 0,65; 3.1-flash-lite 0,45; fortes ≥0,98) — mas o
+casamento ali é por rótulo normalizado e o CSO usa rótulos canônicos, o que o
+desfavorece; o gabarito dos autores (por embedding) é a comparação justa.
+
+**Leitura.**
+1. **O LLM barato de produção supera o baseline sem LLM com folga**: ~2× o recall
+   contra o autor só com título (0,32 × 0,17) e +16pp em «acerta» com resumo, com
+   precisão maior. O LLM se paga.
+2. **Os lite 3.x com o prompt padrão empatam com o CSO Classifier** (recall 0,13–0,19 ×
+   0,17; «acerta» 0,34–0,43 × 0,40) — com eles, o LLM não acrescenta nada sobre um
+   classificador gratuito. Só com prompt ajustado/sem recorte (Q6, passo 10) passam dele.
+3. Com resumo, o CSO Classifier dispara muitos conceitos (7,9 por obra) — recall sobe,
+   precisão cai; é o perfil oposto ao dos lite (poucos e precisos).
+
+### Q6 — extrair menos é extrair pior? Ideia central e prompt
+
+Pergunta levantada na revisão: um modelo que extrai MENOS pode ainda pegar a ideia
+central da obra. Medida sem juiz (`scripts/experimentos/centralidade.py`): o
+**núcleo** de uma obra = conceitos que ≥2 dos 3 modelos fortes (2.5-flash-lite,
+2.5-flash, 3.5-flash; prompt padrão) extraíram. `acerta` = obras em que o modelo
+pegou ≥1 conceito do núcleo; `recall` = fração do núcleo extraída; `confirm` =
+fração dos conceitos do modelo que algum forte também extraiu. Mesmas 130 obras
+com resumo do Q4. Rótulos normalizados (caixa, acento, plural, separador).
+
+Variante de prompt `central`: troca «para títulos vagos, extraia POUCO» por «o
+PRIMEIRO item é o conceito CENTRAL; toda obra tem um; depois até 4 secundários,
+nunca invente» (`modelos_extracao.py --prompt central`).
+
+| modelo / prompt | c/obra | acerta núcleo | recall núcleo | confirm | controlados |
+|---|---|---|---|---|---|
+| 2.5-flash-lite / padrão | 4,26 | 0,99* | 0,86* | 1,00* | 190 |
+| 2.5-flash-lite / central | 3,72 | 0,98 | 0,65 | 0,86 | 167 |
+| 3.5-flash / padrão | 2,95 | 0,99* | 0,60* | 1,00* | 119 |
+| 3.5-flash / central | 3,24 | 0,94 | 0,52 | 0,80 | 123 |
+| 3.1-flash-lite / padrão | 1,72 | 0,45 | 0,17 | 0,54 | 43 |
+| 3.1-flash-lite / central | 2,38 | **0,73** | 0,29 | 0,62 | **74** |
+| 3.5-flash-lite / padrão | 1,86 | 0,65 | 0,26 | 0,69 | 65 |
+| 3.5-flash-lite / central | 2,29 | **0,86** | 0,39 | 0,79 | **109** |
+
+\* célula que faz parte do próprio gabarito (favorecida); comparar com o outro prompt
+do mesmo modelo só com cautela.
+
+Leitura:
+1. **Extrair menos ≠ extrair pior quando o modelo é forte**: o 3.5-flash extrai
+   metade do 2.5-flash (2,95 × 5,85 por obra) e acerta o núcleo em 99% das obras — fala
+   pouco e acerta o principal. Para a busca, que pergunta «quem trabalha com X», o
+   núcleo é o que importa.
+2. **Nos lite 3.x, menos era sim pior — mas por causa do prompt**: com o padrão
+   erravam o núcleo em 35–55% das obras; com o prompt `central`, 3.5-flash-lite
+   acerta 86% e o 3.1-flash-lite 73%, com +68–72% de conceitos controlados. A frase
+   «extraia POUCO» era lida ao pé da letra (obras devolvidas vazias).
+3. **O prompt certo depende do modelo**: o `central` não ajuda os fortes (2.5-flash-lite
+   −12% controlados; 3.5-flash igual). Prompt por modelo, não um prompt único.
+4. Mesmo com o prompt novo, 3.5-flash-lite (0,86) ainda fica abaixo dos fortes
+   (≥0,94) no núcleo — encosta, mas não substitui na extração.
+
+## Estado da arte — o que já existe e onde o artigo entra
+
+Levantamento de 24/10/2026 (resumos e páginas oficiais; os números citados são os
+dos resumos — conferir no texto completo antes de citar no artigo).
+
+**1. Cortar custo usando modelo mais barato (cascata / roteamento).** FrugalGPT
+(Chen, Zaharia e Zou, 2023) chama modelos do mais barato ao mais caro e para quando a
+resposta é aceita — até 98% menos custo igualando o GPT-4. RouteLLM (Ong et al.,
+ICLR 2025) treina um roteador forte×fraco com dados de preferência (>2× menos custo).
+Belcak et al. (NVIDIA, 2025) defendem modelos pequenos como padrão em sistemas de
+agentes, que repetem poucas tarefas especializadas, chamando o grande só quando precisa.
+→ *Nosso diferencial*: eles roteiam por **pergunta**; nós medimos por **etapa do
+pipeline** (Q5) e mostramos que a divisão simbólica do KOA (Medeiros, 2026) diz de
+antemão onde o modelo fraco basta — sem roteador treinado.
+
+**2. LLM traduz, solver simbólico raciocina.** Logic-LM (Pan et al., Findings EMNLP
+2023): o LLM só formaliza o problema, um solver deterministico responde (+39% sobre
+prompt comum). → É a mesma tese da arquitetura do Antony; o artigo acrescenta a
+consequência de **custo**: se o raciocínio é simbólico, a parte do LLM fica pequena e
+um modelo barato dá conta (Q5: só «resolver o tema» sente o modelo).
+
+**3. Contexto longo degrada antes do limite anunciado.** «Lost in the Middle» (Liu et
+al., TACL 2024): acurácia cai com entrada maior e informação no meio. NoLiMa
+(Modarressi et al., ICML 2025): 11 de 13 modelos com ≥128k caem abaixo de metade do
+desempenho curto já em 32k tokens. «Context Rot» (Chroma, 2025, relatório técnico de
+empresa): 18 modelos ficam menos confiáveis com entrada maior mesmo em tarefa simples.
+→ *Concorda* com o nosso Q2 (3.5-flash-lite desaba a ~15k tokens, cem vezes abaixo de
+1M) e *acrescenta* o que esses benchmarks não medem: o limite útil **varia por
+modelo** numa tarefa de extração real (2.5-flash-lite aguenta 15k sem perda).
+
+**4. Lista longa de rótulos no prompt.** LongICLBench (2024): com 174
+classes, os modelos quase zeram; preferem rótulos do fim da lista. «From Haystack to
+Needle» (Vandemoortele et al., 2025): lista plana de classes piora com o tamanho;
+propõem reduzir o espaço de rótulos antes (+3 a +7 macro-F1). → É exatamente a
+hipótese do Q3 (embedding reduz a ontologia). Nosso resultado é **mais matizado**: o
+recorte por embedding não melhorou a qualidade nos 2.5 e piorou os lite 3.x; a
+ontologia controlada inteira (cenário em andamento) testa isso de frente.
+
+**5. Recuperar candidatos e o LLM escolher (ontologias).** SPIRES/OntoGPT (Caufield et
+al., Bioinformatics 2024): extração zero-shot ancorada em ontologia. Anotação de
+fenótipos com RAG (PMC11879556, 2025): recuperar termos e o LLM escolher foi o mais
+próximo dos curadores. GenOM (2025) e LLM4OM: top-k por embedding antes do LLM.
+Na SemEval-2025 Task 5 (LLMs4Subjects, D'Souza et al.), indexação por assunto com
+vocabulário controlado (GND): o sistema do DNB faz o **inverso** — o LLM gera
+palavras-chave livres e um embedding pequeno as mapeia ao vocabulário; o resumo da
+tarefa diz que sistemas menores bem montados rivalizaram com LLMs grandes.
+→ *Lacuna que o artigo preenche*: as duas ordens (recortar antes × mapear depois)
+nunca foram comparadas por **tamanho de modelo**; o KOA já tem as duas (candidatos
+por embedding no prompt + `resolve_or_grow` depois).
+
+**6. Extração de palavras-chave/temas por tamanho de modelo.** Kang e Shin (COLING
+2025): Llama-3 8B zero-shot supera métodos não supervisionados; Ben Mansour et al.
+(AISD 2025): 9 LLMs, desempenho × custo em corpora científicos. CSO Classifier
+(Salatino et al., 2019) é a referência não-LLM para o próprio CSO — não achamos
+trabalho que use LLM sobre o CSO. → Comparar com o CSO Classifier é um baseline
+barato e natural para o artigo.
+
+**7. Sensibilidade ao prompt e não determinismo.** Sclar et al. (ICLR 2024): só a
+formatação do prompt muda até 76 pontos, e o melhor formato não se transfere entre
+modelos. «Non-Determinism of "Deterministic" LLM Settings» (2024): até 15%
+de variação de acurácia com temperatura 0. → *Concordam* com dois achados nossos: o
+prompt `central` ajuda os lite e atrapalha o 2.5-flash-lite (Q6, prompt por
+modelo), e o piso de ruído de ~0,68 de concordância consigo mesmo.
+
+**Posição do artigo.** Os trabalhos medem (a) roteamento por pergunta, (b) contexto
+longo em tarefas sintéticas de agulha-no-palheiro, (c) espaço de rótulos em
+classificação. Nenhum mede, num pipeline neuro-simbólico real com ontologia
+controlada: qual etapa precisa de modelo forte, onde cada modelo quebra por tamanho
+de lista/texto, e se o recorte por embedding compensa — contra um piso de ruído medido.
+
+### Referências (a conferir)
+- Medeiros, A. S. de. *Constructing and Exploring Knowledge for Decision Support*. Tese (Doutorado em Informática), PUC-Rio, 2026.
+- Chen, L.; Zaharia, M.; Zou, J. FrugalGPT. arXiv:2305.05176, 2023.
+- Ong, I. et al. RouteLLM: Learning to Route LLMs from Preference Data. ICLR 2025. arXiv:2406.18665.
+- Belcak, P. et al. Small Language Models are the Future of Agentic AI. arXiv:2506.02153, 2025.
+- Pan, L. et al. Logic-LM. Findings of EMNLP 2023. doi:10.18653/v1/2023.findings-emnlp.248.
+- Liu, N. F. et al. Lost in the Middle. TACL 12:157–173, 2024. doi:10.1162/tacl_a_00638.
+- Modarressi, A. et al. NoLiMa. ICML 2025 (PMLR 267). arXiv:2502.05167.
+- Chroma. Context Rot: How Increasing Input Tokens Impacts LLM Performance. Relatório técnico, 2025 (conferir autores).
+- Long-context LLMs Struggle with Long In-context Learning. arXiv:2404.02060, 2024.
+- Vandemoortele, N. et al. From Haystack to Needle: Label Space Reduction for Zero-shot Classification. arXiv:2502.08436, 2025.
+- Caufield, J. H. et al. SPIRES. Bioinformatics 40(3):btae104, 2024.
+- D'Souza, J. et al. SemEval-2025 Task 5: LLMs4Subjects. arXiv:2504.07199, 2025.
+- DNB-AI-Project at SemEval-2025 Task 5: An LLM-Ensemble Approach for Automated Subject Indexing. arXiv:2504.21589, 2025 (conferir autores).
+- Kang e Shin. Empirical Study of Zero-shot Keyphrase Extraction with LLMs. COLING 2025.
+- Salatino, A. et al. The CSO Classifier. TPDL 2019.
+- Sclar, M. et al. Quantifying LMs' Sensitivity to Spurious Features in Prompt Design. ICLR 2024. arXiv:2310.11324.
+- Non-Determinism of "Deterministic" LLM Settings. arXiv:2408.04667, 2024 (conferir autores).
+
+## Tabela final — o que cada modelo faz
+
+Extração = KB (130 obras com resumo, 4 professores; lote útil vem da etapa de contexto).
+Busca = concordância de conceitos com a referência na bateria de 34 perguntas.
+
+| modelo | extração: conceitos controlados (título+resumo) | entrada útil por chamada | precisa de embedding? | resumo ajuda? | busca (conceitos) | velocidade | uso recomendado |
+|---|---|---|---|---|---|---|---|
+| **2.5-flash-lite** (produção) | 190 | **até 300 obras / ~15k tokens** sem perda | **não** — ontologia grande (2.000) foi melhor | **sim, +64%** | 0,82 | base | **extração e busca**; melhor custo-benefício |
+| 2.5-flash | **246** (o mais rico) | lote 80 ok (≥300 não testado) | não | sim, +86% | 0,82 | ~2× mais lento | teto de qualidade da extração, se houver orçamento |
+| 3.5-flash | 119 | ≤100 obras (com 300 cobre tudo mas −38% de profundidade) | indiferente | sim, +34% | ref. | mais rápido na extração, mais lento na busca | referência; sem vantagem que pague o custo |
+| 3.5-flash-lite | 65 | **≤25 obras** (com 300: cobertura 0,55) | precisa de MAIS vocabulário, não menos — emb30 é a pior condição | só conserta cobertura | 0,82 | ~6× mais rápido | **busca sim** (menos resolver o tema); extração não |
+| 3.1-flash-lite | 43 | não testado no lote grande; emb30 derruba cobertura para 0,73 | idem | só conserta cobertura | 0,84 | ~6× mais rápido | **busca sim** (menos resolver o tema); extração não |
+
+Não testados por ora: modelos locais (Ollama `qwen2.5:3b` e `:0.5b` prontos), 2.5-pro e
+3.1-pro. Gerações 2.0 e 1.5 foram aposentadas pelo Google; `gemini-4-argon` sem cota.
+
+## Respostas
+
+- **Q1 — onde a qualidade cai?** Na EXTRAÇÃO, nos *lite* da geração 3.x: extraem 3 a 4×
+  menos conceitos controlados e concordam 0,06–0,19 com o modelo de produção (teto de ruído
+  ~0,68). Na BUSCA, não cai: todos os modelos ficam a mesma distância da referência. E dentro
+  da família 2.5, subir de flash-lite para flash rende 30% mais na extração pelo dobro do tempo —
+  o modelo de produção, o mais barato que existe, já está na fronteira eficiente.
+- **Q2 — o limite de contexto influencia?** Sim, e muito antes do limite anunciado. Com prompt
+  de ~15k tokens (1,5% de 1M) o 3.5-flash-lite responde metade das obras e o 3.5-flash extrai
+  38% menos; o 2.5-flash-lite não perde nada. O limite útil é do MODELO, não da janela.
+- **Q3 — reduzir a ontologia por embedding ajuda?** Não para a qualidade. Na família 2.5, mandar
+  2.000 conceitos rendeu mais conceitos controlados e mais cobertura do que os 30 recuperados
+  por embedding; nos *lite* novos, a lista curta foi a pior condição. O embedding se justifica
+  por CUSTO de tokens. (O vocabulário inteiro, ~36 mil conceitos ≈ 91k tokens, não foi testado.)
+- **Q4 — texto muito grande extrai pior?** Depende de qual texto. Mais texto POR OBRA ajuda: o
+  resumo quase dobra a extração da família 2.5. Mais obras POR CHAMADA atrapalha os modelos
+  fracos. O inimigo é a lista longa, não o texto longo.
+- **Q5 — quais etapas precisam de modelo melhor?** A construção da KB (extração) precisa da
+  família 2.5. Na busca, só **resolver o tema** (ancorar a pergunta no vocabulário) — todas as
+  outras etapas, inclusive gerar a consulta Prolog, rodam com o modelo mais fraco dentro do ruído.
+
+**Para o artigo:** a metodologia KOA (Seabra, 2026) permite usar o tier mais barato onde o
+simbólico carrega o raciocínio. Uma configuração mista — 2.5-flash-lite na extração e no
+«resolver o tema», 3.x-lite no resto da busca — fica dentro do ruído da referência e roda a
+busca de 3 a 4× mais rápido. O maior ganho de qualidade disponível não é trocar de modelo: é
+**completar os resumos** que faltam em 93% das obras.
+
+**Limitações.** Uma área (CC), amostras pequenas (120–600 obras), métricas de ancoragem e de
+concordância — não de acerto. Faltam: precisão julgada/gabarito humano por modelo, modelos
+locais, e repetir a escada com mais professores.

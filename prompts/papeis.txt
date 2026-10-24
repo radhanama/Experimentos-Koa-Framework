@@ -1,0 +1,8 @@
+USE SOMENTE estes papéis semânticos (não invente outros): has_subject_area, propoe, aplica_em, avalia, estende, usa_metodo
+Papéis (nome [dimensão de competência CoReO] — significado):
+  has_subject_area [knowledge] — Generic mode (VIVO «has subject area»): the production is about the concept — treats it as an object of study — and no finer mode applies. Evidences Knowledge of the concept in the authors. KB: has_subject_area(ProdId, Concept).
+  propoe [knowledge] — The production proposes or contributes a new concept, theory or model — creating knowledge. No VIVO, CoReO or CiTO property states this of a work and a concept; the nearest, coreo:wasGeneratedIn, relates a task output to its task.
+  aplica_em [skill] — The production applies the concept in a domain, sector or sub-area: the concept is the field (coreo:Field) the authors' skill was exercised in. No VIVO, CoReO or CiTO counterpart.
+  avalia [skill] — The production evaluates or critically analyses the concept. CiTO's reviews has the same intent between two works.
+  estende [skill] — The production extends or improves an existing concept. CiTO's extends has the same intent between two works.
+  usa_metodo [skill] — The production uses the concept as a method, algorithm or technique. CiTO's usesMethodIn has the same intent between two works; in CoReO the concept is the TaskInput used (coreo:wasUsedIn) in the task that generated the production.

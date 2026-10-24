@@ -1,0 +1,122 @@
+{
+ "professor_exemplo": "Marco Aurelio Cavalcanti Pacheco",
+ "obras_exemplo": [
+  "0e4f148d93f602b9",
+  "0f14b21b2905e5a5",
+  "1c424481e02e615f"
+ ],
+ "variantes": [
+  "padrao",
+  "central",
+  "literal",
+  "top3"
+ ],
+ "arquivos": {
+  "prompt_padrao__nenhum.json": {
+   "caracteres": 6773,
+   "candidatos": 0
+  },
+  "prompt_central__nenhum.json": {
+   "caracteres": 6976,
+   "candidatos": 0
+  },
+  "prompt_literal__nenhum.json": {
+   "caracteres": 6969,
+   "candidatos": 0
+  },
+  "prompt_top3__nenhum.json": {
+   "caracteres": 6827,
+   "candidatos": 0
+  },
+  "prompt_padrao__emb10.json": {
+   "caracteres": 6964,
+   "candidatos": 7
+  },
+  "prompt_central__emb10.json": {
+   "caracteres": 7167,
+   "candidatos": 7
+  },
+  "prompt_literal__emb10.json": {
+   "caracteres": 7160,
+   "candidatos": 7
+  },
+  "prompt_top3__emb10.json": {
+   "caracteres": 7018,
+   "candidatos": 7
+  },
+  "instrucao_padrao.txt": {
+   "caracteres": 2674
+  },
+  "prompt_padrao__emb30.json": {
+   "caracteres": 7291,
+   "candidatos": 20
+  },
+  "instrucao_central.txt": {
+   "caracteres": 2877
+  },
+  "prompt_central__emb30.json": {
+   "caracteres": 7494,
+   "candidatos": 20
+  },
+  "instrucao_literal.txt": {
+   "caracteres": 2870
+  },
+  "prompt_literal__emb30.json": {
+   "caracteres": 7487,
+   "candidatos": 20
+  },
+  "instrucao_top3.txt": {
+   "caracteres": 2728
+  },
+  "prompt_top3__emb30.json": {
+   "caracteres": 7345,
+   "candidatos": 20
+  },
+  "prompt_padrao__emb100.json": {
+   "caracteres": 8849,
+   "candidatos": 71
+  },
+  "prompt_central__emb100.json": {
+   "caracteres": 9052,
+   "candidatos": 71
+  },
+  "prompt_literal__emb100.json": {
+   "caracteres": 9045,
+   "candidatos": 71
+  },
+  "prompt_top3__emb100.json": {
+   "caracteres": 8903,
+   "candidatos": 71
+  },
+  "prompt_padrao__emb300.json": {
+   "caracteres": 14161,
+   "candidatos": 261
+  },
+  "prompt_central__emb300.json": {
+   "caracteres": 14364,
+   "candidatos": 261
+  },
+  "prompt_literal__emb300.json": {
+   "caracteres": 14357,
+   "candidatos": 261
+  },
+  "prompt_top3__emb300.json": {
+   "caracteres": 14215,
+   "candidatos": 261
+  },
+  "vocab_controlada.txt": {
+   "rotulos": 15070
+  },
+  "prompt_padrao__controlada.json": {
+   "caracteres": 344191,
+   "candidatos": 15070
+  },
+  "vocab_tudo.txt": {
+   "rotulos": 36366
+  },
+  "prompt_padrao__tudo.json": {
+   "caracteres": 867961,
+   "candidatos": 36366
+  }
+ }
+}
