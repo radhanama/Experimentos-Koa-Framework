@@ -462,9 +462,11 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     no_vocab, controlados = _cobertura_vocabulario(driver, conceitos)
     return {
         "modelo": modelo, "vocab": vocab, "texto": texto, "lote": lote,
-        "prompt": prompt, "obras_enviadas": enviadas, "obras_com_fato": len(uids_recebidos),
+        "prompt": prompt, "obras_enviadas": enviadas, "obras_com_fato": len(uids_recebidos & distintas),
         "obras_distintas": len(distintas),
-        "cobertura": round(len(uids_recebidos) / len(distintas), 3) if distintas else 0.0,
+        # Só uids ENVIADOS contam: o modelo às vezes devolve um uid que não estava no lote.
+        "cobertura": round(len(uids_recebidos & distintas) / len(distintas), 3) if distintas else 0.0,
+        "uids_inventados": sorted(uids_recebidos - distintas),
         "fatos": fatos, "conceitos": len(conceitos),
         "no_vocab": no_vocab, "controlados": controlados,
         "pct_controlado": round(controlados / len(conceitos), 3) if conceitos else 0.0,

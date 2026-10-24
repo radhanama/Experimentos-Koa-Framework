@@ -1,0 +1,667 @@
+{
+ "criterio": {
+  "cobertura_min": 0.9,
+  "ruido": 0.02,
+  "limiar_autor": 0.75
+ },
+ "escolha": {
+  "gemini-2.5-flash-lite": {
+   "vencedor": {
+    "prompt": "top3",
+    "vocab": "emb30",
+    "cobertura": 0.974,
+    "acerta": 0.673,
+    "rec": 0.33,
+    "prec": 0.4,
+    "f1": 0.362,
+    "saida": 11764,
+    "elegivel": true
+   },
+   "motivo": "maior acerta (desempate entre 2 por F1/custo)",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.921,
+    "acerta": 0.633,
+    "rec": 0.315,
+    "prec": 0.379,
+    "f1": 0.344,
+    "saida": 12451,
+    "elegivel": true
+   },
+   "celulas": [
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.974,
+     "acerta": 0.673,
+     "rec": 0.33,
+     "prec": 0.4,
+     "f1": 0.362,
+     "saida": 11764,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+completar",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.673,
+     "rec": 0.319,
+     "prec": 0.37,
+     "f1": 0.343,
+     "saida": 12265,
+     "elegivel": true
+    },
+    {
+     "prompt": "conter",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.653,
+     "rec": 0.315,
+     "prec": 0.357,
+     "f1": 0.335,
+     "saida": 12571,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+t0.7",
+     "vocab": "emb30",
+     "cobertura": 0.921,
+     "acerta": 0.653,
+     "rec": 0.307,
+     "prec": 0.377,
+     "f1": 0.338,
+     "saida": 10925,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+t0",
+     "vocab": "emb30",
+     "cobertura": 0.921,
+     "acerta": 0.643,
+     "rec": 0.315,
+     "prec": 0.385,
+     "f1": 0.347,
+     "saida": 12467,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.921,
+     "acerta": 0.633,
+     "rec": 0.315,
+     "prec": 0.379,
+     "f1": 0.344,
+     "saida": 12451,
+     "elegivel": true
+    },
+    {
+     "prompt": "central+completar",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.612,
+     "rec": 0.304,
+     "prec": 0.285,
+     "f1": 0.294,
+     "saida": 15614,
+     "elegivel": true
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.592,
+     "rec": 0.296,
+     "prec": 0.317,
+     "f1": 0.306,
+     "saida": 14247,
+     "elegivel": true
+    },
+    {
+     "prompt": "aberto",
+     "vocab": "emb30",
+     "cobertura": 0.939,
+     "acerta": 0.582,
+     "rec": 0.293,
+     "prec": 0.313,
+     "f1": 0.303,
+     "saida": 12971,
+     "elegivel": true
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.571,
+     "rec": 0.293,
+     "prec": 0.303,
+     "f1": 0.298,
+     "saida": 13418,
+     "elegivel": true
+    },
+    {
+     "prompt": "fechado",
+     "vocab": "emb30",
+     "cobertura": 0.912,
+     "acerta": 0.48,
+     "rec": 0.207,
+     "prec": 0.414,
+     "f1": 0.276,
+     "saida": 7470,
+     "elegivel": true
+    }
+   ]
+  },
+  "gemini-3.1-flash-lite": {
+   "vencedor": {
+    "prompt": "central",
+    "vocab": "nenhum",
+    "cobertura": 0.991,
+    "acerta": 0.704,
+    "rec": 0.322,
+    "prec": 0.411,
+    "f1": 0.361,
+    "saida": 9042,
+    "elegivel": true
+   },
+   "motivo": "maior acerta",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.746,
+    "acerta": 0.337,
+    "rec": 0.13,
+    "prec": 0.419,
+    "f1": 0.198,
+    "saida": 4539,
+    "elegivel": false
+   },
+   "celulas": [
+    {
+     "prompt": "central",
+     "vocab": "nenhum",
+     "cobertura": 0.991,
+     "acerta": 0.704,
+     "rec": 0.322,
+     "prec": 0.411,
+     "f1": 0.361,
+     "saida": 9042,
+     "elegivel": true
+    },
+    {
+     "prompt": "literal",
+     "vocab": "nenhum",
+     "cobertura": 0.991,
+     "acerta": 0.612,
+     "rec": 0.304,
+     "prec": 0.405,
+     "f1": 0.347,
+     "saida": 8724,
+     "elegivel": true
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 0.93,
+     "acerta": 0.551,
+     "rec": 0.215,
+     "prec": 0.433,
+     "f1": 0.287,
+     "saida": 5450,
+     "elegivel": true
+    },
+    {
+     "prompt": "central+completar",
+     "vocab": "emb30",
+     "cobertura": 0.974,
+     "acerta": 0.52,
+     "rec": 0.204,
+     "prec": 0.406,
+     "f1": 0.272,
+     "saida": 5838,
+     "elegivel": true
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.991,
+     "acerta": 0.51,
+     "rec": 0.204,
+     "prec": 0.369,
+     "f1": 0.263,
+     "saida": 6023,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+completar",
+     "vocab": "emb30",
+     "cobertura": 0.939,
+     "acerta": 0.459,
+     "rec": 0.189,
+     "prec": 0.448,
+     "f1": 0.266,
+     "saida": 6621,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.746,
+     "acerta": 0.337,
+     "rec": 0.13,
+     "prec": 0.419,
+     "f1": 0.198,
+     "saida": 4539,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+t0",
+     "vocab": "emb30",
+     "cobertura": 0.754,
+     "acerta": 0.337,
+     "rec": 0.13,
+     "prec": 0.419,
+     "f1": 0.198,
+     "saida": 4409,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+t0.7",
+     "vocab": "emb30",
+     "cobertura": 0.746,
+     "acerta": 0.316,
+     "rec": 0.122,
+     "prec": 0.395,
+     "f1": 0.186,
+     "saida": 3975,
+     "elegivel": false
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.86,
+     "acerta": 0.306,
+     "rec": 0.119,
+     "prec": 0.364,
+     "f1": 0.179,
+     "saida": 4487,
+     "elegivel": false
+    },
+    {
+     "prompt": "aberto",
+     "vocab": "emb30",
+     "cobertura": 0.684,
+     "acerta": 0.255,
+     "rec": 0.107,
+     "prec": 0.382,
+     "f1": 0.167,
+     "saida": 4244,
+     "elegivel": false
+    },
+    {
+     "prompt": "conter",
+     "vocab": "emb30",
+     "cobertura": 0.658,
+     "acerta": 0.235,
+     "rec": 0.093,
+     "prec": 0.371,
+     "f1": 0.149,
+     "saida": 4172,
+     "elegivel": false
+    },
+    {
+     "prompt": "fechado",
+     "vocab": "emb30",
+     "cobertura": 0.544,
+     "acerta": 0.224,
+     "rec": 0.089,
+     "prec": 0.407,
+     "f1": 0.146,
+     "saida": 3908,
+     "elegivel": false
+    }
+   ]
+  },
+  "gemini-3.5-flash-lite": {
+   "vencedor": {
+    "prompt": "literal",
+    "vocab": "nenhum",
+    "cobertura": 0.991,
+    "acerta": 0.633,
+    "rec": 0.311,
+    "prec": 0.368,
+    "f1": 0.337,
+    "saida": 11203,
+    "elegivel": true
+   },
+   "motivo": "maior acerta",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.868,
+    "acerta": 0.612,
+    "rec": 0.248,
+    "prec": 0.516,
+    "f1": 0.335,
+    "saida": 6724,
+    "elegivel": false
+   },
+   "celulas": [
+    {
+     "prompt": "literal",
+     "vocab": "nenhum",
+     "cobertura": 0.991,
+     "acerta": 0.633,
+     "rec": 0.311,
+     "prec": 0.368,
+     "f1": 0.337,
+     "saida": 11203,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.868,
+     "acerta": 0.612,
+     "rec": 0.248,
+     "prec": 0.516,
+     "f1": 0.335,
+     "saida": 6724,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "nenhum",
+     "cobertura": 0.991,
+     "acerta": 0.612,
+     "rec": 0.304,
+     "prec": 0.36,
+     "f1": 0.33,
+     "saida": 11912,
+     "elegivel": true
+    },
+    {
+     "prompt": "central+completar",
+     "vocab": "emb30",
+     "cobertura": 0.895,
+     "acerta": 0.592,
+     "rec": 0.263,
+     "prec": 0.473,
+     "f1": 0.338,
+     "saida": 7660,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.947,
+     "acerta": 0.582,
+     "rec": 0.289,
+     "prec": 0.403,
+     "f1": 0.337,
+     "saida": 10156,
+     "elegivel": true
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 0.904,
+     "acerta": 0.571,
+     "rec": 0.252,
+     "prec": 0.482,
+     "f1": 0.331,
+     "saida": 7255,
+     "elegivel": true
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.895,
+     "acerta": 0.449,
+     "rec": 0.196,
+     "prec": 0.423,
+     "f1": 0.268,
+     "saida": 5620,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+t0",
+     "vocab": "emb30",
+     "cobertura": 0.904,
+     "acerta": 0.449,
+     "rec": 0.204,
+     "prec": 0.47,
+     "f1": 0.285,
+     "saida": 5437,
+     "elegivel": true
+    },
+    {
+     "prompt": "aberto",
+     "vocab": "emb30",
+     "cobertura": 0.737,
+     "acerta": 0.439,
+     "rec": 0.196,
+     "prec": 0.354,
+     "f1": 0.252,
+     "saida": 5861,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+completar",
+     "vocab": "emb30",
+     "cobertura": 0.895,
+     "acerta": 0.439,
+     "rec": 0.185,
+     "prec": 0.449,
+     "f1": 0.262,
+     "saida": 5833,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+t0.7",
+     "vocab": "emb30",
+     "cobertura": 0.895,
+     "acerta": 0.408,
+     "rec": 0.152,
+     "prec": 0.427,
+     "f1": 0.224,
+     "saida": 4528,
+     "elegivel": false
+    },
+    {
+     "prompt": "conter",
+     "vocab": "emb30",
+     "cobertura": 0.895,
+     "acerta": 0.388,
+     "rec": 0.144,
+     "prec": 0.388,
+     "f1": 0.21,
+     "saida": 5845,
+     "elegivel": false
+    },
+    {
+     "prompt": "fechado",
+     "vocab": "emb30",
+     "cobertura": 0.351,
+     "acerta": 0.153,
+     "rec": 0.056,
+     "prec": 0.417,
+     "f1": 0.099,
+     "saida": 3208,
+     "elegivel": false
+    }
+   ]
+  },
+  "gemini-3.5-flash": {
+   "vencedor": {
+    "prompt": "padrao+t0",
+    "vocab": "emb30",
+    "cobertura": 1.0,
+    "acerta": 0.653,
+    "rec": 0.304,
+    "prec": 0.365,
+    "f1": 0.332,
+    "saida": 20472,
+    "elegivel": true
+   },
+   "motivo": "maior acerta",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.974,
+    "acerta": 0.582,
+    "rec": 0.285,
+    "prec": 0.349,
+    "f1": 0.314,
+    "saida": 22712,
+    "elegivel": true
+   },
+   "celulas": [
+    {
+     "prompt": "padrao+t0",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.653,
+     "rec": 0.304,
+     "prec": 0.365,
+     "f1": 0.332,
+     "saida": 20472,
+     "elegivel": true
+    },
+    {
+     "prompt": "conter",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.612,
+     "rec": 0.3,
+     "prec": 0.377,
+     "f1": 0.334,
+     "saida": 23115,
+     "elegivel": true
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.602,
+     "rec": 0.289,
+     "prec": 0.348,
+     "f1": 0.316,
+     "saida": 25563,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+completar",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.592,
+     "rec": 0.278,
+     "prec": 0.329,
+     "f1": 0.301,
+     "saida": 26566,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.974,
+     "acerta": 0.582,
+     "rec": 0.285,
+     "prec": 0.349,
+     "f1": 0.314,
+     "saida": 22712,
+     "elegivel": true
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.582,
+     "rec": 0.289,
+     "prec": 0.33,
+     "f1": 0.308,
+     "saida": 26754,
+     "elegivel": true
+    },
+    {
+     "prompt": "central+completar",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.582,
+     "rec": 0.278,
+     "prec": 0.33,
+     "f1": 0.302,
+     "saida": 24286,
+     "elegivel": true
+    },
+    {
+     "prompt": "aberto",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.561,
+     "rec": 0.289,
+     "prec": 0.33,
+     "f1": 0.308,
+     "saida": 21076,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+t0.7",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.561,
+     "rec": 0.27,
+     "prec": 0.317,
+     "f1": 0.292,
+     "saida": 23865,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+pensar:low",
+     "vocab": "emb30",
+     "cobertura": 0.974,
+     "acerta": 0.561,
+     "rec": 0.248,
+     "prec": 0.364,
+     "f1": 0.295,
+     "saida": 8277,
+     "elegivel": true
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.551,
+     "rec": 0.27,
+     "prec": 0.321,
+     "f1": 0.293,
+     "saida": 22189,
+     "elegivel": true
+    },
+    {
+     "prompt": "central+pensar:low",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.429,
+     "rec": 0.211,
+     "prec": 0.279,
+     "f1": 0.24,
+     "saida": 9237,
+     "elegivel": true
+    },
+    {
+     "prompt": "fechado",
+     "vocab": "emb30",
+     "cobertura": 0.518,
+     "acerta": 0.184,
+     "rec": 0.067,
+     "prec": 0.333,
+     "f1": 0.112,
+     "saida": 13889,
+     "elegivel": false
+    }
+   ]
+  }
+ }
+}

@@ -29,6 +29,7 @@ AMOSTRA = {
     "grade_vocab.json": ("Q3", "grade_vocab.json"),
     "cen_afinar.json": ("Q3", "grade_vocab.json"),
     "cen_prompts.json": ("Q3", "grade_vocab.json"),
+    "cen_ruido_modelos.json": ("Q3", "grade_vocab.json"),
     "grade_contexto.json": ("contexto", None),
     "q4_titulo.json": ("Q4", "q4_resumo.json"),
     "q4_resumo.json": ("Q4", "q4_resumo.json"),

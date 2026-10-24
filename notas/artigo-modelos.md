@@ -207,6 +207,55 @@ No smoke test, o 3.5-flash com `pensar:low` gastou **0 tokens de raciocínio, co
 
 A v0 (16 células sem isolamento) fica guardada em `/tmp/cen_afinar_v0_sem_isolamento.json`.
 
+**Base de referência limpa (24/10, 15h36, autorizado na revisão: «pode fazer o que quiser
+com a base»).** Para nenhuma rodada herdar o que outra deixou, saíram
+do grafo os **10.701 conceitos crescidos que nenhum fato da KB de produção usa**: sobras
+de experimentos e de execuções antigas, sem relação com nenhum nó. Saiu também o marcado
+da rodada interrompida. Ficam os **15.070 controlados** (CSO + VIVO) e os **11.286
+crescidos que a KB de produção usa**, que são a base fixa de todos os testes daqui em
+diante, cada um isolado pela sua etiqueta. O backup (rótulos + embeddings) está em
+`dados_artigo/backup_crescidos_20261024T183538.{json,npz}`, para restauração exata.
+
+Verificação: os temas da bateria continuam casando (machine learning, bancos de dados,
+deep learning, ontologias, IoT, blockchain, PLN, sistemas de recomendação, visão
+computacional), e o site responde. A afinação v1 recomeçou do zero sobre essa base.
+
+Consequências:
+- **as três KBs de CC inteira** (fim a fim) foram construídas antes da limpeza, e os
+  crescidos delas foram apagados. Não servem para rodar a bateria; a rodada final de
+  escala refaz as KBs já com isolamento;
+- **os experimentos anteriores** rodaram com o grafo maior. O teste de deriva na v1
+  (células padrão/`emb30` contra o Q3) diz se precisam ser refeitos.
+
+**Teste de deriva — 2.5-flash-lite: sem deriva.** Mesma amostra Q3, prompt padrão, `emb30`:
+
+| | Q3 (manhã, grafo antigo) | v1 (base limpa, isolada) |
+|---|---|---|
+| fatos | 270 | 274 |
+| conceitos | 201 | 201 |
+| controlados | 101 | 102 |
+| cobertura (obras distintas) | 0,92 | 0,92 |
+
+O jaccard dos pares entre as duas é 0,63, no piso de ruído (0,65–0,70, medido em 240
+obras; numa amostra menor varia mais). Os resultados anteriores do modelo de produção
+valem. Os outros modelos são conferidos quando as células deles saírem. Cada célula da
+v1 apagou de 3 a 22 conceitos crescidos próprios.
+
+| modelo | Q3 (manhã): fatos / conceitos / ctr / cob | v1: fatos / conceitos / ctr / cob | jaccard |
+|---|---|---|---|
+| 2.5-flash-lite | 270 / 201 / 101 / 0,92 | 274 / 201 / 102 / 0,92 | 0,63 |
+| 3.1-flash-lite | 97 / 19 / 16 / 0,77 | 95 / 19 / 15 / 0,75 | **0,94** |
+| 3.5-flash-lite | 128 / 69 / 39 / 0,75 | 148 / 76 / 47 / **0,87** | **0,41** |
+
+O 3.5-flash-lite variou além do piso do 2.5-flash-lite: cobertura +12pp, jaccard 0,41.
+Mas esse piso (0,68) é de OUTRO modelo, e a cobertura do 3.5-flash-lite já oscilava muito
+em outras condições (0,55–0,91). Sem o ruído próprio dele, não dá para atribuir a
+diferença à base limpa. Por isso foi para a fila (`ruido_modelos.sh`, depois da
+afinação) o **piso de ruído por modelo**: padrão/`emb30` r2 e r3 para 3.1-flash-lite,
+3.5-flash-lite e 3.5-flash, somando-se ao r1 da v1. Se o Q3 da manhã cair dentro da
+faixa r1–r3, é ruído do modelo; se não, os resultados antigos do modelo são refeitos sob
+isolamento. Esse ruído também serve à votação (passo 15).
+
 **Teste de deriva:** as células padrão/`emb30` da v1 repetem as condições do Q3
 (`grade_vocab`, manhã de 24/10). Se baterem dentro do ruído (~2pp contra o autor;
 concordância ~0,68), os resultados anteriores valem. Se não, re-rodamos os experimentos
@@ -573,6 +622,101 @@ prec 0,344–0,364, acerta 0,58–0,60 → diferenças de ~2pp são ruído.
 6. Limites: recall absoluto baixo (~0,3) porque palavra do autor nem sempre está no
    título (e 93% das obras não têm resumo); amostra com resumo pequena (32).
 
+### Passo 17 — afinação do prompt por modelo (v1, base limpa, isolada)
+
+`cen_afinar.json` tem 50 células na amostra Q3: 114 obras distintas, 98 com gabarito do
+autor. As métricas estão em `aval_autor.json` (limiar 0,75). A escolha foi feita por
+`escolher_prompt.py` com o critério fixado antes, e o resultado está em
+`escolha_afinacao.json`. `acerta` = obras com ≥ 1 palavra-chave do autor achada. «inel.» =
+cobertura < 0,90.
+
+| prompt / vocab | 2.5-flash-lite | 3.1-flash-lite | 3.5-flash-lite | 3.5-flash |
+|---|---|---|---|---|
+| padrão / emb30 | 0,63 | 0,34 inel. | 0,61 inel. | 0,58 |
+| central / emb30 | 0,59 | 0,55 | 0,57 | 0,60 |
+| top3 / emb30 | **0,67** | 0,31 inel. | 0,45 inel. | 0,55 |
+| literal / emb30 | 0,57 | 0,51 | 0,58 | 0,58 |
+| conter / emb30 | 0,65 | 0,24 inel. | 0,39 inel. | 0,61 |
+| fechado / emb30 | 0,48 | 0,22 inel. | 0,15 inel. | 0,18 inel. |
+| aberto / emb30 | 0,58 | 0,26 inel. | 0,44 inel. | 0,56 |
+| padrão + t0 | 0,64 | 0,34 inel. | 0,45 | **0,65** |
+| padrão + t0,7 | 0,65 | 0,32 inel. | 0,41 inel. | 0,56 |
+| padrão + completar | **0,67** | 0,46 | 0,44 inel. | 0,59 |
+| central + completar | 0,61 | 0,52 | 0,59 inel. | 0,58 |
+| central / **nenhum** | — | **0,70** | 0,61 | — |
+| literal / **nenhum** | — | 0,61 | **0,63** | — |
+| padrão + pensar:low | — | — | — | 0,56 (1/3 da saída) |
+| central + pensar:low | — | — | — | 0,43 |
+
+**Vencedores pelo critério fixado antes** (a validar na Q4):
+
+| modelo | vencedor | padrão → vencedor | motivo |
+|---|---|---|---|
+| 2.5-flash-lite | top3 / emb30 | 0,63 → 0,67 | +4pp; empate com padrão+completar, desempate por F1 |
+| 3.1-flash-lite | **central / nenhum** | 0,34 (inel.) → **0,70** | +37pp |
+| 3.5-flash-lite | literal / nenhum | 0,61 (inel., cob 0,87) → 0,63 | cobertura 0,87 → 0,99 |
+| 3.5-flash | padrão + t0 | 0,58 → 0,65 | +7pp |
+
+**Leitura.**
+1. **O modelo mais fraco, com o prompt certo, chega ao nível do de produção.** O
+   3.1-flash-lite vai de 0,34 a **0,70** com «central» sem lista. Pela métrica do autor, é o
+   maior «acerta» da afinação, à frente do 2.5-flash-lite (0,63–0,67), com precisão 0,41
+   contra 0,38–0,40. É a hipótese da revisão medida: o fraco perdia pelo prompt, não pela
+   capacidade.
+2. **Os lite 3.x vencem SEM lista de candidatos.** Com `emb30` eles se prendem à lista e
+   devolvem pouco. É a mesma direção do passo 13 (DNB: extrair livre, mapear depois).
+3. **Vocabulário fechado é o pior em todos os modelos** (0,15–0,48). Proibir conceito fora
+   da lista derruba o recall (0,06–0,21) e mal sobe a precisão. Pedir o oposto («aberto»)
+   também não ajuda com a lista no prompt: a instrução e a lista se contradizem.
+4. **No 2.5-flash-lite, o prompt quase não importa.** Tudo entre 0,57 e 0,67, exceto o
+   fechado. O ganho do top3 (+4pp) está no limite. Temperatura 0 / 0,2 / 0,7: 0,64 / 0,63
+   / 0,65, sem efeito.
+5. **3.5-flash com raciocínio baixo** dá 0,56 contra 0,58 do padrão, dentro do ruído, com
+   **um terço dos tokens de saída** (8,3k contra 22,7k). É candidato a configuração de
+   custo. Com «central», o raciocínio baixo cai para 0,43: a instrução mais exigente
+   precisa de raciocínio.
+6. **O complemento dirigido** ajuda quem deixa obras vazias: 3.1-flash-lite padrão 0,34 →
+   0,46, e a cobertura vai de 0,75 a 0,94. No 2.5-flash-lite empata com o melhor. Nos
+   outros, não ajuda.
+7. **O 3.5-flash-lite oscila muito entre condições quase iguais** (padrão 0,61; t0 0,45;
+   t0,7 0,41). Com 98 obras, só a binomial já dá ±5pp. O ruído próprio de cada modelo
+   (`cen_ruido_modelos.json`) diz quanto disso é acaso. Por isso o vencedor só vale
+   depois da validação em outra amostra.
+
+**Piso de ruído POR MODELO** (`cen_ruido_modelos.json`): o padrão/`emb30` repetido 3 vezes
+(r1 da afinação + r2, r3), na mesma amostra.
+
+| modelo | acerta r1 / r2 / r3 | cobertura | jaccard entre repetições | Q3 (manhã) | deriva? |
+|---|---|---|---|---|---|
+| 3.1-flash-lite | 0,34 / 0,34 / 0,34 | 0,75–0,76 | 0,93–0,99 | 0,34 | não |
+| 3.5-flash | 0,58 / 0,57 / 0,56 | 0,97 | 0,45–0,51 | 0,57 | não |
+| 3.5-flash-lite | **0,61 / 0,42 / 0,58** | 0,87–0,89 | 0,37–0,59 | 0,43 | não (dentro da faixa) |
+| 2.5-flash-lite | 0,63 (piso antigo: 0,58–0,60) | 0,92 | 0,65–0,70 | 0,64 | não |
+
+**Leitura.**
+1. **Nenhum modelo derivou.** O Q3 da manhã cai na faixa r1–r3 de cada um, então os
+   resultados anteriores, feitos antes da limpeza da base, valem.
+2. **O ruído é propriedade do modelo, não da tarefa.**
+   - O 3.1-flash-lite é quase determinístico (jaccard ~0,95).
+   - O 3.5-flash tem agregado estável (±1pp) com pares instáveis (jaccard ~0,48): diz a
+     mesma coisa com outras palavras.
+   - O 3.5-flash-lite varia **±10pp no próprio agregado**.
+
+   O piso de «~2pp / ~0,68» que usávamos era do 2.5-flash-lite e não serve para os outros.
+   **Regra corrigida:** diferença é sinal quando sai da faixa r1–r3 DO MODELO.
+3. **Releitura da afinação com o ruído de cada um:**
+   - 3.1-flash-lite: o salto 0,34 → 0,70 é sinal, sem dúvida.
+   - 3.5-flash: t0 (0,65) fica 7pp acima da faixa 0,56–0,58. É provável sinal, a validar.
+   - 3.5-flash-lite: as diferenças de `acerta` entre prompts (0,39–0,63) estão quase todas
+     dentro do ruído dele. O que é sinal é a **cobertura sem lista: 0,99 contra 0,87–0,89**.
+4. **Ressalva retroativa:** as conclusões antigas sobre o 3.5-flash-lite valem para a
+   direção, não para a diferença exata. «Maior precisão» (passo 10: 0,53–0,69) aqui fica
+   em 0,43–0,52, ainda alta, mas a ±10pp. O artigo deve trazer o ruído por modelo junto
+   de cada comparação.
+
+**Próximo:** validação na Q4 (`validar.sh`: vencedor e 2º colocado contra o padrão, por
+modelo); depois a escala com o validado.
+
 ### Passo 12 — cascata (FrugalGPT): o barato extrai, o caso difícil sobe
 
 **Achado de preço que muda o desenho** (tabela oficial da API, out/2026, US$ por milhão
@@ -765,6 +909,18 @@ que o modelo devolveu; as palavras-chave do autor vêm do Lattes e o modelo não
    linguagem. O 3.5-flash acerta: *database tuning*, *on dbtuning*, *outer tuning*. O
    3.5-flash-lite fica no genérico, mas sem erro: *tuning method*, *ontology based data
    access*.
+
+8. **Copiar o identificador errado.** Na afinação, o 2.5-flash-lite devolveu o conceito
+   certo (*reconfigurable computing*) para a obra `0fcc81e9dd5153bc`, mas com o uid
+   escrito `0fcc8189…` numa rodada e `0fcc81a9…` em outra: trocou um caractere ao copiar
+   o identificador de 16 dígitos. O fato vai para uma obra inexistente. Foram 2 casos em
+   14 células de ~114 obras, raro.
+   - Na produção, o fato é **descartado** (a KB de produção tem 0 fatos com uid
+     inexistente, em 26.754 fatos de papel): a obra só perde aquele conceito.
+   - Conserto barato possível: validar o uid contra o lote e corrigir pelo mais próximo
+     (distância de 1 caractere).
+   - Nas métricas, a cobertura passou a contar só uids ENVIADOS (antes, um uid inventado
+     podia levar a cobertura a 1,01) e o uid inventado é registrado em `uids_inventados`.
 
 **Para o texto do artigo:** os agregados dizem quanto cada modelo erra; os casos dizem
 **como**. Cada modelo tem um modo de errar típico, e é esse modo que a instrução precisa

@@ -405,6 +405,80 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l1.json`)_
 
 _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 
+### Passo 17 — afinação do prompt por modelo (v1, isolada)
+
+`dados/cen_afinar.json` — amostra: professores=3, obras=120, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | conter | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | fechado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | aberto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | padrao+t0.7 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | central+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | conter | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | fechado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | aberto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | padrao+t0.7 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | central+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | conter | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | fechado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | aberto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | padrao+t0.7 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | central+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | conter | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | fechado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | aberto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao+t0.7 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | central+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao+pensar:low | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | central+pensar:low | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+
+### Passo 17 — piso de ruído por modelo (r2, r3)
+
+`dados/cen_ruido_modelos.json` — amostra: professores=3, obras=120, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+
+### Passo 17 — validação dos vencedores (amostra Q4)
+
+_(ainda não rodou — `dados/cen_validar.json`)_
+
 ### Passos 15/17 — prompt por modelo e votação
 
 _(ainda não rodou — `dados/cen_prompts.json`)_
