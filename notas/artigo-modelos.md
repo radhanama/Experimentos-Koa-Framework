@@ -108,6 +108,36 @@ como ponto de comparação. O resto da fila foi suspenso.
 4. **Escala**: fim a fim (KBs de CC inteira) e Psicologia com o prompt validado de cada
    modelo; votação (passo 15) e tese em pedaços (F5) também com o vencedor.
 
+**Complemento dirigido (2ª passagem), proposta da revisão de 24/10.** Quando a extração
+traz pouco ou deixa algo de fora, uma segunda chamada ao MESMO modelo pede só o que
+falta. A lacuna é achada por regra determinística, sem LLM, fixada antes dos dados
+(`modelos_extracao.lacunas`, sufixo `+completar` no prompt):
+1. obra devolvida vazia → «o conceito CENTRAL»;
+2. obra com resumo (≥ 300 car.) e 1 conceito só → «conceitos secundários: método e domínio
+   de aplicação»;
+3. obra com resumo, ≥ 2 conceitos e nenhum `usa_metodo` → «o método/técnica usado».
+
+A 2ª chamada leva só essas obras, cada uma com `ja_extraido` e `falta`, e a ordem de
+devolver só o que falta, só se o texto disser, sem repetir. Obra em coautoria vai uma vez
+só. Mede-se, separado da 1ª passagem: obras reenviadas, obras ganhas, pares novos e os
+tokens da 2ª passagem. Também entram as obras e pares que a 2ª passagem acerta contra o
+gabarito do autor, para ver se o complemento traz acerto ou só volume.
+
+Na afinação: `padrao+completar` e `central+completar` nos 4 modelos (8 células a mais,
+32 no total). No critério de escolha o complemento é uma variante como as outras, e o
+custo extra entra no desempate.
+
+Relação com o estado da arte: é o *gleaning* do GraphRAG (Edge et al., 2024, «From Local
+to Global»), que pergunta de novo ao LLM se entidades ficaram de fora. A diferença aqui
+é que a pergunta é **dirigida**: a regra diz o que falta e em qual obra, e só essas obras
+voltam. É também a alternativa barata à cascata (passo 12): o mesmo modelo, perguntado de
+novo, em vez de mandar ao modelo forte. **Fine-tuning** (treinar pesos, por exemplo
+destilar as saídas do forte num modelo pequeno) é outra coisa e fica como trabalho futuro.
+
+Smoke test (Lifschitz, 8 obras com resumo, 3.5-flash-lite/central): 5 obras reenviadas
+(3 vazias, 2 sem método), 2 obras ganhas, 4 pares novos, ~2,3k tokens de entrada e 198 de
+saída na 2ª passagem.
+
 Para o artigo: «Os prompts foram calibrados por modelo numa amostra de afinação; o
 critério de escolha foi fixado antes de os resultados serem conhecidos, e o prompt
 escolhido foi validado em amostra independente antes da execução em escala.» Isso também

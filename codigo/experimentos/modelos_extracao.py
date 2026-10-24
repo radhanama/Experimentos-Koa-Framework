@@ -177,6 +177,32 @@ VARIANTES = {
 }
 
 
+# Complemento dirigido (2ª passagem, «gleaning» do GraphRAG, mas guiado por lacuna):
+# regra determinística acha O QUE falta em cada obra e a 2ª chamada pede só aquilo.
+# Regras fixadas antes de ver dados; só obras com resumo ≥ RESUMO_MIN entram nas 2 e 3.
+RESUMO_MIN = 300
+FALTA_CENTRAL = "o conceito CENTRAL (o tema principal do trabalho)"
+FALTA_SECUNDARIOS = "conceitos secundários: o método/técnica usado e o domínio de aplicação"
+FALTA_METODO = "o método, algoritmo ou técnica usado (papel usa_metodo)"
+_COMPLETAR = ("SEGUNDA PASSAGEM: cada trabalho traz 'ja_extraido' (o que você já devolveu) e "
+              "'falta' (o que ficou faltando). Devolva SOMENTE o que está em 'falta', e só se o "
+              "próprio título/resumo disser; não repita nada de 'ja_extraido'; se o texto não "
+              "tiver, devolva o uid com lista vazia []. ")
+
+
+def lacunas(papeis: list[tuple[str, str]], resumo: int) -> list[str]:
+    """O que falta numa obra, dado o que voltou [(papel, conceito)] e o tamanho do resumo."""
+    if not papeis:
+        return [FALTA_CENTRAL]
+    if resumo < RESUMO_MIN:
+        return []
+    if len(papeis) == 1:
+        return [FALTA_SECUNDARIOS]
+    if not any(p == "usa_metodo" for p, _ in papeis):
+        return [FALTA_METODO]
+    return []
+
+
 def _variar_prompt(texto_prompt: str, variante: str) -> str:
     if variante == "padrao":
         return texto_prompt
@@ -207,6 +233,11 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     # O extrator corta o resumo em 1.200 caracteres; para medir texto MAIOR (ou
     # menor) o corte é refeito aqui, sobre os trabalhos que vão para o prompt.
     corte = None if not texto.startswith("resumo:") else texto.split(":")[1]
+    # «central+completar» = prompt «central» e depois a 2ª passagem dirigida.
+    variante, _, extra = prompt.partition("+")
+    if extra not in ("", "completar"):
+        raise ValueError("prompt %r: sufixo desconhecido" % prompt)
+    complemento: dict[str, dict] = {}       # uid → {ja_extraido, falta}; vazio na 1ª passagem
     integrais = {o["uid"]: o.get("abstract") or "" for d in dados for o in d["obras"]}
 
     def _espiao(*a, **k):
@@ -216,10 +247,16 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
                 inteiro = integrais.get(t["uid"], "")
                 if inteiro:
                     t["resumo"] = inteiro if corte == "integral" else inteiro[:int(corte)]
-        texto_prompt = _variar_prompt(prompt_original(*a, **k), prompt)
+        texto_prompt = _variar_prompt(prompt_original(*a, **k), variante)
+        if complemento:
+            corpo = json.loads(texto_prompt)
+            for t in corpo["trabalhos"]:
+                t.update(complemento.get(t["uid"], {}))
+            corpo["instrucao"] = _COMPLETAR + corpo["instrucao"]
+            texto_prompt = json.dumps(corpo, ensure_ascii=False)
         tamanhos.append(len(texto_prompt))
-        if not exemplos:        # o prompt LITERAL da 1ª chamada, para o anexo do artigo
-            exemplos.append(texto_prompt)
+        if not exemplos or (complemento and len(exemplos) == 1):
+            exemplos.append(texto_prompt)   # o prompt LITERAL da 1ª chamada de cada passagem
         return texto_prompt
 
     ex._build_prompt = _espiao
@@ -248,28 +285,72 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     distintas = {o["uid"] for d in dados for o in d["obras"]}
     linhas_brutas: list[str] = []
     uids_recebidos: set[str] = set()
-    for item in dados:
-        obras = []
-        for o in item["obras"]:
-            r = {"uid": o["uid"], "titulo": o["titulo"]}
-            if texto != "titulo" and o.get("abstract"):
-                r["abstract"] = o["abstract"]
-            obras.append(r)
-        enviadas += len(obras)
-        try:
-            linhas = ex.extract_professor_roles(
-                item["professor"], obras, driver,
-                provider=provider, api_key=api_key, model=modelo)
-        except Exception as exc:                      # modelo indisponível/recusa
-            print("    ! %s: %s" % (item["professor"][:28], str(exc)[:70]), flush=True)
-            continue
-        linhas_brutas.extend(linhas)
-        for ln in linhas:
-            m = LINHA.match(ln)
-            if m:
-                fatos += 1
-                uids_recebidos.add(m.group(2))
-                pares.add((m.group(2), m.group(3)))
+    papeis_por_uid: dict[str, list[tuple[str, str]]] = {}
+
+    def passagem(lista: list[dict]) -> tuple[int, int]:
+        """Extrai cada professor da lista; devolve (obras enviadas, fatos novos)."""
+        nonlocal fatos
+        n_env, novos = 0, 0
+        for item in lista:
+            obras = []
+            for o in item["obras"]:
+                r = {"uid": o["uid"], "titulo": o["titulo"]}
+                if texto != "titulo" and o.get("abstract"):
+                    r["abstract"] = o["abstract"]
+                obras.append(r)
+            n_env += len(obras)
+            try:
+                linhas = ex.extract_professor_roles(
+                    item["professor"], obras, driver,
+                    provider=provider, api_key=api_key, model=modelo)
+            except Exception as exc:                      # modelo indisponível/recusa
+                print("    ! %s: %s" % (item["professor"][:28], str(exc)[:70]), flush=True)
+                continue
+            linhas_brutas.extend(linhas)
+            for ln in linhas:
+                m = LINHA.match(ln)
+                if m:
+                    fatos += 1
+                    uids_recebidos.add(m.group(2))
+                    if (m.group(2), m.group(3)) not in pares:
+                        novos += 1
+                    pares.add((m.group(2), m.group(3)))
+                    papeis_por_uid.setdefault(m.group(2), []).append((m.group(1), m.group(3)))
+        return n_env, novos
+
+    enviadas, _ = passagem(dados)
+    uso_1a = dict(uso)
+    segunda = None
+    if extra == "completar":
+        # Uma obra em coautoria vai só com o 1º professor que a tem (não paga duas vezes).
+        vistos, lista2 = set(), []
+        for item in dados:
+            obras2 = []
+            for o in item["obras"]:
+                if o["uid"] in vistos:
+                    continue
+                vistos.add(o["uid"])
+                resumo = len(o.get("abstract") or "") if texto != "titulo" else 0
+                falta = lacunas(papeis_por_uid.get(o["uid"], []), resumo)
+                if falta:
+                    complemento[o["uid"]] = {
+                        "ja_extraido": sorted({c for _, c in papeis_por_uid.get(o["uid"], [])}),
+                        "falta": falta}
+                    obras2.append(o)
+            if obras2:
+                lista2.append({"professor": item["professor"], "obras": obras2})
+        motivos: dict[str, int] = {}
+        for c in complemento.values():
+            for f in c["falta"]:
+                motivos[f] = motivos.get(f, 0) + 1
+        cobertas_antes = len(uids_recebidos)
+        n2, novos2 = passagem(lista2)
+        segunda = {"obras_reenviadas": n2, "pares_novos": novos2, "motivos": motivos,
+                   "obras_ganhas": len(uids_recebidos) - cobertas_antes,
+                   "tokens_entrada": uso["entrada"] - uso_1a["entrada"],
+                   "tokens_saida": uso["saida"] - uso_1a["saida"],
+                   "tokens_raciocinio": uso["raciocinio"] - uso_1a["raciocinio"]}
+        complemento.clear()
     growth.embedding_candidates = original
     ex._build_prompt = prompt_original
     svc.httpx.post = post_original
@@ -293,8 +374,10 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
         "segundos": round(time.time() - t0, 1),
         "tokens_entrada": uso["entrada"], "tokens_saida": uso["saida"],
         "tokens_raciocinio": uso["raciocinio"],
+        "completar": segunda,
         "instrucao": json.loads(exemplos[0])["instrucao"] if exemplos else "",
         "_prompt_exemplo": exemplos[0] if exemplos else "",
+        "_prompt_exemplo_completar": exemplos[1] if len(exemplos) > 1 else "",
         "_pares": sorted("%s|%s" % p for p in pares),
         "_tam": {o["uid"]: len(o.get("abstract") or "") for d in dados for o in d["obras"]},
         "_linhas": linhas_brutas if guardar_linhas else [],
@@ -316,7 +399,7 @@ def main() -> int:
     ap.add_argument("--so-com-resumo", action="store_true")
     ap.add_argument("--resumo-min", type=int, default=0)
     ap.add_argument("--min-obras", type=int, default=10)
-    ap.add_argument("--prompt", default="padrao", choices=["padrao"] + sorted(VARIANTES))
+    ap.add_argument("--prompt", default="padrao", choices=["padrao"] + sorted(VARIANTES) + ["%s+completar" % v for v in ["padrao"] + sorted(VARIANTES)])
     a = ap.parse_args()
 
     from configuracao import chaves_gemini
