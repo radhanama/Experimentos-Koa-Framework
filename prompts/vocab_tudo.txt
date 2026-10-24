@@ -32,6 +32,7 @@
 2020 eleições
 28s rrna
 2 gigahertz clock rate
+2d and 3d characterization
 2d and 3d function plots
 2d animation
 2d finite element mesh generation
@@ -2227,6 +2228,7 @@ atm networks
 atm switch
 atmospheric argon plasma exposure
 atomic clocks
+atomic cluster geometry
 atomic displacements
 atomic multicast protocols
 atomic ordering
@@ -2887,6 +2889,7 @@ basin environments
 basin interpretation
 basis expansion models
 basis functions
+basis functions optimization
 basis pursuit
 basis pursuits
 basis set optimization
@@ -3893,6 +3896,7 @@ caching por usuario
 cad
 cad for process innovation
 cad models
+cad models label visualization
 cad shape grammar
 cad system
 cad tool
@@ -7089,6 +7093,7 @@ cpn
 cpp
 cps
 cpu
+cpu design
 cpu memory communication
 cpu priority modeling
 cpureserve
@@ -7136,6 +7141,7 @@ creative solutions
 credential
 credit
 credit approval
+credit approval problems model
 credit card
 credit card frauds
 credit cards
@@ -8620,6 +8626,7 @@ desktop applications
 desktop environments
 desktop information systems
 desktop sharing tool
+desktop virtual reality
 deslizamento do terrapleno
 desmandamento
 desmatamento
@@ -12337,6 +12344,7 @@ fetal ultrasound exams
 fetal heart
 fetch-execute cycle
 fetus
+fetus interaction
 few-shot learning
 fft 3d
 fft algorithm
@@ -17169,6 +17177,7 @@ investment decisions
 investment in human and material resources
 investment obligation prediction
 investment portfolio construction
+investment portfolios
 investment strategy
 investment timing
 investment return
@@ -19035,6 +19044,7 @@ magic carpet
 magic size
 magisterium of pope francis
 magistério católico
+magnesium oxide membranes
 magnetic disk storage
 magnetic field characterization
 magnetic field mapping
@@ -23784,6 +23794,7 @@ pain detection systems
 pain diagnosis
 pain perception
 painful stimulus classification
+painting
 painting area calculation
 pair programming
 pair-wise comparison
@@ -24006,6 +24017,7 @@ partial differential equation
 partial differential equations
 partial differential equations (pde)
 partial evaluation
+partial index
 partial indexes
 partial observability
 partial observation
@@ -26486,6 +26498,7 @@ psychosocial adjustment
 psychosocial aspects, well-being, and exercise in confinement scale
 psyncnet v2
 psyops
+pt catalysts
 ptolemy inequality
 pts
 public acts
@@ -28932,6 +28945,7 @@ sandwich plate system bridges
 sankey diagram
 santos
 santos basin
+sap
 sap bw queries
 sap2000
 saqueador do videogame perdido
@@ -32978,6 +32992,7 @@ teleconsultation
 telecontrol equipment
 telegram
 telehealth
+teleinformatics
 telematic
 telemedicina
 telemedicine information systems
@@ -35619,6 +35634,7 @@ voronoi diagrams
 voronoi regions
 voronoi tessellations
 vortex-induced vibrations
+voting systems
 voxel based morphometry
 voxel-based morphometry
 voxel based additive manufacturing
@@ -35689,6 +35705,7 @@ waste treatment
 waste incorporated clay ceramics
 water
 water bath plant
+water bath system
 water craft
 water distribution networks
 water entry

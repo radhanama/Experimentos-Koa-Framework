@@ -169,12 +169,42 @@ _LITERAL = ("Use termos técnicos como aparecem no próprio título/resumo (em i
 _SO_SE_NO_TEXTO = ("Use um item de 'conceitos_da_ontologia' SÓ se o próprio título/resumo "
                    "tratar dele; senão, use o termo técnico do texto. Não acrescente conceitos "
                    "da lista que o trabalho não menciona. ")
+# «fechado» × «aberto»: os dois extremos de quanto o modelo pode sair da ontologia.
+_FECHADO = ("Use SOMENTE conceitos da lista 'conceitos_da_ontologia', com a grafia dela; não "
+            "crie conceito fora da lista. Se nenhum item servir, devolva o uid com lista vazia []. ")
+_ABERTO = ("Ignore qualquer lista: crie os conceitos com os termos técnicos do próprio "
+           "trabalho (em inglês); eles serão mapeados ao vocabulário depois. ")
 VARIANTES = {
     "central": [(_SO_POUCO, _CENTRAL)],
     "top3": [(_SO_POUCO, _TOP3)],
     "literal": [(_SO_POUCO, _CENTRAL), (_ONTOLOGIA, _LITERAL)],
     "conter": [(_SO_POUCO, _TOP3), (_ONTOLOGIA, _SO_SE_NO_TEXTO)],
+    "fechado": [(_ONTOLOGIA, _FECHADO)],
+    "aberto": [(_ONTOLOGIA, _ABERTO)],
 }
+
+
+def ler_prompt(prompt: str) -> tuple[str, dict]:
+    """«central+completar+t0.7+pensar:low» → ("central", {completar, temperatura, pensar}).
+
+    Modificadores: `completar` (2ª passagem dirigida), `tX` (temperatura; produção 0,2),
+    `pensar:N` (thinkingBudget, para a família 2.5) ou `pensar:low|high` (thinkingLevel, 3.x).
+    """
+    variante, *extras = prompt.split("+")
+    if variante != "padrao" and variante not in VARIANTES:
+        raise ValueError("prompt %r: variante desconhecida" % prompt)
+    mods: dict = {}
+    for e in extras:
+        if e == "completar":
+            mods["completar"] = True
+        elif re.fullmatch(r"t\d+(\.\d+)?", e):
+            mods["temperatura"] = float(e[1:])
+        elif e.startswith("pensar:"):
+            v = e.split(":", 1)[1]
+            mods["pensar"] = {"thinkingBudget": int(v)} if v.isdigit() else {"thinkingLevel": v}
+        else:
+            raise ValueError("prompt %r: modificador desconhecido %r" % (prompt, e))
+    return variante, mods
 
 
 # Complemento dirigido (2ª passagem, «gleaning» do GraphRAG, mas guiado por lacuna):
@@ -214,13 +244,78 @@ def _variar_prompt(texto_prompt: str, variante: str) -> str:
     return json.dumps(corpo, ensure_ascii=False)
 
 
+def _isolar_crescimento(growth, etiqueta: str, driver):
+    """Conceitos que a extração CRIA no grafo saem marcados com `experimento` e só são
+    vistos pela própria rodada; troca as duas funções de `ontologies.growth` que tocam
+    o índice. Devolve a função que desfaz a troca E apaga o que a rodada criou (só os
+    nós com a etiqueta dela) — o grafo volta ao estado de produção a cada rodada.
+
+    Sem isso, um experimento grava conceitos crescidos no grafo de PRODUÇÃO, e eles
+    passam a ser alvo de casamento (limiar 0,88) para as rodadas seguintes e para a
+    busca — condição que muda de uma rodada para outra. Com a marca, cada rodada vê o
+    vocabulário de produção (nós sem marca) mais o que ela mesma cresceu, como uma
+    execução de produção veria; e a busca pode excluir os marcados.
+    """
+    consulta_original, ancorar_original = growth._query_nearest_vec, growth._anchor_or_grow
+
+    def _consulta(driver, vec, top_k, threshold, *, so_ontologia=False):
+        filtro = " AND coalesce(node.grown, false) = false" if so_ontologia else ""
+        q = ("CALL db.index.vector.queryNodes('%s', $k, $e) YIELD node, score "
+             "WHERE score >= $t AND (node.experimento IS NULL OR node.experimento = $etq)%s "
+             "RETURN node.label AS label, node.ontology AS ontology, score AS score "
+             "ORDER BY score DESC LIMIT $lim" % (growth._VECTOR_INDEX, filtro))
+        try:
+            with driver.session() as s:
+                # pede mais vizinhos ao índice: os filtrados não podem esconder os válidos
+                return [dict(r) for r in s.run(q, k=top_k * 8, e=vec, t=threshold,
+                                               lim=top_k, etq=etiqueta)]
+        except Exception:
+            return []
+
+    def _ancorar(driver, embedder, label, vec=None):
+        if vec is None:
+            try:
+                vec = embedder.encode(label).tolist()
+            except Exception:
+                return growth.to_cso_atom(label)
+        rows = _consulta(driver, vec, 1, growth.MATCH_THRESHOLD)
+        if rows:
+            return growth.to_cso_atom(rows[0]["label"])
+        try:
+            with driver.session() as s:
+                # MERGE pelo rótulo + etiqueta: nunca reaproveita (nem marca) um nó de produção
+                s.run("MERGE (o:OntologyClass {label: $label, experimento: $etq}) "
+                      "ON CREATE SET o.ontology = 'QuemPUC', o.grown = true "
+                      "SET o.embedding = $vec", label=label.lower(), vec=vec, etq=etiqueta)
+        except Exception:
+            pass
+        return growth.to_cso_atom(label)
+
+    growth._query_nearest_vec, growth._anchor_or_grow = _consulta, _ancorar
+
+    def desfazer(apagar: bool = True) -> int:
+        growth._query_nearest_vec, growth._anchor_or_grow = consulta_original, ancorar_original
+        if not apagar:
+            return 0
+        with driver.session() as s:
+            return s.run("MATCH (o:OntologyClass {experimento: $etq}) WITH o, o.label AS l "
+                         "DETACH DELETE o RETURN count(l) AS n", etq=etiqueta).single()["n"]
+    return desfazer
+
+
 def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
           lote: int, provider: str, api_key: str, prompt: str = "padrao",
-          guardar_linhas: bool = False) -> dict:
+          guardar_linhas: bool = False, apagar_crescidos: bool = True) -> dict:
     from app.instances import academic_role_extractor as ex
     from ontologies import growth
 
     os.environ["KOA_ENRICH_BATCH"] = str(lote)
+    # Etiqueta por rodada; o cache de processo do crescimento é zerado para que uma
+    # célula não herde o mapeamento da anterior (mesma condição de partida para todas).
+    etiqueta = "artigo:%s:%s:%s:%s" % (modelo, prompt, vocab, time.strftime("%Y%m%dT%H%M%S"))
+    with growth._ATOM_CACHE_LOCK:
+        growth._ATOM_CACHE.clear()
+    desfazer_crescimento = _isolar_crescimento(growth, etiqueta, driver)
     original = growth.embedding_candidates
     growth.embedding_candidates = _candidatos_fixos(vocab, driver, original)
 
@@ -233,10 +328,8 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     # O extrator corta o resumo em 1.200 caracteres; para medir texto MAIOR (ou
     # menor) o corte é refeito aqui, sobre os trabalhos que vão para o prompt.
     corte = None if not texto.startswith("resumo:") else texto.split(":")[1]
-    # «central+completar» = prompt «central» e depois a 2ª passagem dirigida.
-    variante, _, extra = prompt.partition("+")
-    if extra not in ("", "completar"):
-        raise ValueError("prompt %r: sufixo desconhecido" % prompt)
+    # «central+completar+t0.7» = variante + modificadores (ver ler_prompt).
+    variante, mods = ler_prompt(prompt)
     complemento: dict[str, dict] = {}       # uid → {ja_extraido, falta}; vazio na 1ª passagem
     integrais = {o["uid"]: o.get("abstract") or "" for d in dados for o in d["obras"]}
 
@@ -269,6 +362,12 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     post_original = svc.httpx.post
 
     def _post(*a, **k):
+        cfg = (k.get("json") or {}).get("generationConfig")
+        if cfg is not None:             # só a chamada do Gemini; o resto passa intocado
+            if "temperatura" in mods:
+                cfg["temperature"] = mods["temperatura"]
+            if "pensar" in mods:
+                cfg["thinkingConfig"] = mods["pensar"]
         resp = post_original(*a, **k)
         try:
             u = resp.json().get("usageMetadata") or {}
@@ -321,7 +420,7 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     enviadas, _ = passagem(dados)
     uso_1a = dict(uso)
     segunda = None
-    if extra == "completar":
+    if mods.get("completar"):
         # Uma obra em coautoria vai só com o 1º professor que a tem (não paga duas vezes).
         vistos, lista2 = set(), []
         for item in dados:
@@ -352,6 +451,9 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
                    "tokens_raciocinio": uso["raciocinio"] - uso_1a["raciocinio"]}
         complemento.clear()
     growth.embedding_candidates = original
+    # KB variante (fim a fim): os crescidos FICAM, marcados, para a busca sobre ela
+    # os enxergar; quem roda a bateria apaga depois (kb_variante.py --apagar ETIQUETA).
+    crescidos = desfazer_crescimento(apagar_crescidos)
     ex._build_prompt = prompt_original
     svc.httpx.post = post_original
 
@@ -375,6 +477,7 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
         "tokens_entrada": uso["entrada"], "tokens_saida": uso["saida"],
         "tokens_raciocinio": uso["raciocinio"],
         "completar": segunda,
+        "etiqueta_crescimento": etiqueta, "crescidos_apagados": crescidos,
         "instrucao": json.loads(exemplos[0])["instrucao"] if exemplos else "",
         "_prompt_exemplo": exemplos[0] if exemplos else "",
         "_prompt_exemplo_completar": exemplos[1] if len(exemplos) > 1 else "",
@@ -399,7 +502,8 @@ def main() -> int:
     ap.add_argument("--so-com-resumo", action="store_true")
     ap.add_argument("--resumo-min", type=int, default=0)
     ap.add_argument("--min-obras", type=int, default=10)
-    ap.add_argument("--prompt", default="padrao", choices=["padrao"] + sorted(VARIANTES) + ["%s+completar" % v for v in ["padrao"] + sorted(VARIANTES)])
+    ap.add_argument("--prompt", default="padrao",
+                    help="variante[+completar][+tX][+pensar:N|low|high] — ver ler_prompt")
     a = ap.parse_args()
 
     from configuracao import chaves_gemini

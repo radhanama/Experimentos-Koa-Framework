@@ -40,8 +40,19 @@ def main() -> int:
     ap.add_argument("--lote", type=int, default=80)
     ap.add_argument("--area", default="Ciência da Computação")
     ap.add_argument("--kb", default=KB_PRODUCAO)
-    ap.add_argument("--saida", required=True)
+    ap.add_argument("--saida")
+    ap.add_argument("--apagar", metavar="ETIQUETA",
+                    help="só apaga do grafo os conceitos crescidos com esta etiqueta e sai")
     a = ap.parse_args()
+    if a.apagar:
+        driver = _driver()
+        with driver.session() as s:
+            n = s.run("MATCH (o:OntologyClass {experimento: $etq}) WITH o, o.label AS l "
+                      "DETACH DELETE o RETURN count(l) AS n", etq=a.apagar).single()["n"]
+        print("apagados %d conceitos de %s" % (n, a.apagar))
+        return 0
+    if not a.saida:
+        ap.error("--saida é obrigatório (salvo com --apagar)")
 
     from configuracao import chaves_gemini
     driver = _driver()
@@ -53,7 +64,7 @@ def main() -> int:
     t0 = time.time()
     r = rodar(a.modelo, dados, driver, vocab=a.vocab, texto="titulo+resumo", lote=a.lote,
               provider=prov, api_key=chaves_gemini()[0] if precisa else "",
-              prompt=a.prompt, guardar_linhas=True)
+              prompt=a.prompt, guardar_linhas=True, apagar_crescidos=False)
     novas = sorted(set(r["_linhas"]))
     print("extração: %d fatos, cobertura %.2f, %.0f min" % (len(novas), r["cobertura"],
                                                           (time.time() - t0) / 60), flush=True)

@@ -10,9 +10,9 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ruído | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 2,10 | 218 | — | — | — | — |
-| ruído | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 2,16 | 228 | — | — | — | — |
-| ruído | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 2,19 | 226 | — | — | — | — |
+| ruído | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 2,10 | 218 | — | — | 0,27 / 0,35 / 0,59 (153) | — |
+| ruído | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 2,16 | 228 | — | — | 0,27 / 0,35 / 0,59 (153) | — |
+| ruído | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 2,19 | 226 | — | — | 0,27 / 0,35 / 0,59 (153) | — |
 
 ## Q3 — vocabulário no contexto
 
@@ -20,21 +20,21 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q3 | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,88 | 2,17 | 101 | — | — | — | 0,95\* / 0,87 |
-| Q3 | 2.5-flash-lite | padrao | nenhum | titulo+resumo | 80 | r1 | 0,91 | 2,46 | 115 | — | — | — | 0,92 / 0,76 |
-| Q3 | 2.5-flash-lite | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,93 | 2,83 | 127 | — | — | — | 0,94 / 0,79 |
-| Q3 | 3.1-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,73 | 0,81 | 16 | — | — | — | 0,24 / 0,13 |
-| Q3 | 3.1-flash-lite | padrao | nenhum | titulo+resumo | 80 | r1 | 0,88 | 1,54 | 59 | — | — | — | 0,50 / 0,30 |
-| Q3 | 3.1-flash-lite | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,93 | 1,54 | 34 | — | — | — | 0,26 / 0,14 |
-| Q3 | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,72 | 1,07 | 39 | — | — | — | 0,41 / 0,28 |
-| Q3 | 3.5-flash-lite | padrao | nenhum | titulo+resumo | 80 | r1 | 0,87 | 1,46 | 59 | — | — | — | 0,58 / 0,36 |
-| Q3 | 3.5-flash-lite | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,88 | 1,07 | 19 | — | — | — | 0,26 / 0,14 |
-| Q3 | 2.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,88 | 2,16 | 99 | — | — | — | 0,95\* / 0,89 |
-| Q3 | 2.5-flash | padrao | nenhum | titulo+resumo | 80 | r1 | 0,88 | 2,59 | 112 | — | — | — | 0,93 / 0,83 |
-| Q3 | 2.5-flash | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,90 | 2,72 | 129 | — | — | — | 0,90 / 0,76 |
-| Q3 | 3.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,93 | 2,09 | 89 | — | — | — | 0,94\* / 0,76 |
-| Q3 | 3.5-flash | padrao | nenhum | titulo+resumo | 80 | r1 | 0,93 | 2,06 | 83 | — | — | — | 0,86 / 0,70 |
-| Q3 | 3.5-flash | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,95 | 2,23 | 89 | — | — | — | 0,77 / 0,56 |
+| Q3 | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,88 | 2,17 | 101 | — | — | 0,32 / 0,38 / 0,64 (98) | 0,95\* / 0,87 |
+| Q3 | 2.5-flash-lite | padrao | nenhum | titulo+resumo | 80 | r1 | 0,91 | 2,46 | 115 | — | — | 0,30 / 0,32 / 0,61 (98) | 0,92 / 0,76 |
+| Q3 | 2.5-flash-lite | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,93 | 2,83 | 127 | — | — | 0,31 / 0,28 / 0,59 (98) | 0,94 / 0,79 |
+| Q3 | 3.1-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,73 | 0,81 | 16 | — | — | 0,13 / 0,41 / 0,34 (98) | 0,24 / 0,13 |
+| Q3 | 3.1-flash-lite | padrao | nenhum | titulo+resumo | 80 | r1 | 0,88 | 1,54 | 59 | — | — | 0,24 / 0,40 / 0,57 (98) | 0,50 / 0,30 |
+| Q3 | 3.1-flash-lite | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,93 | 1,54 | 34 | — | — | 0,15 / 0,25 / 0,40 (98) | 0,26 / 0,14 |
+| Q3 | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,72 | 1,07 | 39 | — | — | 0,19 / 0,53 / 0,43 (98) | 0,41 / 0,28 |
+| Q3 | 3.5-flash-lite | padrao | nenhum | titulo+resumo | 80 | r1 | 0,87 | 1,46 | 59 | — | — | 0,25 / 0,45 / 0,59 (98) | 0,58 / 0,36 |
+| Q3 | 3.5-flash-lite | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,88 | 1,07 | 19 | — | — | 0,17 / 0,41 / 0,47 (98) | 0,26 / 0,14 |
+| Q3 | 2.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,88 | 2,16 | 99 | — | — | 0,29 / 0,36 / 0,62 (98) | 0,95\* / 0,89 |
+| Q3 | 2.5-flash | padrao | nenhum | titulo+resumo | 80 | r1 | 0,88 | 2,59 | 112 | — | — | 0,30 / 0,31 / 0,60 (98) | 0,93 / 0,83 |
+| Q3 | 2.5-flash | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,90 | 2,72 | 129 | — | — | 0,28 / 0,29 / 0,56 (98) | 0,90 / 0,76 |
+| Q3 | 3.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,93 | 2,09 | 89 | — | — | 0,26 / 0,33 / 0,57 (98) | 0,94\* / 0,76 |
+| Q3 | 3.5-flash | padrao | nenhum | titulo+resumo | 80 | r1 | 0,93 | 2,06 | 83 | — | — | 0,27 / 0,33 / 0,53 (98) | 0,86 / 0,70 |
+| Q3 | 3.5-flash | padrao | grande:2000 | titulo+resumo | 80 | r1 | 0,95 | 2,23 | 89 | — | — | 0,26 / 0,29 / 0,54 (98) | 0,77 / 0,56 |
 
 ## Q2/Q4 — obras por chamada (lote)
 
@@ -42,15 +42,15 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| contexto | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 25 | r1 | 0,83 | 1,86 | 279 | — | — | — | — |
-| contexto | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 100 | r1 | 0,87 | 2,25 | 329 | — | — | — | — |
-| contexto | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 300 | r1 | 0,87 | 2,29 | 301 | — | — | — | — |
-| contexto | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 25 | r1 | 0,72 | 1,04 | 123 | — | — | — | — |
-| contexto | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 100 | r1 | 0,80 | 1,08 | 88 | — | — | — | — |
-| contexto | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 300 | r1 | 0,48 | 0,54 | 15 | — | — | — | — |
-| contexto | 3.5-flash | padrao | emb30 | titulo+resumo | 25 | r1 | 0,88 | 1,96 | 268 | — | — | — | — |
-| contexto | 3.5-flash | padrao | emb30 | titulo+resumo | 100 | r1 | 0,88 | 1,90 | 229 | — | — | — | — |
-| contexto | 3.5-flash | padrao | emb30 | titulo+resumo | 300 | r1 | 0,88 | 1,51 | 165 | — | — | — | — |
+| contexto | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 25 | r1 | 0,83 | 1,86 | 279 | — | — | 0,38 / 0,52 / 0,75 (415) | — |
+| contexto | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 100 | r1 | 0,87 | 2,25 | 329 | — | — | 0,40 / 0,46 / 0,77 (415) | — |
+| contexto | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 300 | r1 | 0,87 | 2,29 | 301 | — | — | 0,37 / 0,42 / 0,73 (415) | — |
+| contexto | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 25 | r1 | 0,72 | 1,04 | 123 | — | — | 0,25 / 0,60 / 0,62 (415) | — |
+| contexto | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 100 | r1 | 0,80 | 1,08 | 88 | — | — | 0,21 / 0,50 / 0,53 (415) | — |
+| contexto | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 300 | r1 | 0,48 | 0,54 | 15 | — | — | 0,16 / 0,68 / 0,45 (415) | — |
+| contexto | 3.5-flash | padrao | emb30 | titulo+resumo | 25 | r1 | 0,88 | 1,96 | 268 | — | — | 0,39 / 0,52 / 0,77 (415) | — |
+| contexto | 3.5-flash | padrao | emb30 | titulo+resumo | 100 | r1 | 0,88 | 1,90 | 229 | — | — | 0,39 / 0,54 / 0,77 (415) | — |
+| contexto | 3.5-flash | padrao | emb30 | titulo+resumo | 300 | r1 | 0,88 | 1,51 | 165 | — | — | 0,35 / 0,54 / 0,69 (415) | — |
 
 ## Q4 — só título
 
@@ -58,11 +58,11 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q4 | 2.5-flash-lite | padrao | emb30 | titulo | 80 | r1 | 0,95 | 2,36 | 116 | — | — | — | 0,86 / 0,41 |
-| Q4 | 3.1-flash-lite | padrao | emb30 | titulo | 80 | r1 | 0,75 | 1,05 | 41 | — | — | — | 0,33 / 0,10 |
-| Q4 | 3.5-flash-lite | padrao | emb30 | titulo | 80 | r1 | 0,76 | 1,28 | 73 | — | — | — | 0,54 / 0,20 |
-| Q4 | 2.5-flash | padrao | emb30 | titulo | 80 | r1 | 0,92 | 2,88 | 132 | — | — | — | 0,86 / 0,44 |
-| Q4 | 3.5-flash | padrao | emb30 | titulo | 80 | r1 | 0,96 | 2,20 | 89 | — | — | — | 0,86 / 0,37 |
+| Q4 | 2.5-flash-lite | padrao | emb30 | titulo | 80 | r1 | 0,95 | 2,36 | 116 | — | — | 0,41 / 0,54 / 0,81 (32) | 0,86 / 0,41 |
+| Q4 | 3.1-flash-lite | padrao | emb30 | titulo | 80 | r1 | 0,75 | 1,05 | 41 | — | — | 0,16 / 0,55 / 0,47 (32) | 0,33 / 0,10 |
+| Q4 | 3.5-flash-lite | padrao | emb30 | titulo | 80 | r1 | 0,76 | 1,28 | 73 | — | — | 0,18 / 0,61 / 0,47 (32) | 0,54 / 0,20 |
+| Q4 | 2.5-flash | padrao | emb30 | titulo | 80 | r1 | 0,92 | 2,88 | 132 | — | — | 0,41 / 0,59 / 0,81 (32) | 0,86 / 0,44 |
+| Q4 | 3.5-flash | padrao | emb30 | titulo | 80 | r1 | 0,96 | 2,20 | 89 | — | — | 0,35 / 0,52 / 0,75 (32) | 0,86 / 0,37 |
 
 ## Q4 — título + resumo
 
@@ -70,11 +70,11 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q4 | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,96 | 4,10 | 190 | — | — | — | 0,99\* / 0,86 |
-| Q4 | 3.1-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,90 | 1,55 | 43 | — | — | — | 0,45 / 0,17 |
-| Q4 | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 1,68 | 65 | — | — | — | 0,65 / 0,26 |
-| Q4 | 2.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,96 | 5,63 | 246 | — | — | — | 0,98\* / 0,93 |
-| Q4 | 3.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,96 | 2,85 | 119 | — | — | — | 0,99\* / 0,60 |
+| Q4 | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,96 | 4,10 | 190 | — | — | 0,52 / 0,45 / 0,94 (32) | 0,99\* / 0,86 |
+| Q4 | 3.1-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,90 | 1,55 | 43 | — | — | 0,21 / 0,34 / 0,53 (32) | 0,45 / 0,17 |
+| Q4 | 3.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | 1,68 | 65 | — | — | 0,34 / 0,59 / 0,81 (32) | 0,65 / 0,26 |
+| Q4 | 2.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,96 | 5,63 | 246 | — | — | 0,48 / 0,47 / 0,91 (32) | 0,98\* / 0,93 |
+| Q4 | 3.5-flash | padrao | emb30 | titulo+resumo | 80 | r1 | 0,96 | 2,85 | 119 | — | — | 0,46 / 0,48 / 0,91 (32) | 0,99\* / 0,60 |
 
 ## Q6 — prompt «central»
 
@@ -82,10 +82,10 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q4 | 3.1-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 2,28 | 74 | — | — | — | 0,73 / 0,29 |
-| Q4 | 3.5-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 2,20 | 109 | — | — | — | 0,86 / 0,39 |
-| Q4 | 2.5-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 3,58 | 167 | — | — | — | 0,98 / 0,65 |
-| Q4 | 3.5-flash | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 3,12 | 123 | — | — | — | 0,94 / 0,52 |
+| Q4 | 3.1-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 2,28 | 74 | — | — | 0,26 / 0,35 / 0,62 (32) | 0,73 / 0,29 |
+| Q4 | 3.5-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 2,20 | 109 | — | — | 0,30 / 0,69 / 0,78 (32) | 0,86 / 0,39 |
+| Q4 | 2.5-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 3,58 | 167 | — | — | 0,48 / 0,47 / 0,91 (32) | 0,98 / 0,65 |
+| Q4 | 3.5-flash | central | emb30 | titulo+resumo | 80 | r1 | 0,96 | 3,12 | 123 | — | — | 0,46 / 0,53 / 0,88 (32) | 0,94 / 0,52 |
 
 ## Passo 8 / F1 — tamanho do texto
 
@@ -112,27 +112,27 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q4 | 2.5-flash-lite | padrao | nenhum | resumo:1200 | 80 | r1 | 0,96 | 4,48 | 195 | — | — | — | 1,00 / 0,78 |
-| Q4 | 2.5-flash-lite | padrao | emb10 | resumo:1200 | 80 | r1 | 0,96 | 4,40 | 206 | — | — | — | 0,99 / 0,81 |
-| Q4 | 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,96 | 4,10 | 188 | — | — | — | 0,98 / 0,80 |
-| Q4 | 2.5-flash-lite | padrao | emb100 | resumo:1200 | 80 | r1 | 0,96 | 3,96 | 186 | — | — | — | 0,99 / 0,66 |
-| Q4 | 2.5-flash-lite | padrao | emb300 | resumo:1200 | 80 | r1 | 0,96 | 3,85 | 179 | — | — | — | 0,98 / 0,68 |
-| Q4 | 2.5-flash-lite | padrao | controlada | resumo:1200 | 80 | r1 | 0,96 | 7,60 | 331 | — | — | — | 0,98 / 0,77 |
-| Q4 | 2.5-flash-lite | padrao | tudo | resumo:1200 | 80 | r1 | 0,53 | 4,27 | 177 | — | — | — | 0,53 / 0,37 |
-| Q4 | 3.5-flash-lite | padrao | nenhum | resumo:1200 | 80 | r1 | 0,95 | 2,02 | 79 | — | — | — | 0,72 / 0,32 |
-| Q4 | 3.5-flash-lite | padrao | emb10 | resumo:1200 | 80 | r1 | 0,96 | 2,11 | 85 | — | — | — | 0,74 / 0,30 |
-| Q4 | 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,85 | 1,58 | 51 | — | — | — | 0,49 / 0,18 |
-| Q4 | 3.5-flash-lite | padrao | emb100 | resumo:1200 | 80 | r1 | 0,95 | 1,31 | 44 | — | — | — | 0,38 / 0,11 |
-| Q4 | 3.5-flash-lite | padrao | emb300 | resumo:1200 | 80 | r1 | 0,96 | 1,72 | 55 | — | — | — | 0,45 / 0,15 |
-| Q4 | 3.5-flash-lite | padrao | controlada | resumo:1200 | 80 | r1 | 0,52 | 0,98 | 59 | — | — | — | 0,39 / 0,13 |
-| Q4 | 3.5-flash-lite | padrao | tudo | resumo:1200 | 80 | r1 | 0,41 | 1,20 | 41 | — | — | — | 0,26 / 0,14 |
-| Q4 | 3.5-flash | padrao | nenhum | resumo:1200 | 80 | r1 | 0,96 | 3,06 | 127 | — | — | — | 0,96 / 0,54 |
-| Q4 | 3.5-flash | padrao | emb10 | resumo:1200 | 80 | r1 | 0,96 | 2,95 | 125 | — | — | — | 0,97 / 0,52 |
-| Q4 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 0,96 | 2,61 | 110 | — | — | — | 0,94 / 0,47 |
-| Q4 | 3.5-flash | padrao | emb100 | resumo:1200 | 80 | r1 | 0,65 | 1,41 | 57 | — | — | — | 0,54 / 0,23 |
-| Q4 | 3.5-flash | padrao | emb300 | resumo:1200 | 80 | r1 | 0,96 | 2,40 | 109 | — | — | — | 0,67 / 0,28 |
-| Q4 | 3.5-flash | padrao | controlada | resumo:1200 | 80 | r1 | 0,96 | 2,44 | 130 | — | — | — | 0,79 / 0,33 |
-| Q4 | 3.5-flash | padrao | tudo | resumo:1200 | 80 | r1 | 0,96 | 3,36 | 147 | — | — | — | 0,96 / 0,55 |
+| Q4 | 2.5-flash-lite | padrao | nenhum | resumo:1200 | 80 | r1 | 0,96 | 4,48 | 195 | — | — | 0,50 / 0,40 / 0,94 (32) | 1,00 / 0,78 |
+| Q4 | 2.5-flash-lite | padrao | emb10 | resumo:1200 | 80 | r1 | 0,96 | 4,40 | 206 | — | — | 0,42 / 0,47 / 0,94 (32) | 0,99 / 0,81 |
+| Q4 | 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,96 | 4,10 | 188 | — | — | 0,48 / 0,40 / 0,91 (32) | 0,98 / 0,80 |
+| Q4 | 2.5-flash-lite | padrao | emb100 | resumo:1200 | 80 | r1 | 0,96 | 3,96 | 186 | — | — | 0,47 / 0,43 / 0,94 (32) | 0,99 / 0,66 |
+| Q4 | 2.5-flash-lite | padrao | emb300 | resumo:1200 | 80 | r1 | 0,96 | 3,85 | 179 | — | — | 0,44 / 0,50 / 0,88 (32) | 0,98 / 0,68 |
+| Q4 | 2.5-flash-lite | padrao | controlada | resumo:1200 | 80 | r1 | 0,96 | 7,60 | 331 | — | — | 0,56 / 0,27 / 0,91 (32) | 0,98 / 0,77 |
+| Q4 | 2.5-flash-lite | padrao | tudo | resumo:1200 | 80 | r1 | 0,53 | 4,27 | 177 | — | — | 0,19 / 0,25 / 0,31 (32) | 0,53 / 0,37 |
+| Q4 | 3.5-flash-lite | padrao | nenhum | resumo:1200 | 80 | r1 | 0,95 | 2,02 | 79 | — | — | 0,26 / 0,41 / 0,66 (32) | 0,72 / 0,32 |
+| Q4 | 3.5-flash-lite | padrao | emb10 | resumo:1200 | 80 | r1 | 0,96 | 2,11 | 85 | — | — | 0,24 / 0,38 / 0,56 (32) | 0,74 / 0,30 |
+| Q4 | 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,85 | 1,58 | 51 | — | — | 0,26 / 0,49 / 0,62 (32) | 0,49 / 0,18 |
+| Q4 | 3.5-flash-lite | padrao | emb100 | resumo:1200 | 80 | r1 | 0,95 | 1,31 | 44 | — | — | 0,24 / 0,69 / 0,72 (32) | 0,38 / 0,11 |
+| Q4 | 3.5-flash-lite | padrao | emb300 | resumo:1200 | 80 | r1 | 0,96 | 1,72 | 55 | — | — | 0,23 / 0,48 / 0,62 (32) | 0,45 / 0,15 |
+| Q4 | 3.5-flash-lite | padrao | controlada | resumo:1200 | 80 | r1 | 0,52 | 0,98 | 59 | — | — | 0,22 / 0,48 / 0,53 (32) | 0,39 / 0,13 |
+| Q4 | 3.5-flash-lite | padrao | tudo | resumo:1200 | 80 | r1 | 0,41 | 1,20 | 41 | — | — | 0,27 / 0,30 / 0,59 (32) | 0,26 / 0,14 |
+| Q4 | 3.5-flash | padrao | nenhum | resumo:1200 | 80 | r1 | 0,96 | 3,06 | 127 | — | — | 0,45 / 0,51 / 0,81 (32) | 0,96 / 0,54 |
+| Q4 | 3.5-flash | padrao | emb10 | resumo:1200 | 80 | r1 | 0,96 | 2,95 | 125 | — | — | 0,42 / 0,51 / 0,78 (32) | 0,97 / 0,52 |
+| Q4 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 0,96 | 2,61 | 110 | — | — | 0,47 / 0,59 / 0,91 (32) | 0,94 / 0,47 |
+| Q4 | 3.5-flash | padrao | emb100 | resumo:1200 | 80 | r1 | 0,65 | 1,41 | 57 | — | — | 0,38 / 0,53 / 0,84 (32) | 0,54 / 0,23 |
+| Q4 | 3.5-flash | padrao | emb300 | resumo:1200 | 80 | r1 | 0,96 | 2,40 | 109 | — | — | 0,39 / 0,48 / 0,81 (32) | 0,67 / 0,28 |
+| Q4 | 3.5-flash | padrao | controlada | resumo:1200 | 80 | r1 | 0,96 | 2,44 | 130 | — | — | 0,40 / 0,49 / 0,81 (32) | 0,79 / 0,33 |
+| Q4 | 3.5-flash | padrao | tudo | resumo:1200 | 80 | r1 | 0,96 | 3,36 | 147 | — | — | 0,51 / 0,45 / 0,88 (32) | 0,96 / 0,55 |
 
 ## Passo 8 / F3 — tese inteira (Seabra, 2026)
 
@@ -226,9 +226,9 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q3 | cascata:2.5-flash-lite→2.5-flash(≤0) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
-| Q3 | cascata:2.5-flash-lite→2.5-flash(≤1) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
-| Q3 | cascata:2.5-flash-lite→2.5-flash(≤2) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
+| Q3 | cascata:2.5-flash-lite→2.5-flash(≤0) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,32 / 0,38 / 0,66 (98) | — |
+| Q3 | cascata:2.5-flash-lite→2.5-flash(≤1) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,33 / 0,39 / 0,67 (98) | — |
+| Q3 | cascata:2.5-flash-lite→2.5-flash(≤2) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,33 / 0,40 / 0,68 (98) | — |
 
 ## Passo 12 — cascata → 3.5-flash
 
@@ -236,9 +236,9 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q3 | cascata:2.5-flash-lite→3.5-flash(≤0) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
-| Q3 | cascata:2.5-flash-lite→3.5-flash(≤1) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
-| Q3 | cascata:2.5-flash-lite→3.5-flash(≤2) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
+| Q3 | cascata:2.5-flash-lite→3.5-flash(≤0) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,32 / 0,38 / 0,66 (98) | — |
+| Q3 | cascata:2.5-flash-lite→3.5-flash(≤1) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,33 / 0,38 / 0,67 (98) | — |
+| Q3 | cascata:2.5-flash-lite→3.5-flash(≤2) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,31 / 0,36 / 0,64 (98) | — |
 
 ## Passo 12 — cascata 3.5-lite → 2.5-lite
 
@@ -246,9 +246,9 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q3 | cascata:3.5-flash-lite→2.5-flash-lite(≤0) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
-| Q3 | cascata:3.5-flash-lite→2.5-flash-lite(≤1) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
-| Q3 | cascata:3.5-flash-lite→2.5-flash-lite(≤2) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | — | — |
+| Q3 | cascata:3.5-flash-lite→2.5-flash-lite(≤0) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,25 / 0,45 / 0,55 (98) | — |
+| Q3 | cascata:3.5-flash-lite→2.5-flash-lite(≤1) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,32 / 0,40 / 0,67 (98) | — |
+| Q3 | cascata:3.5-flash-lite→2.5-flash-lite(≤2) | padrao | emb30 | titulo+resumo |  | r1 | — | — | — | — | — | 0,32 / 0,39 / 0,65 (98) | — |
 
 ## Passo 14 — CSO Classifier (sem LLM)
 
@@ -256,7 +256,7 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Q3 | cso-classifier | - | cso | titulo+resumo | 0 | r1 | 0,98 | 7,62 | — | — | — | — | — |
-| Q3 | cso-classifier | - | cso | titulo+resumo | 0 | r1 | 0,64 | 2,32 | — | — | — | — | — |
-| Q3 | cso-classifier | - | cso | titulo+resumo | 0 | r1 | 0,69 | 2,40 | — | — | — | — | — |
+| Q3 | cso-classifier | - | cso | titulo+resumo | 0 | r1 | 0,98 | 7,62 | — | — | — | 0,16 / 0,27 / 0,38 (153) | — |
+| Q3 | cso-classifier | - | cso | titulo+resumo | 0 | r1 | 0,64 | 2,32 | — | — | — | 0,16 / 0,27 / 0,38 (153) | — |
+| Q3 | cso-classifier | - | cso | titulo+resumo | 0 | r1 | 0,69 | 2,40 | — | — | — | 0,16 / 0,27 / 0,38 (153) | — |
 

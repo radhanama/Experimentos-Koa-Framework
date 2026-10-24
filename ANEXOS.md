@@ -36,6 +36,26 @@ Papéis (nome [dimensão de competência CoReO] — significado):
 
 Cada variante substitui trechos EXATOS da instrução padrão (se o trecho não for achado, o experimento para com erro, para não rodar um prompt diferente do declarado).
 
+#### `aberto`
+
+- sai: «Use os 'conceitos_da_ontologia' quando forem pertinentes; pode adicionar conceitos canônicos extraídos do título.»
+- entra: «Ignore qualquer lista: crie os conceitos com os termos técnicos do próprio trabalho (em inglês); eles serão mapeados ao vocabulário depois.»
+
+<details><summary>instrução completa «aberto»</summary>
+
+```text
+O professor 'Marco Aurelio Cavalcanti Pacheco' atua em: Arquitetura de Sistemas de Computação, Hardware, Sistemas de Informação, Inteligência Computacional, Ciência da Computação, Física. Há 3 trabalhos. Para CADA UM, liste os conceitos/métodos/domínios relevantes e o PAPEL de cada um (verbo curto em snake_case, no máximo 3 palavras). Mesmo passados juntos, cada trabalho é INDEPENDENTE — extraia as informações de cada artigo separadamente, pelo seu próprio título/resumo. USE SOMENTE estes papéis semânticos (não invente outros): has_subject_area, propoe, aplica_em, avalia, estende, usa_metodo
+Papéis (nome [dimensão de competência CoReO] — significado):
+  has_subject_area [knowledge] — Generic mode (VIVO «has subject area»): the production is about the concept — treats it as an object of study — and no finer mode applies. Evidences Knowledge of the concept in the authors. KB: has_subject_area(ProdId, Concept).
+  propoe [knowledge] — The production proposes or contributes a new concept, theory or model — creating knowledge. No VIVO, CoReO or CiTO property states this of a work and a concept; the nearest, coreo:wasGeneratedIn, relates a task output to its task.
+  aplica_em [skill] — The production applies the concept in a domain, sector or sub-area: the concept is the field (coreo:Field) the authors' skill was exercised in. No VIVO, CoReO or CiTO counterpart.
+  avalia [skill] — The production evaluates or critically analyses the concept. CiTO's reviews has the same intent between two works.
+  estende [skill] — The production extends or improves an existing concept. CiTO's extends has the same intent between two works.
+  usa_metodo [skill] — The production uses the concept as a method, algorithm or technique. CiTO's usesMethodIn has the same intent between two works; in CoReO the concept is the TaskInput used (coreo:wasUsedIn) in the task that generated the production. REGRA CRÍTICA: os conceitos devem ser COERENTES com a área de atuação do professor informada acima — rejeite conceitos de domínios não relacionados a ela, a menos que o título seja explicitamente sobre isso. Ignore qualquer lista: crie os conceitos com os termos técnicos do próprio trabalho (em inglês); eles serão mapeados ao vocabulário depois. Para títulos vagos ou genéricos, extraia POUCO mas correto — nunca invente para preencher. O campo 'papel' é apenas o nome do predicado. O JSON de saída DEVE conter uma chave para CADA um dos 3 uids listados em 'trabalhos', sem omitir nenhum; se um trabalho não tiver conceitos extraíveis, inclua o uid com lista vazia []. Retorne SOMENTE JSON (sem texto antes/depois, sem markdown) no formato: {"trabalhos": {"<uid>": [{"conceito":"...","papel":"..."}]}}
+```
+
+</details>
+
 #### `central`
 
 - sai: «Para títulos vagos ou genéricos, extraia POUCO mas correto — nunca invente para preencher.»
@@ -74,6 +94,26 @@ Papéis (nome [dimensão de competência CoReO] — significado):
   avalia [skill] — The production evaluates or critically analyses the concept. CiTO's reviews has the same intent between two works.
   estende [skill] — The production extends or improves an existing concept. CiTO's extends has the same intent between two works.
   usa_metodo [skill] — The production uses the concept as a method, algorithm or technique. CiTO's usesMethodIn has the same intent between two works; in CoReO the concept is the TaskInput used (coreo:wasUsedIn) in the task that generated the production. REGRA CRÍTICA: os conceitos devem ser COERENTES com a área de atuação do professor informada acima — rejeite conceitos de domínios não relacionados a ela, a menos que o título seja explicitamente sobre isso. Use um item de 'conceitos_da_ontologia' SÓ se o próprio título/resumo tratar dele; senão, use o termo técnico do texto. Não acrescente conceitos da lista que o trabalho não menciona. Para CADA trabalho, liste de 1 a 3 conceitos, em ORDEM de importância (o primeiro é o tema central); todo trabalho com título tem pelo menos um. O campo 'papel' é apenas o nome do predicado. O JSON de saída DEVE conter uma chave para CADA um dos 3 uids listados em 'trabalhos', sem omitir nenhum; se um trabalho não tiver conceitos extraíveis, inclua o uid com lista vazia []. Retorne SOMENTE JSON (sem texto antes/depois, sem markdown) no formato: {"trabalhos": {"<uid>": [{"conceito":"...","papel":"..."}]}}
+```
+
+</details>
+
+#### `fechado`
+
+- sai: «Use os 'conceitos_da_ontologia' quando forem pertinentes; pode adicionar conceitos canônicos extraídos do título.»
+- entra: «Use SOMENTE conceitos da lista 'conceitos_da_ontologia', com a grafia dela; não crie conceito fora da lista. Se nenhum item servir, devolva o uid com lista vazia [].»
+
+<details><summary>instrução completa «fechado»</summary>
+
+```text
+O professor 'Marco Aurelio Cavalcanti Pacheco' atua em: Arquitetura de Sistemas de Computação, Hardware, Sistemas de Informação, Inteligência Computacional, Ciência da Computação, Física. Há 3 trabalhos. Para CADA UM, liste os conceitos/métodos/domínios relevantes e o PAPEL de cada um (verbo curto em snake_case, no máximo 3 palavras). Mesmo passados juntos, cada trabalho é INDEPENDENTE — extraia as informações de cada artigo separadamente, pelo seu próprio título/resumo. USE SOMENTE estes papéis semânticos (não invente outros): has_subject_area, propoe, aplica_em, avalia, estende, usa_metodo
+Papéis (nome [dimensão de competência CoReO] — significado):
+  has_subject_area [knowledge] — Generic mode (VIVO «has subject area»): the production is about the concept — treats it as an object of study — and no finer mode applies. Evidences Knowledge of the concept in the authors. KB: has_subject_area(ProdId, Concept).
+  propoe [knowledge] — The production proposes or contributes a new concept, theory or model — creating knowledge. No VIVO, CoReO or CiTO property states this of a work and a concept; the nearest, coreo:wasGeneratedIn, relates a task output to its task.
+  aplica_em [skill] — The production applies the concept in a domain, sector or sub-area: the concept is the field (coreo:Field) the authors' skill was exercised in. No VIVO, CoReO or CiTO counterpart.
+  avalia [skill] — The production evaluates or critically analyses the concept. CiTO's reviews has the same intent between two works.
+  estende [skill] — The production extends or improves an existing concept. CiTO's extends has the same intent between two works.
+  usa_metodo [skill] — The production uses the concept as a method, algorithm or technique. CiTO's usesMethodIn has the same intent between two works; in CoReO the concept is the TaskInput used (coreo:wasUsedIn) in the task that generated the production. REGRA CRÍTICA: os conceitos devem ser COERENTES com a área de atuação do professor informada acima — rejeite conceitos de domínios não relacionados a ela, a menos que o título seja explicitamente sobre isso. Use SOMENTE conceitos da lista 'conceitos_da_ontologia', com a grafia dela; não crie conceito fora da lista. Se nenhum item servir, devolva o uid com lista vazia []. Para títulos vagos ou genéricos, extraia POUCO mas correto — nunca invente para preencher. O campo 'papel' é apenas o nome do predicado. O JSON de saída DEVE conter uma chave para CADA um dos 3 uids listados em 'trabalhos', sem omitir nenhum; se um trabalho não tiver conceitos extraíveis, inclua o uid com lista vazia []. Retorne SOMENTE JSON (sem texto antes/depois, sem markdown) no formato: {"trabalhos": {"<uid>": [{"conceito":"...","papel":"..."}]}}
 ```
 
 </details>
@@ -130,7 +170,7 @@ Papéis (nome [dimensão de competência CoReO] — significado):
 | `emb100` | 100 vizinhos | 71 | 8.849 |
 | `emb300` | 300 vizinhos | 261 | 14.161 |
 | `controlada` | a ontologia controlada inteira (CSO + VIVO), uma grafia por rótulo | 15070 | 344.191 |
-| `tudo` | o vocabulário inteiro, inclusive conceitos crescidos | 36436 | 869.166 |
+| `tudo` | o vocabulário inteiro, inclusive conceitos crescidos | 36453 | 869.549 |
 
 As listas completas de `controlada` e `tudo` estão em `prompts/vocab_*.txt`.
 

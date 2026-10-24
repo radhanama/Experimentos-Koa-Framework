@@ -7,8 +7,10 @@
  ],
  "variantes": [
   "padrao",
+  "aberto",
   "central",
   "conter",
+  "fechado",
   "literal",
   "top3"
  ],
@@ -17,12 +19,20 @@
    "caracteres": 6773,
    "candidatos": 0
   },
+  "prompt_aberto__nenhum.json": {
+   "caracteres": 6799,
+   "candidatos": 0
+  },
   "prompt_central__nenhum.json": {
    "caracteres": 6976,
    "candidatos": 0
   },
   "prompt_conter__nenhum.json": {
    "caracteres": 6896,
+   "candidatos": 0
+  },
+  "prompt_fechado__nenhum.json": {
+   "caracteres": 6825,
    "candidatos": 0
   },
   "prompt_literal__nenhum.json": {
@@ -37,12 +47,20 @@
    "caracteres": 6964,
    "candidatos": 7
   },
+  "prompt_aberto__emb10.json": {
+   "caracteres": 6990,
+   "candidatos": 7
+  },
   "prompt_central__emb10.json": {
    "caracteres": 7167,
    "candidatos": 7
   },
   "prompt_conter__emb10.json": {
    "caracteres": 7087,
+   "candidatos": 7
+  },
+  "prompt_fechado__emb10.json": {
+   "caracteres": 7016,
    "candidatos": 7
   },
   "prompt_literal__emb10.json": {
@@ -60,6 +78,13 @@
    "caracteres": 7291,
    "candidatos": 20
   },
+  "instrucao_aberto.txt": {
+   "caracteres": 2700
+  },
+  "prompt_aberto__emb30.json": {
+   "caracteres": 7317,
+   "candidatos": 20
+  },
   "instrucao_central.txt": {
    "caracteres": 2877
   },
@@ -72,6 +97,13 @@
   },
   "prompt_conter__emb30.json": {
    "caracteres": 7414,
+   "candidatos": 20
+  },
+  "instrucao_fechado.txt": {
+   "caracteres": 2726
+  },
+  "prompt_fechado__emb30.json": {
+   "caracteres": 7343,
    "candidatos": 20
   },
   "instrucao_literal.txt": {
@@ -92,12 +124,20 @@
    "caracteres": 8849,
    "candidatos": 71
   },
+  "prompt_aberto__emb100.json": {
+   "caracteres": 8875,
+   "candidatos": 71
+  },
   "prompt_central__emb100.json": {
    "caracteres": 9052,
    "candidatos": 71
   },
   "prompt_conter__emb100.json": {
    "caracteres": 8972,
+   "candidatos": 71
+  },
+  "prompt_fechado__emb100.json": {
+   "caracteres": 8901,
    "candidatos": 71
   },
   "prompt_literal__emb100.json": {
@@ -112,12 +152,20 @@
    "caracteres": 14161,
    "candidatos": 261
   },
+  "prompt_aberto__emb300.json": {
+   "caracteres": 14187,
+   "candidatos": 261
+  },
   "prompt_central__emb300.json": {
    "caracteres": 14364,
    "candidatos": 261
   },
   "prompt_conter__emb300.json": {
    "caracteres": 14284,
+   "candidatos": 261
+  },
+  "prompt_fechado__emb300.json": {
+   "caracteres": 14213,
    "candidatos": 261
   },
   "prompt_literal__emb300.json": {
@@ -136,11 +184,11 @@
    "candidatos": 15070
   },
   "vocab_tudo.txt": {
-   "rotulos": 36436
+   "rotulos": 36453
   },
   "prompt_padrao__tudo.json": {
-   "caracteres": 869166,
-   "candidatos": 36436
+   "caracteres": 869549,
+   "candidatos": 36453
   }
  }
 }

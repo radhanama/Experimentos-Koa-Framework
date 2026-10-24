@@ -163,6 +163,55 @@ Smoke test (Lifschitz, 8 obras com resumo, 3.5-flash-lite/central): 5 obras reen
 (3 vazias, 2 sem método), 2 obras ganhas, 4 pares novos, ~2,3k tokens de entrada e 198 de
 saída na 2ª passagem.
 
+**Condição que mudava entre rodadas: conceitos crescidos no grafo (achado em 24/10, 15h20).**
+A extração grava no grafo de PRODUÇÃO todo conceito que não casa com a ontologia
+(`growth._anchor_or_grow`: `MERGE (:OntologyClass {grown: true})`), e esses nós passam a
+ser alvo de casamento (limiar 0,88) nas rodadas seguintes. Há 21.984 crescidos, ao lado
+de 15.070 controlados, sem data nem ligação; não dá para separar quais vieram dos
+experimentos. Os candidatos que vão no prompt **já excluíam** os crescidos
+(`so_ontologia`), então `emb30` e a métrica de controlados não foram afetados. O que
+mudava era o rótulo final dos conceitos novos e o vocabulário `tudo`. Havia ainda o cache
+de processo (`_ATOM_CACHE`), que passava o mapeamento de uma célula para a seguinte.
+
+Correção (`modelos_extracao._isolar_crescimento`), proposta na revisão:
+- cada rodada tem uma **etiqueta**;
+- o que ela cresce vai ao grafo marcado com `experimento = <etiqueta>`;
+- a rodada só enxerga os nós de produção (sem marca) e os seus, como uma execução de
+  produção;
+- **no fim, apaga só os nós com a sua etiqueta**, e o grafo volta ao estado de produção;
+- o cache é zerado a cada célula.
+
+Teste: um conceito inventado é criado marcado, a variante no plural casa com ele na
+mesma rodada, e no fim ele é apagado; o grafo volta a 37.057 nós. No `kb_variante`, os
+marcados ficam até a bateria rodar sobre a KB, e depois se apagam com `--apagar ETIQUETA`.
+
+**Parâmetros novos** (revisão de 24/10), como modificadores do prompt
+(`modelos_extracao.ler_prompt`):
+
+| modificador | o que faz |
+|---|---|
+| `fechado` | use SOMENTE a lista; nada de criar conceito |
+| `aberto` | ignore a lista; crie com os termos do texto e mapeie depois |
+| `+t0`, `+t0.7` | temperatura; a de produção é 0,2 |
+| `+pensar:low` | nível de raciocínio (família 3.x) |
+| `+pensar:N` | orçamento de raciocínio (família 2.5) |
+
+No smoke test, o 3.5-flash com `pensar:low` gastou **0 tokens de raciocínio, contra
+2.286**, rodou 2,4× mais rápido e devolveu 14 fatos em vez de 18. Já `pensar:0` na família
+3.x volta vazio (a API não aceita orçamento ali), então não se usa.
+
+**A afinação foi refeita do zero com isolamento (v1, 50 células).** As 32 de antes, mais:
+- `fechado` e `aberto` nos 4 modelos;
+- `t0` e `t0.7` nos 4 modelos;
+- `pensar:low` no 3.5-flash, com o padrão e o central.
+
+A v0 (16 células sem isolamento) fica guardada em `/tmp/cen_afinar_v0_sem_isolamento.json`.
+
+**Teste de deriva:** as células padrão/`emb30` da v1 repetem as condições do Q3
+(`grade_vocab`, manhã de 24/10). Se baterem dentro do ruído (~2pp contra o autor;
+concordância ~0,68), os resultados anteriores valem. Se não, re-rodamos os experimentos
+afetados sob isolamento.
+
 Para o artigo: «Os prompts foram calibrados por modelo numa amostra de afinação; o
 critério de escolha foi fixado antes de os resultados serem conhecidos, e o prompt
 escolhido foi validado em amostra independente antes da execução em escala.» Isso também
