@@ -12,7 +12,8 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "codigo", "experimentos"))
-from modelos_extracao import VARIANTES  # noqa: E402  (só stdlib no topo do módulo)
+import modelos_extracao as mx  # noqa: E402  (só stdlib no topo do módulo)
+from modelos_extracao import VARIANTES  # noqa: E402
 
 MODELOS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash",
            "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
@@ -118,6 +119,15 @@ def secao_prompts(out):
     out += ["", "As listas completas de `controlada` e `tudo` estão em `prompts/vocab_*.txt`.", "",
             "### B.4 Papéis semânticos (lidos da ontologia, entram em toda instrução)", "",
             "```text", ler("prompts/papeis.txt").rstrip(), "```", ""]
+    out += ["### B.5 Complemento dirigido (sufixo `+completar`)", "",
+            "Depois da 1ª passagem, uma regra sem LLM acha o que falta em cada obra; só essas "
+            "obras voltam ao MESMO modelo, cada uma com `ja_extraido` e `falta`, e o texto abaixo "
+            "vem antes da instrução da variante.", "",
+            "| regra | quando | `falta` |", "|---|---|---|",
+            "| 1 | obra devolvida sem conceito | %s |" % mx.FALTA_CENTRAL,
+            "| 2 | resumo ≥ %d car. e 1 conceito só | %s |" % (mx.RESUMO_MIN, mx.FALTA_SECUNDARIOS),
+            "| 3 | resumo ≥ %d car., ≥ 2 conceitos, nenhum `usa_metodo` | %s |" % (mx.RESUMO_MIN, mx.FALTA_METODO),
+            "", "```text", mx._COMPLETAR.strip(), "```", ""]
 
 
 def secao_prompt_por_modelo(out):

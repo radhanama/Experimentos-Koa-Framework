@@ -147,6 +147,20 @@ Papéis (nome [dimensão de competência CoReO] — significado):
   usa_metodo [skill] — The production uses the concept as a method, algorithm or technique. CiTO's usesMethodIn has the same intent between two works; in CoReO the concept is the TaskInput used (coreo:wasUsedIn) in the task that generated the production.
 ```
 
+### B.5 Complemento dirigido (sufixo `+completar`)
+
+Depois da 1ª passagem, uma regra sem LLM acha o que falta em cada obra; só essas obras voltam ao MESMO modelo, cada uma com `ja_extraido` e `falta`, e o texto abaixo vem antes da instrução da variante.
+
+| regra | quando | `falta` |
+|---|---|---|
+| 1 | obra devolvida sem conceito | o conceito CENTRAL (o tema principal do trabalho) |
+| 2 | resumo ≥ 300 car. e 1 conceito só | conceitos secundários: o método/técnica usado e o domínio de aplicação |
+| 3 | resumo ≥ 300 car., ≥ 2 conceitos, nenhum `usa_metodo` | o método, algoritmo ou técnica usado (papel usa_metodo) |
+
+```text
+SEGUNDA PASSAGEM: cada trabalho traz 'ja_extraido' (o que você já devolveu) e 'falta' (o que ficou faltando). Devolva SOMENTE o que está em 'falta', e só se o próprio título/resumo disser; não repita nada de 'ja_extraido'; se o texto não tiver, devolva o uid com lista vazia [].
+```
+
 ## Anexo C — Que prompt cada modelo recebeu, em cada experimento
 
 Uma linha por célula. `vocab`/`texto` seguem os modos do Anexo B; `rep` é a repetição (votação e ruído). As células rodadas a partir de 24/10/2026 guardam no próprio JSON a instrução literal (`instrucao`) e o primeiro prompt inteiro enviado (`_prompt_exemplo`).
