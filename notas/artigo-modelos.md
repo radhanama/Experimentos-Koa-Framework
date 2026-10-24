@@ -105,8 +105,33 @@ como ponto de comparação. O resto da fila foi suspenso.
 3. **Validação** em amostra DIFERENTE: as 130 obras do Q4, com resumo. Vencedor contra
    padrão, por modelo, medidos pelo núcleo dos fortes e pelo gabarito. Se a vantagem não
    se repetir, fica o padrão.
-4. **Escala**: fim a fim (KBs de CC inteira) e Psicologia com o prompt validado de cada
-   modelo; votação (passo 15) e tese em pedaços (F5) também com o vencedor.
+4. **Escala, em degraus** (decisão de 24/10, 15h): explorar em amostra, porque é rápido e
+   permite testar mais coisas, e só subir quando a configuração estiver escolhida.
+   - **Amostras** (120–130 obras, minutos por célula): prompts, complemento, vocabulário,
+     votação (passo 15), outra área (passo 18) e tese em pedaços (F5).
+   - **Fim a fim reduzido**: ~~reextrair só os professores citados na bateria~~. Não serve:
+     22 das 34 perguntas são «quem pesquisa X?» sobre o departamento inteiro, e só 12 citam
+     professores (Lifschitz, S. Barbosa, Endler, Casanova, Haeusler, Kalinowski, A. Garcia).
+     Reextrair esses 7 mediria as 12 e diluiria as outras. Como as KBs de CC inteira com
+     «central» já existem, o fim a fim barato é **só a bateria** sobre elas, pagando só as
+     chamadas da busca. Roda depois da afinação.
+   - **CC inteira, uma vez, no fim**, com a configuração vencedora de cada modelo, para ver o
+     comportamento em escala.
+
+   Primeira medida de escala, já feita antes da afinação: KBs de CC inteira (58
+   professores, 7.276 obras, lote 80, `emb30`):
+
+   | KB | cobertura | fatos | conceitos | controlados | tempo | tokens entrada / saída | US$ |
+   |---|---|---|---|---|---|---|---|
+   | 2.5-flash-lite / padrão | 0,91 | 18.092 | 6.910 | 2.524 (37%) | 100 min | 556k / 813k | 0,38 |
+   | 3.5-flash-lite / central | 0,93 | 12.631 | 3.767 | 1.720 (46%) | 59 min | 544k / 492k | 1,39 |
+   | 3.1-flash-lite / central | **0,97** | 11.552 | 2.543 | 1.229 (48%) | 44 min | 533k / 463k | 0,83 |
+
+   Com o prompt «central», os lite 3.x **não** perderam obras em lote de 80, ao contrário
+   do prompt padrão nas amostras (cobertura 0,82–0,91). Extraem 35–40% menos fatos e
+   menos da metade dos conceitos distintos, com fração controlada maior. São mais rápidos,
+   mas custam 2 a 3,6 vezes mais que o 2.5-flash-lite, porque a saída é cara. As bases
+   ficam em `/tmp/kb_*.pl` no contêiner, para o fim a fim de busca.
 
 **Complemento dirigido (2ª passagem), proposta da revisão de 24/10.** Quando a extração
 traz pouco ou deixa algo de fora, uma segunda chamada ao MESMO modelo pede só o que
@@ -627,6 +652,78 @@ Leitura:
    −12% controlados; 3.5-flash igual). Prompt por modelo, não um prompt único.
 4. Mesmo com o prompt novo, 3.5-flash-lite (0,86) ainda fica abaixo dos fortes
    (≥0,94) no núcleo — encosta, mas não substitui na extração.
+
+## Exemplos para o artigo — casos bons e ruins
+
+Os casos completos estão em `koa-modelos-fracos/EXEMPLOS.md`. Cada um foi escolhido por
+regra fixa sobre os dados, não à mão. Aqui fica a leitura de cada um. Os conceitos são os
+que o modelo devolveu; as palavras-chave do autor vêm do Lattes e o modelo não as vê.
+
+1. **Todos acertam quando o texto é explícito.** «Modelo Neuro-Fuzzy Hierárquico Politree
+   com aprendizado por reforço». O autor dá: neuro-fuzzy, reinforcement learning,
+   hierárquico, controle. Os 5 modelos trazem *neuro fuzzy models* e *intelligent agents*;
+   4 trazem *reinforcement learning*. É a obra de **menor** divergência da amostra. Mesmo
+   assim, o **3.5-flash acrescenta *rlhf*** (reinforcement learning from human feedback),
+   que o trabalho não menciona e que nem existia na época. O modelo forte também inventa:
+   «forte» não é sinônimo de «certo».
+2. **Onde divergem, cada um erra de um jeito.** «Optimization of Reservoir Development
+   Plan Using the System OCTOPUS». O autor dá: optimization, well placement, genetic
+   algorithm.
+   - 2.5-flash: *oil well placement*, *reservoir optimization* — o mais próximo do autor;
+   - 2.5-flash-lite: *optimization* e o nome do sistema;
+   - 3.5-flash: *decision support systems* — defensável, mas não é o que o autor diz;
+   - 3.1-flash-lite: só ***intelligent computing***, que não é o tema da obra e sim a
+     **área do professor**, copiada do cabeçalho do prompt.
+3. **O prompt «central» conserta o vazio, às vezes com o genérico.** «A Simulation Model
+   for Electromagnetic Wave Propagation Within Production Pipes of Oil Wells».
+   - 3.1-flash-lite, padrão: **vazio**;
+   - 3.1-flash-lite, central: *intelligent computing*, *production wells*;
+   - 2.5-flash-lite: *electromagnetic wave propagation*, *production pipes*.
+
+   O «central» obriga a responder, e o lite fraco às vezes preenche com a área do
+   professor. É mais uma razão para medir contra o autor, e não só a cobertura: obra
+   «coberta» com um conceito genérico não ajuda a busca.
+4. **Copiar da lista em vez de ler o texto.** «Busc@NIMA: um Sistema de Recuperação de
+   Informações com Semântica de Meio Ambiente».
+   - Com 30 candidatos: *environmental science*, *information retrieval*, *rdf*.
+   - Com a ontologia controlada inteira, 18 conceitos, entre eles *image indexing*,
+     *learning activities*, *nosql*, *relational databases* e *domain ontologies*.
+     Nenhuma palavra deles aparece no título ou no resumo.
+
+   O mesmo acontece em 22 das 125 obras da amostra. É o mecanismo por trás da queda de
+   precisão de 0,45 para 0,27 (passo 8/F2): o modelo passa a escolher rótulos da lista.
+5. **Falar mais não é acertar mais.** «Otimização de alternativas para o desenvolvimento
+   de campos de petróleo». O autor dá: algoritmos genéticos, algoritmos culturais,
+   otimização.
+   - O 2.5-flash dá 7 conceitos, inclusive *cultural algorithm*, *coevolution* e *parallel
+     computing*, mas não *genetic algorithms*.
+   - O 3.5-flash dá 5, com *genetic algorithms*.
+   - O 3.5-flash-lite dá 3, também com *genetic algorithms*.
+6. **Documento longo: um modelo resume, outro se perde nos detalhes, outro some.** A tese
+   de Seabra (2026), de 1k caracteres ao texto inteiro (643k), com `emb30`:
+   - **3.5-flash** devolve sempre o mesmo núcleo: *decision support systems*,
+     *knowledge construction*, *knowledge representation*, *neurosymbolic ai*. São de 2 a
+     5 conceitos em qualquer tamanho; é o comportamento que se quer.
+   - **2.5-flash-lite** cresce de 5 para 31 conceitos e passa a listar os **estudos de
+     caso** da tese como se fossem o tema: *cybersecurity criticality assessment*, *it
+     service contracts*, *bndes*.
+   - **3.5-flash-lite** acompanha bem até 64k e devolve **vazio** a partir de 256k
+     caracteres. Com a ontologia inteira no prompt, o vazio já começa em 64k.
+7. **Erro de sentido.** Uma proposta de tese sobre **tuning de banco de dados**
+   (OnDBTuning). Já no trecho de 1.000 caracteres, o 2.5-flash-lite devolve *parameter
+   efficient tuning*. No texto inteiro, também *fine tuning learning* e *intelligent
+   tutoring systems*. Ele confundiu ajuste de banco com ajuste fino de modelo de
+   linguagem. O 3.5-flash acerta: *database tuning*, *on dbtuning*, *outer tuning*. O
+   3.5-flash-lite fica no genérico, mas sem erro: *tuning method*, *ontology based data
+   access*.
+
+**Para o texto do artigo:** os agregados dizem quanto cada modelo erra; os casos dizem
+**como**. Cada modelo tem um modo de errar típico, e é esse modo que a instrução precisa
+compensar (`PERFIS.md`):
+- o 2.5-flash-lite incha e copia a lista;
+- o 3.5-flash-lite some com texto longo e lote grande;
+- o 3.1-flash-lite cai no genérico (a área do professor);
+- o 3.5-flash é estável, mas também inventa.
 
 ## Estado da arte — o que já existe e onde o artigo entra
 

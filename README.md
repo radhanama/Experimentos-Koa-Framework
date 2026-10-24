@@ -11,6 +11,9 @@ de um modelo para outro.
 
 | caminho | conteúdo |
 |---|---|
+| `METODOLOGIA.md` | **A metodologia em detalhe**: sistema medido, modelos, fatores, amostras, métricas, ruído, protocolo afinar → validar → escalar, ameaças à validade |
+| `RESULTADOS.md` | **Tabela única de resultados**: cada rodada de cada experimento, com as condições e todas as métricas (cobertura, conceitos, tokens, US$, acerto contra o autor, núcleo) |
+| `EXEMPLOS.md` | **Casos concretos**, bons e ruins, escolhidos por regra fixa: a mesma obra nos 5 modelos, obra vazia, cópia da lista, excesso, documento longo, erro de sentido |
 | `ANEXOS.md` | **Anexos do artigo**, gerados dos arquivos: parâmetros fixos, cada prompt e cada variante, que prompt cada modelo recebeu em cada experimento, o perfil medido de cada modelo e os preços |
 | `PERFIS.md` | Perfil de comportamento de cada modelo e a instrução que compensa o desvio de cada um |
 | `COMANDOS.md` | O comando exato de cada experimento |

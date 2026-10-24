@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Traz do repositório do QuemPUC o código, os dados e as notas dos experimentos,
-# e regenera o ANEXOS.md. Rodar sempre que um passo novo terminar.
+# e regenera ANEXOS.md e RESULTADOS.md. Rodar sempre que um passo novo terminar.
 #
 #   ./sincronizar.sh [caminho-do-quempuc]
 set -euo pipefail
@@ -9,7 +9,7 @@ Q="${1:-$AQUI/../quempuc}"
 
 EXPERIMENTOS="modelos_extracao cenarios grade_modelos busca_por_etapa kb_variante
   comparar_buscas centralidade gabarito_autores posicao_lote cascata baseline_cso
-  exportar_prompts"
+  exportar_prompts obras_info"
 mkdir -p "$AQUI/codigo/experimentos" "$AQUI/codigo/quempuc" "$AQUI/dados" "$AQUI/notas"
 for f in $EXPERIMENTOS; do cp "$Q/scripts/experimentos/$f.py" "$AQUI/codigo/experimentos/"; done
 
@@ -24,4 +24,6 @@ cp "$Q"/docs/artigo-modelos-dados/*.json "$AQUI/dados/"
 cp "$Q/docs/artigo-modelos.md" "$AQUI/notas/artigo-modelos.md"
 
 python3 "$AQUI/gerar_anexos.py"
+python3 "$AQUI/gerar_resultados.py"
+python3 "$AQUI/gerar_exemplos.py"
 echo "ok — $(ls "$AQUI/dados" | wc -l) arquivos de dados; ANEXOS.md regenerado"

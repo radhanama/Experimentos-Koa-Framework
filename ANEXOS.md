@@ -391,7 +391,11 @@ _(ainda não rodou — `dados/cen_psicologia.json`)_
 
 ### Passo 11 — KB fim a fim, 3.1-flash-lite
 
-_(ainda não rodou — `dados/e2e_kb_31lite_central.json`)_
+`dados/e2e_kb_31lite_central.json`
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 3.1-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 7276 | sim |
 
 ## Anexo D — Perfil de comportamento de cada modelo (medido)
 

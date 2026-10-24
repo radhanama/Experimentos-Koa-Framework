@@ -121,6 +121,7 @@ def avaliar(a) -> None:
                 cache[t] = v / (np.linalg.norm(v) or 1.0)
         return [cache[t] for t in textos]
 
+    linhas_json = []
     print("%-34s %-11s %-16s %5s %6s %7s %7s %7s %7s" % (
         "modelo/prompt", "vocab", "texto", "obras", "c/obra", "rec_emb", "prec_emb", "rec_eq", "acerta"))
     for f in a.arquivos:
@@ -154,6 +155,22 @@ def avaliar(a) -> None:
                 "%s/%s" % (c["modelo"], c.get("prompt", "padrao")), c.get("vocab"), c.get("texto"),
                 len(obras), n_conc / len(obras), rec_n / max(1, rec_d), prec_n / max(1, prec_d),
                 eq / max(1, rec_d), acerta / len(obras)))
+            linhas_json.append({
+                "arquivo": os.path.basename(f), "modelo": c["modelo"],
+                "prompt": c.get("prompt", "padrao"), "vocab": c.get("vocab"),
+                "texto": c.get("texto"), "lote": c.get("lote"), "rep": c.get("rep", "r1"),
+                "limiar": a.limiar, "obras_gabarito": len(obras),
+                "c_obra": round(n_conc / len(obras), 3),
+                "rec": round(rec_n / max(1, rec_d), 3), "prec": round(prec_n / max(1, prec_d), 3),
+                "rec_eq": round(eq / max(1, rec_d), 3), "acerta": round(acerta / len(obras), 3)})
+    if a.json:
+        # Acumula: a mesma (arquivo, célula, limiar) avaliada de novo substitui a anterior.
+        chave = lambda r: (r["arquivo"], r["modelo"], r["prompt"], r["vocab"], r["texto"],
+                           str(r["lote"]), r["rep"], r["limiar"])
+        antigas = json.load(open(a.json)) if os.path.exists(a.json) else []
+        novas = {chave(r) for r in linhas_json}
+        json.dump([r for r in antigas if chave(r) not in novas] + linhas_json,
+                  open(a.json, "w"), ensure_ascii=False, indent=1)
 
 
 def calibrar(a) -> None:
@@ -190,6 +207,7 @@ def main() -> None:
     ap.add_argument("--gabarito", default="/tmp/gabarito_autores.json")
     ap.add_argument("--limiar", type=float, default=0.8)
     ap.add_argument("--uids", help="JSON [uid] da amostra, para células sem _tam")
+    ap.add_argument("--json", help="acumula as métricas por célula neste JSON (tabela de resultados)")
     a = ap.parse_args()
     {"construir": construir, "avaliar": avaliar, "calibrar": calibrar}[a.acao](a)
 
