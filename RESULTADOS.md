@@ -266,6 +266,39 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 | Q3 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r2 | 0,97 | 2,17 | 91 | 9 / 22 | 0,210 | 0,27 / 0,33 / 0,57 (98) | 0,81 / 0,60 |
 | Q3 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r3 | 0,97 | 2,25 | 92 | 9 / 22 | 0,216 | 0,28 / 0,32 / 0,56 (98) | 0,87 / 0,63 |
 
+## Passo 17 — validação dos vencedores (amostra Q4)
+
+`dados/cen_validar.json`
+
+| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Q4 | 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,80 | 2,89 | 152 | 33 / 19 | 0,011 | 0,39 / 0,39 / 0,72 (32) | 0,78 / 0,53 |
+| Q4 | 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 1,00 | 2,90 | 140 | 33 / 15 | 0,009 | 0,39 / 0,47 / 0,81 (32) | 0,95 / 0,53 |
+| Q4 | 2.5-flash-lite | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 1,00 | 3,98 | 181 | 41 / 21 | 0,013 | 0,48 / 0,38 / 0,88 (32) | 0,99 / 0,70 |
+| Q4 | 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 1,00 | 1,52 | 50 | 32 / 7 | 0,018 | 0,17 / 0,42 / 0,53 (32) | 0,60 / 0,21 |
+| Q4 | 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 1,00 | 3,15 | 113 | 33 / 13 | 0,027 | 0,48 / 0,47 / 0,81 (32) | 0,84 / 0,42 |
+| Q4 | 3.1-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 1,00 | 2,95 | 123 | 33 / 12 | 0,026 | 0,43 / 0,45 / 0,84 (32) | 0,94 / 0,54 |
+| Q4 | 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,95 | 1,80 | 67 | 32 / 7 | 0,027 | 0,29 / 0,60 / 0,69 (32) | 0,56 / 0,25 |
+| Q4 | 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 0,74 | 1,98 | 97 | 33 / 13 | 0,042 | 0,39 / 0,51 / 0,84 (32) | 0,68 / 0,33 |
+| Q4 | 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 1,00 | 2,99 | 127 | 33 / 12 | 0,040 | 0,29 / 0,31 / 0,62 (32) | 0,82 / 0,42 |
+| Q4 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 1,00 | 2,84 | 113 | 33 / 35 | 0,367 | 0,45 / 0,47 / 0,84 (32) | 0,92 / 0,47 |
+| Q4 | 3.5-flash | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 1,00 | 2,82 | 118 | 33 / 32 | 0,336 | 0,46 / 0,52 / 0,78 (32) | 0,94 / 0,45 |
+| Q4 | 3.5-flash | padrao+pensar:low | emb30 | resumo:1200 | 80 | r1 | 1,00 | 2,64 | 103 | 33 / 12 | 0,160 | 0,24 / 0,41 / 0,56 (32) | 0,73 / 0,30 |
+
+## Passo 18 — outra área (Psicologia)
+
+`dados/cen_psicologia.json`
+
+| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Psicologia | 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,92 | 2,50 | 46 | 23 / 23 | 0,012 | 0,17 / 0,25 / 0,37 (57) | — |
+| Psicologia | 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 0,98 | 2,34 | 44 | 23 / 23 | 0,012 | 0,29 / 0,36 / 0,61 (57) | — |
+| Psicologia | 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,97 | 1,18 | 17 | 22 / 9 | 0,019 | 0,02 / 0,05 / 0,05 (57) | — |
+| Psicologia | 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 0,99 | 2,02 | 30 | 23 / 16 | 0,029 | 0,29 / 0,37 / 0,63 (57) | — |
+| Psicologia | 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 0,96 | 1,42 | 25 | 22 / 12 | 0,036 | 0,10 / 0,18 / 0,21 (57) | — |
+| Psicologia | 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 1,00 | 2,29 | 34 | 23 / 22 | 0,061 | 0,30 / 0,36 / 0,67 (57) | — |
+| Psicologia | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 1,00 | 2,08 | 33 | 23 / 42 | 0,412 | 0,30 / 0,42 / 0,68 (57) | — |
+
 ## Passo 11 — KB fim a fim, controle
 
 `dados/e2e_kb_25lite_padrao.json`

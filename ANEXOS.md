@@ -477,7 +477,22 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 
 ### Passo 17 — validação dos vencedores (amostra Q4)
 
-_(ainda não rodou — `dados/cen_validar.json`)_
+`dados/cen_validar.json` — amostra: professores=4, obras=130, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 2.5-flash-lite | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.1-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash | padrao+pensar:low | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
 
 ### Passos 15/17 — prompt por modelo e votação
 
@@ -485,7 +500,17 @@ _(ainda não rodou — `dados/cen_prompts.json`)_
 
 ### Passo 18 — outra área (Psicologia)
 
-_(ainda não rodou — `dados/cen_psicologia.json`)_
+`dados/cen_psicologia.json` — amostra: professores=5, obras=200, area=Psicologia, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| 3.1-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 196 | sim |
+| 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 196 | sim |
+| 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
 
 ### Passo 11 — KB fim a fim, controle
 

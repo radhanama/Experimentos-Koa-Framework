@@ -140,7 +140,8 @@ def _cobertura_vocabulario(driver, conceitos: set[str]) -> tuple[int, int]:
 
 def provedor_de(modelo: str) -> tuple[str, bool]:
     """(provedor, precisa_de_chave) a partir do nome do modelo."""
-    return ("gemini", True) if modelo.startswith("gemini") else ("ollama", False)
+    # Gemma (pesos abertos) também é servido pela API Gemini; o resto é local (Ollama).
+    return ("gemini", True) if modelo.startswith(("gemini", "gemma")) else ("ollama", False)
 
 
 # Variante de prompt para modelos fracos: eles leem «extraia POUCO» ao pé da letra
@@ -361,16 +362,54 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     uso = {"entrada": 0, "saida": 0, "raciocinio": 0}
     post_original = svc.httpx.post
 
+    # Ollama: o koa-framework lê OLLAMA_URL a cada chamada; o experimento aponta para a
+    # máquina com GPU (OLLAMA_EXPERIMENTO_URL) sem mudar a produção. E o koa não define
+    # num_ctx — o padrão do Ollama (4k) cortaria em silêncio o prompt de um lote de 80
+    # obras; o experimento pede OLLAMA_NUM_CTX (16k).
+    if provider == "ollama" and os.environ.get("OLLAMA_EXPERIMENTO_URL"):
+        os.environ["OLLAMA_URL"] = os.environ["OLLAMA_EXPERIMENTO_URL"]
+    num_ctx = int(os.environ.get("OLLAMA_NUM_CTX", "16384"))
+
     def _post(*a, **k):
+        opcoes = (k.get("json") or {}).get("options")
+        if opcoes is not None:          # chamada ao Ollama
+            opcoes["num_ctx"] = num_ctx
+            # SÓ GPU: todas as camadas na placa. Modelo que não cabe deve FALHAR, nunca
+            # descer para a CPU (trava a máquina; regra da autora). O pré-voo
+            # (ollama_preflight.sh) já descarta o modelo/contexto que não cabe.
+            opcoes["num_gpu"] = 999
+            if "temperatura" in mods:
+                opcoes["temperature"] = mods["temperatura"]
         cfg = (k.get("json") or {}).get("generationConfig")
         if cfg is not None:             # só a chamada do Gemini; o resto passa intocado
             if "temperatura" in mods:
                 cfg["temperature"] = mods["temperatura"]
             if "pensar" in mods:
                 cfg["thinkingConfig"] = mods["pensar"]
-        resp = post_original(*a, **k)
+        # Erro passageiro (429 / 5xx; o Gemma 31b dá 500 intermitente) derrubaria o lote
+        # inteiro de um professor: até 4 tentativas com espera crescente.
+        for tentativa in range(4):
+            resp = post_original(*a, **k)
+            if resp.status_code not in (429, 500, 502, 503, 504):
+                break
+            time.sleep(5 * (tentativa + 1))
         try:
-            u = resp.json().get("usageMetadata") or {}
+            corpo = resp.json()
+        except Exception:
+            return resp
+        # Gemma (e qualquer modelo que devolva o raciocínio como PARTES marcadas
+        # `thought`) põe o raciocínio em parts[0]; o koa-framework lê só parts[0] e
+        # receberia o raciocínio em vez do JSON. Deixa só as partes de resposta.
+        partes = (((corpo.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+        if any(p.get("thought") for p in partes):
+            resposta = "".join(p.get("text", "") for p in partes if not p.get("thought"))
+            corpo["candidates"][0]["content"]["parts"] = [{"text": resposta}]
+            resp = svc.httpx.Response(resp.status_code, json=corpo, request=resp.request)
+        try:
+            if "prompt_eval_count" in corpo:     # Ollama
+                uso["entrada"] += int(corpo.get("prompt_eval_count") or 0)
+                uso["saida"] += int(corpo.get("eval_count") or 0)
+            u = corpo.get("usageMetadata") or {}
             uso["entrada"] += int(u.get("promptTokenCount") or 0)
             uso["saida"] += int(u.get("candidatesTokenCount") or 0)
             uso["raciocinio"] += int(u.get("thoughtsTokenCount") or 0)

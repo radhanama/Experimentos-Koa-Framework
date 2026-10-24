@@ -22,6 +22,8 @@ vira uma questão de custo.
 - **Q5** — que etapas, de extração e de busca, precisam de modelo melhor?
 - **Q6** — extrair menos é extrair pior?
 - **Q7** — o prompt certo depende do modelo?
+- **Q8** — o que vale em Computação, onde a ontologia é rica, vale numa área sem ontologia
+  própria (Psicologia)?
 
 ## 2. O sistema medido
 
@@ -92,29 +94,35 @@ do declarado.
 
 ## 3. Modelos
 
-Família Gemini, nos tiers disponíveis em outubro de 2026:
+| modelo | acesso | papel no estudo |
+|---|---|---|
+| `gemini-2.5-flash-lite` | API | **produção**: o mais barato da família |
+| `gemini-2.5-flash` | API | teto de qualidade da família 2.5 |
+| `gemini-3.5-flash` | API | referência da busca; o mais forte testado |
+| `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | API | os «mais fracos» da geração nova |
+| `gemma-4-26b-a4b-it`, `gemma-4-31b-it` | API | pesos **abertos**: o que a PUC poderia hospedar |
+| `qwen2.5:3b` (padrão local do KOA), `gemma3:4b`, `llama3.1:8b`, `qwen2.5:0.5b` | Ollama local | modelos pequenos numa GPU de 6 GB (GTX 980 Ti) |
 
-| modelo | papel no estudo |
-|---|---|
-| `gemini-2.5-flash-lite` | **produção** — o mais barato da família |
-| `gemini-2.5-flash` | teto de qualidade da família 2.5 |
-| `gemini-3.5-flash` | referência da busca; o mais forte testado |
-| `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | os «mais fracos» da geração nova |
-
-As gerações 1.5 e 2.0 foram aposentadas pelo Google. Modelos locais via Ollama
-(`qwen2.5:3b` e `0.5b`) ficam para o fim. Os preços estão no Anexo E.
+- As gerações Gemini 1.5 e 2.0 foram aposentadas pelo Google.
+- Os modelos locais rodam **só na GPU**. Um pré-voo acha o maior contexto (16k → 4k) em
+  que o modelo carrega 100% na placa, e o modelo que não cabe fica de fora. Toda chamada
+  força todas as camadas na GPU (`num_gpu`) para falhar em vez de descer para a CPU.
+- Os preços estão no Anexo E.
 
 ## 4. Fatores manipulados
 
 | fator | níveis | pergunta |
 |---|---|---|
-| modelo | os 5 acima | Q1 |
+| modelo | os da seção 3 | Q1 |
 | obras por chamada (lote) | 25, 80, 100, 300; 1 e 8 nos pedaços de documento | Q2 |
 | vocabulário no prompt | `nenhum`, `emb10/30/100/300`, `grande:2000`, `controlada` (15 mil), `tudo` (36 mil) | Q3 |
 | texto por obra | só título; resumo cortado em 300 ou 1.200; resumo inteiro; documento de 1k a 643k caracteres | Q4 |
 | LLM por etapa da busca | cada uma das 7 etapas com o modelo fraco, ou todas | Q5 |
-| instrução | `padrao`, `central`, `top3`, `literal`, `conter` | Q6, Q7 |
-| 2ª passagem | sem / com complemento dirigido (`+completar`) | Q7 |
+| instrução | `padrao`, `central`, `top3`, `literal`, `conter`, `fechado` (só termos da lista), `aberto` (crie do texto) | Q6, Q7 |
+| 2ª passagem | sem / com complemento dirigido por lacuna (`+completar`) | Q7 |
+| temperatura | 0; 0,2 (produção); 0,7 | Q7 |
+| raciocínio | padrão / nível baixo (`pensar:low`, família 3.x) | Q7 |
+| área | Ciência da Computação (ontologia rica: CSO); Psicologia (sem ontologia própria) | Q8 |
 | repetição | r1–r3 (ruído, votação) | — |
 
 ## 5. Amostras
@@ -123,121 +131,177 @@ Toda amostra é **determinística**:
 - professores da área com ≥ N obras, ordenados por número de obras e depois por nome;
 - obras de cada professor ordenadas por uid.
 
-Todo modelo e toda condição veem **as mesmas obras**. Por isso, as comparações são
-pareadas. Obra em coautoria entre dois professores da amostra é enviada duas vezes, mas
-conta uma só nas métricas.
+Todo modelo e toda condição veem **as mesmas obras**, e as comparações são pareadas. Obra
+em coautoria entre dois professores da amostra é enviada duas vezes, mas conta uma só nas
+métricas.
 
 | amostra | definição | envios / obras distintas | com gabarito do autor | usada em |
 |---|---|---|---|---|
-| ruído | 6 professores × 40 obras, CC | 240 / 229 | 153 | piso de ruído |
-| Q3 (afinação) | 3 × 40, CC | 120 / 114 | 98 | Q3, cascata, **afinação do prompt** |
-| Q4 (validação) | 4 × 40, CC, só obras com resumo | 130 / 125 | 32 | Q4, Q6, F2, **validação do prompt** |
+| ruído (antigo) | 6 professores × 40 obras, CC | 240 / 229 | 153 | piso de ruído do 2.5-flash-lite |
+| **Q3 (afinação)** | 3 × 40, CC | 120 / 114 | 98 | Q3, cascata, **afinação do prompt**, ruído por modelo, votação |
+| **Q4 (validação)** | 4 × 40, CC, só obras com resumo | 130 / 125 | 32 | Q4, Q6, F2, **validação do prompt** |
 | contexto | os 2 mais prolíficos × 300, CC | 600 / 527 | — | Q2, posição no lote |
 | texto longo | 10 × 12, todas as áreas, resumo ≥ 2.000 caracteres | 120 | — | F1 |
 | documento | a tese de Seabra (2026), 643 mil caracteres; uma proposta de tese | 1 | — | F3, F4, F5 |
+| **Psicologia** | 5 × 40, Psicologia | 200 | 57 | outra área |
 | CC inteira | 58 professores, todas as obras | 8.160 / 7.276 | — | fim a fim |
-| Psicologia | 5 × 40, Psicologia | — | — | outra área (passo 18) |
 
-## 6. Métricas
+**Isolamento entre rodadas.** A extração grava no grafo os conceitos que não casam com a
+ontologia (conceitos «crescidos»), e eles passariam a influenciar as rodadas seguintes.
+Por isso:
+- antes da afinação, o grafo foi reduzido a uma **base fixa**: os 15.070 conceitos
+  controlados mais os 11.286 crescidos que a KB de produção usa (backup do resto);
+- cada rodada marca o que cresce com uma etiqueta própria, só enxerga a base mais o seu
+  próprio crescimento, e **apaga o que criou ao terminar**;
+- o cache de mapeamento é zerado a cada rodada.
 
-**Nenhuma métrica usa LLM-juiz.** Na nossa própria bateria, trocar o modelo-juiz muda o
-resultado mais do que trocar o sistema (±7pp, com o pódio invertido). Todas as métricas
-são objetivas e reproduzíveis.
+Um teste de deriva (as mesmas condições rodadas antes e depois da limpeza) não mostrou
+diferença além do ruído de nenhum modelo.
 
-### 6.1 Estruturais (por célula)
+## 6. Como avaliamos: métricas
 
-- **cobertura**: obras distintas com ≥ 1 fato ÷ obras distintas enviadas. O prompt exige
-  todas.
-- **c/obra**: pares (obra, conceito) ÷ obras.
-- **controlados**: conceitos distintos que são do vocabulário controlado (CSO/VIVO, não
-  crescidos), em número absoluto. Usamos o número absoluto porque a fração engana quando
-  o total cai.
-- **papel_fora**: papéis fora dos 6, descartados.
-- **tokens e custo**: tokens reais cobrados (`usageMetadata`) de entrada, saída e
-  raciocínio, × preço por milhão (Anexo E). Raciocínio é cobrado como saída.
+**Nenhuma métrica usa LLM-juiz.** Na nossa própria bateria, trocar o modelo-juiz mudou o
+resultado mais do que trocar o sistema (±7pp, com o pódio invertido). Toda métrica aqui
+é calculada por regra, de forma reproduzível, sobre arquivos guardados.
 
-### 6.2 Concordância
+### 6.1 O que é uma «célula» e o que ela produz
 
-**Jaccard** dos pares (obra, conceito) contra a referência. Lê-se contra o **teto de
-ruído** (~0,68, o mesmo modelo contra si mesmo), não contra 1,0.
+Uma célula é uma condição (modelo × prompt × vocabulário × texto × lote × repetição)
+rodada sobre uma amostra. Ela produz:
+- **pares (obra, conceito)**: os fatos `papel(obra, conceito)` antes do mapeamento ao
+  vocabulário, guardados por inteiro em `dados/`;
+- **tokens reais** cobrados pela API, inclusive os de raciocínio;
+- **o prompt literal** da primeira chamada (Anexo C).
 
-### 6.3 Núcleo dos modelos fortes (Q6)
+Todas as métricas abaixo saem desses pares.
 
-O **núcleo** de uma obra = conceitos que ≥ 2 dos 3 modelos fortes (2.5-flash-lite,
-2.5-flash, 3.5-flash; prompt padrão) extraíram. Os rótulos são normalizados em caixa,
-acento, plural e separador.
-- `acerta núcleo`: obras em que o modelo pegou ≥ 1 conceito do núcleo;
-- `recall núcleo`: fração do núcleo extraída;
-- `confirm`: fração dos conceitos do modelo que algum forte também extraiu.
+### 6.2 Estruturais
 
-As células que fazem parte do próprio núcleo saem favorecidas e são marcadas.
+- **cobertura** = obras com ≥ 1 conceito ÷ obras distintas enviadas. Conta só obras
+  realmente enviadas: o modelo às vezes devolve um identificador de obra copiado errado
+  (troca um caractere de 16), e esse fato é registrado à parte, não conta.
+- **c/obra** = pares ÷ obras distintas.
+- **controlados** = conceitos distintos do vocabulário controlado (CSO/VIVO), em número
+  absoluto, porque a fração engana quando o total cai.
+- **custo** = tokens de entrada × preço + (saída + raciocínio) × preço de saída.
 
-### 6.4 Gabarito dos autores (acerto)
+### 6.3 Acerto contra o autor (a métrica principal)
 
-O XML do Lattes traz até 6 `PALAVRAS-CHAVE` por produção, escritas **pelo próprio
-autor**. A ingestão do QuemPUC não as usa, então elas servem de gabarito independente.
-Para montar o gabarito, as obras são casadas com o grafo por título normalizado. Em CC,
-51% das produções têm palavras-chave (4.289 de 8.478); em Psicologia, 2.102 de 4.997.
+**Fonte.** O currículo Lattes traz, para cada produção, até 6 **palavras-chave escritas
+pelo próprio autor**. O QuemPUC não as usa na extração, então são um gabarito
+independente. As obras são casadas com o grafo por título normalizado:
+- em CC, 4.289 de 8.478 produções (51%) têm palavras-chave;
+- em Psicologia, 2.102 de 4.997.
 
-O autor escreve em português e o extrator em inglês. Por isso, uma palavra-chave «bate»
-com um conceito quando a similaridade de embedding é ≥ 0,75. O limiar foi calibrado à
-mão sobre pares reais (`calibrar`): «Redes Neurais» ↔ neural networks dá 0,75 e
-«Interpretação Sísmica» ↔ seismic interpretation dá 0,85; abaixo de ~0,70 aparecem
-vizinhos errados. Os resultados com 0,70 e 0,80 servem de sensibilidade; a ordem entre
-modelos não muda.
+**Casamento.** O autor escreve em português e o extrator em inglês, então comparar texto
+não serve. Cada palavra-chave e cada conceito viram vetores (`gemini-embedding-001`), e
+um par conta como **acerto quando a similaridade de cosseno é ≥ 0,75**.
 
-- `rec`: palavras do autor achadas entre os conceitos;
-- `prec`: conceitos que batem com alguma palavra do autor. É um limite **inferior**,
-  porque o autor dá poucas palavras;
-- `acerta`: obras com ≥ 1 palavra do autor achada.
+**Calibração do limiar.** O limiar foi fixado à mão sobre pares reais, antes das
+comparações entre modelos:
+- «Redes Neurais» ↔ *neural networks* dá 0,75;
+- «Interpretação Sísmica» ↔ *seismic interpretation* dá 0,85;
+- abaixo de ~0,70 aparecem vizinhos errados.
 
-O denominador é toda obra da amostra com gabarito; as obras não respondidas contam.
+Os resultados com 0,70 e 0,80 servem de sensibilidade, e a ordem entre modelos não muda.
+
+**Três números por célula:**
+- **acerta** = fração das obras com gabarito em que o modelo achou **≥ 1** palavra-chave
+  do autor. É a métrica primária: para a busca «quem trabalha com X», importa que o tema
+  principal da obra esteja lá;
+- **rec** = palavras-chave do autor achadas ÷ todas as palavras-chave;
+- **prec** = conceitos do modelo que batem com alguma palavra-chave ÷ conceitos do
+  modelo. É um **limite inferior**: o autor dá poucas palavras, e um conceito correto que
+  ele não listou conta como erro.
+
+**Denominador.** Toda obra da amostra com gabarito, inclusive as que o modelo devolveu
+vazias, que contam como erro.
+
+**Exemplo trabalhado** (amostra Q3, «An Intelligent Forecasting System for Power
+Electric Companies»). Palavras-chave do autor: *Load Forecasting*, *neural networks*.
+
+| modelo / prompt | conceitos devolvidos | melhor par para «Load Forecasting» | melhor par para «neural networks» | conta? |
+|---|---|---|---|---|
+| 2.5-flash-lite / padrão | forecasting system, power companies | forecasting system **0,74** | forecasting system 0,57 | **não** (0,74 < 0,75) |
+| 3.1-flash-lite / padrão | (vazio) | — | — | **não** |
+| 3.1-flash-lite / central, sem lista | electric industry, ensemble forecasting, intelligent systems | ensemble forecasting **0,75** | intelligent systems 0,65 | **sim** |
+
+O exemplo mostra três coisas que o leitor precisa saber para interpretar os números:
+1. **o limiar é uma fronteira dura**: 0,74 não conta e 0,75 conta. Por isso relatamos
+   também 0,70 e 0,80;
+2. **o autor lista coisas que não estão no texto enviado**: *neural networks* não aparece
+   no título, e nenhum modelo poderia acertá-la. Por isso o recall absoluto é baixo
+   (~0,3) e só faz sentido comparar modelos entre si, nas mesmas obras;
+3. **obra vazia conta como erro**: é o que derruba o 3.1-flash-lite com o prompt padrão.
+
+### 6.4 Núcleo dos modelos fortes (segunda métrica)
+
+O gabarito do autor tem poucas obras onde há resumo (32 na Q4). Como segunda medida,
+cobrindo todas as obras, usamos o **núcleo**: os conceitos de uma obra que ≥ 2 dos 3
+modelos fortes (2.5-flash-lite, 2.5-flash, 3.5-flash; prompt padrão) extraíram. Os
+rótulos são normalizados em caixa, acento, plural e separador.
+- **acerta núcleo**: obras em que o modelo pegou ≥ 1 conceito do núcleo;
+- **recall núcleo**: fração do núcleo extraída.
+
+É uma medida de **concordância com os fortes**, não de verdade. Células que compõem o
+próprio núcleo saem favorecidas e são marcadas. Usamos o núcleo para confirmar a direção
+dada pelo autor, nunca sozinho.
 
 ### 6.5 Busca
 
-A bateria tem 34 perguntas em cinco grupos:
-- tema;
-- confirmação;
-- pessoa;
-- composta, com conjunção, negação e recorte temporal;
-- robustez e recusa.
+A bateria tem 34 perguntas em cinco grupos: tema; confirmação; pessoa; composta, com
+conjunção, negação e recorte temporal; robustez e recusa. Cada rodada é comparada à
+referência (3.5-flash em todas as etapas) em três medidas:
+- mesma **intenção**;
+- **jaccard** dos conceitos ancorados;
+- **jaccard do top-3** de pessoas.
 
-Cada rodada é comparada com a referência (3.5-flash em todas as etapas) em três medidas:
-mesma **intenção**, **jaccard** dos conceitos ancorados e **jaccard do top-3** de pessoas.
-Rodar a referência duas vezes dá o piso de ruído.
-
-Concordância não é acerto. A bateria mede a estabilidade da resposta.
+Rodar a referência duas vezes dá o piso de ruído. Concordância não é acerto: a bateria
+mede estabilidade da resposta.
 
 ## 7. Ruído e decisão
 
-- **Piso de ruído medido**, não suposto: o modelo de produção, 3 vezes nas mesmas 240
-  obras, com temperatura 0,2.
-  - O jaccard entre execuções fica em 0,65–0,70, e só 55% dos pares aparecem nas 3.
-  - As métricas agregadas variam ~2pp: contra o autor, rec 0,27–0,28, prec 0,34–0,36,
-    acerta 0,58–0,60.
-- **Regra de leitura:** diferença agregada > ~4pp é sinal. Entre 2 e 4pp é tendência.
-  Abaixo de 2pp é ruído.
-- **Temperatura 0,2**, a de produção. Medimos o sistema como ele roda, não um sistema
-  determinístico que não existe.
+**O ruído foi medido, por modelo.** O mesmo prompt foi repetido 3 vezes nas mesmas obras,
+com a temperatura de produção (0,2):
+
+| modelo | acerta nas 3 repetições | jaccard dos pares entre repetições |
+|---|---|---|
+| 3.1-flash-lite | 0,34 / 0,34 / 0,34 | 0,93–0,99 (quase determinístico) |
+| 3.5-flash | 0,58 / 0,57 / 0,56 | 0,45–0,51 (agregado estável, palavras mudam) |
+| 2.5-flash-lite | 0,58–0,60 (amostra de ruído) | 0,65–0,70 |
+| 3.5-flash-lite | **0,61 / 0,42 / 0,58** | 0,37–0,59 (instável) |
+
+**Regra de leitura:** uma diferença é **sinal quando sai da faixa de repetição do próprio
+modelo**. Para o 2.5-flash-lite e o 3.5-flash isso dá ~2–4pp; para o 3.5-flash-lite,
+~20pp. Uma regra única de «4pp» erraria nos dois sentidos.
+
+A esse ruído do modelo soma-se o da amostra: com n obras, uma proporção perto de 0,6 tem
+erro-padrão ≈ √(0,24/n), ou seja ±5pp com n = 98 e ±9pp com n = 32. Por isso nenhuma
+conclusão se apoia numa amostra só (seção 8).
 
 ## 8. Protocolo: afinar → validar → escalar
 
-1. **Afinar** o prompt de cada modelo na amostra Q3: 4 modelos × 5 instruções, mais a 2ª
-   passagem e mais `nenhum` nos lite.
-2. **Critério de escolha, fixado antes de ver os resultados:**
-   - elegível com cobertura ≥ 0,90;
-   - primário: `acerta` contra o autor;
-   - desempate dentro de 2pp: F1 contra o autor e depois tokens de saída;
-   - o prompt de produção só é trocado se o vencedor ganhar por mais de 2pp.
-3. **Validar** o vencedor na amostra Q4, que tem outros professores e só obras com
-   resumo, pelo núcleo e pelo gabarito. Se a vantagem não se repetir, fica o padrão.
-4. **Escalar em degraus:**
-   - amostras para explorar (votação, outra área, documento em pedaços);
-   - a bateria de busca sobre KBs de CC inteira;
-   - uma rodada final em CC inteira com a configuração vencedora de cada modelo.
+Cada modelo é comparado **com o melhor prompt que ele tem**, não com o prompt de outro
+modelo. Para que isso não vire escolher o acaso:
 
-Assim o resultado mede o modelo com o melhor prompt que ele tem, não o prompt do modelo
-forte aplicado ao fraco.
+1. **Afinar** (amostra Q3): cada modelo × 13 configurações (5 instruções; fechado/aberto;
+   temperatura 0 e 0,7; 2ª passagem; e, sem lista, central e literal). Os locais usam as
+   6 configurações que mais discriminaram.
+2. **Escolher por critério fixado ANTES de ver os resultados** (`escolher_prompt.py`):
+   - elegível: cobertura ≥ 0,90;
+   - primário: `acerta` contra o autor;
+   - desempate dentro de 2pp: F1 contra o autor, depois menos tokens de saída;
+   - inércia: o prompt de produção só é trocado se o vencedor ganhar por mais de 2pp.
+3. **Validar em amostra independente** (Q4: outros professores, só obras com resumo): o
+   vencedor e o 2º colocado contra o padrão, pelo autor **e** pelo núcleo. Se a vantagem
+   não se repete, fica o padrão.
+   - Exemplo real: o raciocínio baixo do 3.5-flash empatou na Q3 e perdeu 19pp de núcleo
+     na Q4, e foi descartado.
+4. **Generalizar** fora da área de afinação (Psicologia), com as configurações escolhidas
+   em CC, sem reajustar.
+5. **Escalar**: votação, documento longo em pedaços e fim a fim (KB de CC inteira +
+   bateria de busca). Cada KB variante é construída, testada e tem os crescidos apagados
+   antes da próxima.
 
 ## 9. Fim a fim
 
@@ -263,6 +327,9 @@ vivem por processo.
 | Preços mudam | o custo envelhece | tokens brutos guardados; preço é parâmetro |
 | Concordância ≠ acerto na busca | estabilidade não é qualidade | relatar como estabilidade; acerto da busca fica como trabalho futuro |
 | Afinar e avaliar na mesma amostra | sobreajuste do prompt | validação em amostra independente (seção 8) |
+| Ruído diferente por modelo | uma regra única de «x pp» erra nos dois sentidos | ruído medido por modelo (r1–r3); sinal = fora da faixa do próprio modelo |
+| Rodadas que se influenciam pelo grafo | a ordem dos experimentos mudaria o resultado | base fixa + isolamento por etiqueta + apagar ao fim; teste de deriva |
+| Hardware dos modelos locais (6 GB) | só modelos pequenos cabem 100% na GPU | pré-voo por modelo; o que não cabe é relatado, não rodado na CPU |
 
 ## 11. Exemplos
 

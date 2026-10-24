@@ -72,8 +72,8 @@ células da mesma amostra não mudam. Do passo 8 em diante a conta é sobre obra
     vocabulário controlado, por modelo, contra emb30/controlada.
 14. [x] **Baseline CSO Classifier** (sem LLM) nas mesmas 130 obras.
 15. [ ] **Votação**: lite ×3 com voto 2/3 contra forte ×1.
-16. [ ] **Custo em US$** por modelo/cenário (tokens enviados/recebidos × preço da API).
-17. [ ] **Prompt por modelo**: 3–4 variantes por modelo. Enquadramento (revisão de
+16. [x] **Custo em US$** por modelo/cenário (tokens enviados/recebidos × preço da API).
+17. [x] **Prompt por modelo**: 3–4 variantes por modelo. Enquadramento (revisão de
     24/10): cada modelo tem um **perfil de comportamento** e a instrução precisa compensar
     o desvio dele. Não é só quantidade (fala demais / de menos): também apego à lista,
     literalidade, carga por chamada, texto longo, erro de sentido e custo de raciocínio.
@@ -714,8 +714,191 @@ cobertura < 0,90.
    em 0,43–0,52, ainda alta, mas a ±10pp. O artigo deve trazer o ruído por modelo junto
    de cada comparação.
 
-**Próximo:** validação na Q4 (`validar.sh`: vencedor e 2º colocado contra o padrão, por
-modelo); depois a escala com o validado.
+**Validação na amostra independente** (`cen_validar.json`): Q4, 4 professores × 40 obras
+com resumo, outros professores, 125 obras distintas. Autor = `acerta`, n = 32 (±8pp só
+de amostragem). Núcleo = `acerta núcleo` contra os 3 fortes do `q4_resumo` (n = 125).
+
+| modelo | padrão: autor / núcleo / cob | vencedor da afinação | 2º colocado | veredito |
+|---|---|---|---|---|
+| 2.5-flash-lite | 0,72 / 0,78 / 0,80 | top3: 0,81 / **0,95** / 1,00 | padrão+completar: **0,88 / 0,99** / 1,00 | **validado** |
+| 3.1-flash-lite | 0,53 / 0,60 / 1,00 | central/nenhum: 0,81 / **0,84** / 1,00 | literal/nenhum: **0,84 / 0,94** / 1,00 | **validado** |
+| 3.5-flash-lite | 0,69 / 0,56 / 0,95 | literal/nenhum: 0,84 / 0,68 / **0,74** (inel.) | central/nenhum: 0,63 / 0,82 / 1,00 | **inconclusivo → padrão** |
+| 3.5-flash | 0,84 / 0,92 / 1,00 | t0: 0,78 / 0,94 / 1,00 | pensar:low: 0,56 / **0,73** / 1,00 | **não validado → padrão** |
+
+**Leitura.**
+1. **Os vencedores dos dois modelos estáveis se confirmam fora da amostra de afinação.**
+   - 2.5-flash-lite: o núcleo vai de 0,78 a 0,95.
+   - 3.1-flash-lite: o núcleo vai de 0,60 a 0,84; com o 2º colocado, 0,94.
+   - Nos dois, o 2º colocado é ainda melhor na Q4. A diferença entre 1º e 2º é menor que o
+     ruído conjunto das duas amostras; a direção («sair do padrão») é o que se valida.
+2. **O complemento dirigido no 2.5-flash-lite tapa o buraco de cobertura:** 0,80 → 1,00,
+   com núcleo 0,99. O padrão do modelo de produção deixou 20% das obras vazias nesta
+   rodada, e a 2ª passagem as recupera. É candidato a mudança em produção, a confirmar
+   em escala.
+3. **3.5-flash-lite: nenhuma vantagem se repete de forma consistente.** O vencedor perde
+   cobertura (0,74), e o 2º ganha no núcleo (+26pp) mas não no autor (−6pp). Com o ruído
+   de ±10pp dele, a regra de inércia fixada antes manda ficar com o padrão. A Psicologia
+   roda o padrão e o central/nenhum, para juntar evidência.
+4. **3.5-flash: t0 não se repete.** E o **raciocínio baixo, que na Q3 parecia empate,
+   perde 19pp no núcleo na Q4** (0,92 → 0,73). Economizar raciocínio custa qualidade; uma
+   amostra só teria enganado.
+
+**Configurações validadas para a escala:**
+
+| modelo | configuração |
+|---|---|
+| 2.5-flash-lite | top3 / `emb30` |
+| 3.1-flash-lite | central / `nenhum` |
+| 3.5-flash-lite | padrão / `emb30` |
+| 3.5-flash | padrão / `emb30` |
+
+**Matriz completa (revisão de 24/10, 18h30): todos os modelos em todos os testes.** Entram
+o 2.5-flash (que ficou fora da afinação) e os **Gemma 4** (`gemma-4-26b-a4b-it`,
+`gemma-4-31b-it`), de pesos **abertos**, que a PUC poderia hospedar. São servidos pela
+mesma API.
+
+Três ajustes nos experimentos foram necessários:
+1. `provedor_de` mandava todo modelo que não começa com «gemini» para o Ollama, sem chave.
+   Agora o Gemma vai para a API.
+2. O Gemma devolve o raciocínio em partes marcadas `thought`, antes da resposta, e o
+   koa-framework lê só `parts[0]`, que é raciocínio. A interceptação agora deixa só as
+   partes de resposta. A produção não muda: os Gemini não devolvem essas partes.
+3. Nova tentativa com espera para 429/5xx, depois de um 500 intermitente no 31b. Nenhuma
+   célula anterior teve esse erro, então as condições anteriores não mudam.
+
+Smoke test (6 obras com resumo): 16 fatos e cobertura 0,83 nos dois, com conceitos
+próximos dos Gemini. São **lentos**: 187 s (26b) e 100 s (31b), com raciocínio de 7,5k e
+2,5k tokens para ~650 de saída.
+
+Fase A (`matriz_a.sh`): afinação dos 3 novos nas MESMAS 13 variantes e amostra (39
+células) e ruído r2/r3 de 2.5-flash-lite, 2.5-flash e Gemma (8 células). Fase B, depois
+da escolha: validação na Q4 dos novos; Psicologia, votação, tese em pedaços e fim a fim
+para os 7. O fim a fim do Gemma na CC inteira depende do tempo medido.
+
+**Modelos locais (passo 19 liberado na revisão de 24/10).** Rodam no Ollama de uma
+máquina da rede local da autora: `radha-pc`, Manjaro, GTX 980 Ti com 6 GB, 31 GB de RAM,
+Ollama 0.13. A vm034 não enxerga essa rede, então o caminho é: túnel SSH reverso a partir
+do Pi (vm034:127.0.0.1:11436 → radha-pc:11434) mais um repasse TCP na vm034
+(`repasse_ollama.py`, 172.22.0.1:11435, gateway da rede Docker, porque o sshd tem
+`GatewayPorts=no`). O experimento aponta `OLLAMA_URL` para lá por variável de ambiente
+(o koa-framework a lê a cada chamada), e a produção não muda.
+
+- **Só GPU, regra da autora: modelo que não cabe trava a máquina.** O pré-voo
+  (`ollama_preflight.sh`) acha o maior `num_ctx` (16k → 4k) em que o modelo carrega 100%
+  na GPU, e o modelo que não cabe fica fora. Toda chamada leva `num_gpu=999` para falhar
+  em vez de descer para a CPU.
+- **Contexto:** o koa-framework não define `num_ctx`, e o padrão do Ollama cortaria em
+  silêncio o prompt de um lote de 80 obras. O experimento usa o do pré-voo.
+- **Modelos** (um por família e porte, para não demorar demais):
+  - `qwen2.5:3b-instruct-q8_0`, o local padrão do próprio KOA (`OLLAMA_MODEL`);
+  - `gemma3:4b`, Google, aberto;
+  - `llama3.1:8b`, outra família, o maior candidato;
+  - `qwen2.5:0.5b`, o piso.
+
+  Reservas, só se algum falhar: `phi4-mini`, `llama3.2:3b`, `qwen2.5:7b`, `qwen3:8b`.
+  O `gemma3:4b` exige um Ollama mais novo que o 0.13; atualizar depois dos testes em curso.
+- **Pré-voo:** qwen2.5:0.5b e qwen2.5:3b cabem 100% na GPU com 16k (o 3b ocupa 4,5 GB).
+- **Fila local** (`local_a.sh` → `cen_local.json`): as 6 variantes que mais discriminaram
+  na afinação (padrão, central, top3, literal, central/nenhum, literal/nenhum) mais o
+  ruído r2/r3, na amostra Q3. Roda em paralelo à fila Gemini, porque o recurso é outro (a
+  GPU local, não a cota da API).
+
+Fila de escala antiga (`escala.sh`, iniciada às 18h05; encerrada depois da Psicologia, que
+é reaproveitada, porque a fase B a substitui com os 7 modelos): Psicologia (passo 18) → votação (passo 15)
+→ tese em pedaços (F5) → fim a fim (passo 11). No fim a fim, cada KB é construída, testada
+pela bateria e só então tem os crescidos apagados, para uma não enxergar a outra.
+
+### Passo 18 — outra área: Psicologia (prompt padrão × validado)
+
+`cen_psicologia.json` tem 5 professores de Psicologia × 40 obras (200 envios), 57 obras com
+gabarito do autor (`gabarito_psicologia.json`, construído do Lattes como o de CC). As
+configurações são as validadas em CC (passo 17). O 2.5-flash, os Gemma e os locais entram
+pela matriz.
+
+| modelo | prompt / vocab | cob | c/obra | controlados / conceitos | autor rec / prec / **acerta** |
+|---|---|---|---|---|---|
+| 2.5-flash-lite | padrão / emb30 | 0,92 | 2,50 | 46 / 324 | 0,17 / 0,25 / **0,37** |
+| 2.5-flash-lite | **top3 / emb30** | 0,98 | 2,34 | 44 / 292 | 0,29 / 0,36 / **0,61** |
+| 3.1-flash-lite | padrão / emb30 | 0,97 | 1,18 | 17 / 74 | 0,02 / 0,05 / **0,05** |
+| 3.1-flash-lite | **central / nenhum** | 0,99 | 2,02 | 30 / 231 | 0,29 / 0,37 / **0,63** |
+| 3.5-flash-lite | padrão / emb30 | 0,96 | 1,42 | 25 / 124 | 0,10 / 0,18 / **0,21** |
+| 3.5-flash-lite | **central / nenhum** | 1,00 | 2,29 | 34 / 266 | 0,30 / 0,36 / **0,67** |
+| 3.5-flash | padrão / emb30 | 1,00 | 2,08 | 33 / 234 | 0,31 / 0,42 / **0,68** |
+
+**Leitura.**
+1. **O ajuste de prompt feito em CC generaliza, e o ganho fora de CC é muito maior**: +24pp
+   (2.5-flash-lite), **+58pp** (3.1-flash-lite) e +46pp (3.5-flash-lite). Em CC os ganhos
+   eram de +4 a +37pp.
+2. **Com o prompt padrão, os modelos fracos quase não acertam em Psicologia.** O
+   3.1-flash-lite acerta **5%** das obras, com precisão 0,05. A lista de candidatos
+   (`emb30`) sai de um vocabulário controlado de Computação (CSO): só 10–15% dos conceitos
+   extraídos estão nele. O modelo fraco se prende a essa lista inadequada, e o forte não.
+   Sem lista («central / nenhum»), os fracos extraem do texto e acertam.
+3. **O 3.5-flash-lite sai do «inconclusivo»** (passo 17): fora de CC, central/nenhum ganha
+   +46pp, muito além do ruído próprio dele (±10pp). Recomendação para ele: central /
+   nenhum, a mesma configuração do 3.1-flash-lite.
+4. **Com o prompt certo, os três baratos chegam ao forte**: 0,61–0,67 contra 0,68 do
+   3.5-flash com o padrão. Em área fora do vocabulário controlado, a configuração de
+   prompt importa mais que o modelo.
+**Hipótese da revisão (24/10, 19h): «os modelos menores vão melhor quando não precisam
+inventar, só usar termos fixos da ontologia»?** Os dados até aqui apontam o contrário.
+Em CC, «fechado» (só termos da lista) foi o PIOR caso em todos os modelos, e pior nos
+menores: 3.5-flash-lite 0,15, 3.1-flash-lite 0,22, contra 0,61–0,70 extraindo livre. O
+recall cai para 0,06–0,09, e a precisão não sobe (~0,41).
+
+Mas o teste tinha um viés: com `emb30` só ~20 candidatos vão no prompt, e se o termo
+certo não está entre eles o modelo é obrigado a devolver vazio. Isso não separa «não sabe
+usar termo fixo» de «o termo não estava na lista». Teste justo na fila (`fechado.sh`,
+depois da matriz A):
+- fechado com **100 e 300 candidatos** em CC, onde a ontologia é rica;
+- fechado e aberto na **Psicologia**, para completar os dois casos lá. Ali se espera que
+  o fechado vá mal, porque a ontologia é de Computação, e isso mede o efeito de uma
+  ontologia que não cobre a área.
+
+5. Consequência para o QuemPUC: em áreas sem ontologia rica, **mandar a lista de
+   candidatos atrapalha** os modelos baratos. É um argumento para «extrair livre e mapear
+   depois» (passo 13) como padrão fora de CC.
+
+### Passo 16 — custo em US$ (tokens REAIS cobrados × preço)
+
+Tokens de `usageMetadata` (entrada, saída e raciocínio; raciocínio é cobrado como saída)
+× preço por 1M tokens (Anexo E). O preço do 3.5-flash (US$ 1,50 / 9,00) é de fonte
+secundária e precisa ser conferido. Custo por **mil obras**, na afinação (Q3, quase só
+título) e na validação (Q4, só obras com resumo), com o `acerta` do autor da mesma célula.
+
+| modelo / configuração | US$/1k obras Q3 | acerta Q3 | US$/1k obras Q4 | acerta Q4 |
+|---|---|---|---|---|
+| 2.5-flash-lite / padrão | 0,052 | 0,63 | 0,087 | 0,72 |
+| **2.5-flash-lite / top3** (validado) | **0,050** | **0,67** | **0,076** | **0,81** |
+| 2.5-flash-lite / padrão + completar | 0,055 | 0,67 | 0,101 | 0,88 |
+| 3.1-flash-lite / padrão | 0,078 | 0,34 | 0,146 | 0,53 |
+| **3.1-flash-lite / central, nenhum** (validado) | 0,139 | **0,70** | 0,217 | 0,81 |
+| 3.5-flash-lite / padrão | 0,171 | 0,61 | 0,218 | 0,69 |
+| 3.5-flash-lite / central, nenhum | 0,286 | 0,61 | 0,319 | 0,63 |
+| 3.5-flash / padrão | 1,918 | 0,58 | 2,937 | 0,84 |
+| 3.5-flash / padrão + pensar:low | 0,773 | 0,56 | 1,278 | 0,56 |
+
+CC inteira (7.276 obras, lote 80): 2.5-flash-lite/padrão **US$ 0,38**; 3.1-flash-lite/central
+US$ 0,83; 3.5-flash-lite/central US$ 1,39.
+
+**Leitura.**
+1. **«Mais fraco» não é «mais barato» na família Gemini.** O modelo de produção, o
+   2.5-flash-lite, é o mais barato **e** o de maior acerta com o prompt validado (top3):
+   US$ 0,05–0,08 por mil obras. Os lite 3.x custam 1,5–3× mais, porque o preço da saída
+   é 4–6× maior.
+2. **Com o prompt certo, o 3.1-flash-lite iguala a qualidade** (acerta 0,70 / 0,81 contra
+   0,67 / 0,81), mas a **2,8×** o custo. O prompt que o salva («central», sem lista) o faz
+   falar mais: a saída sobe de 4,5k para 9k tokens, e o custo dobra junto.
+3. **O raciocínio é a maior parte do custo do 3.5-flash**: 13,8k de raciocínio para 8,9k de
+   saída. Ele fica a **38×** o custo do 2.5-flash-lite. Cortar o raciocínio reduz o custo
+   a 40%, mas perde 19pp no núcleo na Q4 (passo 17).
+4. **O complemento dirigido custa pouco**: +6% (Q3) a +33% (Q4) no 2.5-flash-lite, e é ele
+   que tapa os buracos de cobertura.
+5. **Texto com resumo custa ~1,5×** o de título só, mesma ordem para todos os modelos.
+6. Ordem de grandeza: com o 2.5-flash-lite/top3, cada **10 mil obras custam ~US$ 0,5–0,8**
+   (a CC inteira, 7.276 obras, custou US$ 0,38 com o padrão). O custo de LLM da extração é irrelevante perto
+   do de manter o sistema; o argumento de custo do artigo vale para o tempo e para a
+   busca (chamada por pergunta), não para a extração em lote.
 
 ### Passo 12 — cascata (FrugalGPT): o barato extrai, o caso difícil sobe
 
