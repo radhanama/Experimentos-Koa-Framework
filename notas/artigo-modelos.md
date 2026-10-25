@@ -1208,6 +1208,7 @@ Os crescidos de cada KB ficam no grafo só durante a bateria dela e depois são 
 | **controle**: 2.5-flash-lite, padrão | 16.951 | 0,89 | 0,97 | **0,70** | **0,80** | 7 |
 | 2.5-flash-lite, **top3** | 17.328 | 0,95 | **1,00** | **0,80** | **0,86** | 6 |
 | 3.1-flash-lite, **central / nenhum** | 15.320 | **0,99** | 0,94 | **0,75** | 0,76 | 6 |
+| **gemma4:e4b local**, padrão + idcurto, sem raciocínio | 12.349 | 0,81 | 0,94 | **0,77** | 0,79 | 8 (+1 erro) |
 
 **Leitura.**
 1. **Só reconstruir a KB já muda a busca:** com o mesmo modelo e prompt de produção, os
@@ -1228,8 +1229,17 @@ Os crescidos de cada KB ficam no grafo só durante a bateria dela e depois são 
    isolamento por etiqueta impediu que fossem usados. O defeito foi corrigido e o grafo
    limpo.
 
-Fim a fim com o **gemma4:e4b local** (padrão + idcurto, sem raciocínio; GPU de 6 GB) em curso
-(`e2e_local.sh`).
+**Fim a fim com o gemma4:e4b local** (`e2e_local.sh`; padrão + idcurto, sem raciocínio,
+contexto 16k, 100% na GPU de 6 GB da radha-pc). A KB levou 200 min (134 chamadas, 454 mil
+tokens de entrada e 417 mil de saída, custo de API zero) e cobriu 0,81 das obras, a menor das
+KBs (o modelo devolve lista vazia para mais obras, sem inventar uids). Na busca, mesmo assim,
+fica **dentro do piso**: 0,77 em conceitos ancorados (acima do controle, 0,70) e 0,79 em top-3
+(−1pp do controle). Duas perguntas a mais ficaram sem resposta (8, como a 2ª rodada da
+produção contra ela mesma) e uma deu erro na etapa de tradução (JSON cortado), um defeito da
+busca, não da KB. Os 587 conceitos crescidos dessa KB foram apagados ao fim. Leitura: um
+modelo aberto de 4B rodando numa GPU doméstica gera uma KB que, para a busca, vale tanto
+quanto reconstruir com o modelo de produção; o custo é cobertura menor (0,81 contra 0,89) e
+tempo (≈3h20 contra 68–98 min das KBs da API).
 
 ### Passo 15 — votação: o barato ×3 contra o forte ×1
 
@@ -1625,7 +1635,8 @@ só na GPU.
 **Busca (passo 11, fim a fim):** concordância com a busca na KB de produção, em conceitos
 ancorados / top-3. Reconstruir com o modelo de produção (piso): 0,70 / 0,80. 2.5-flash-lite
 + top3: **0,80 / 0,86**. 3.1-flash-lite calibrado: **0,75 / 0,76**, dentro do piso, com
-cobertura 0,99. gemma4:e4b local: em curso.
+cobertura 0,99. gemma4:e4b local (GPU de 6 GB, custo zero): **0,77 / 0,79**, também dentro do
+piso, com cobertura 0,81.
 
 ## Respostas (segunda rodada)
 
@@ -1651,7 +1662,8 @@ cobertura 0,99. gemma4:e4b local: em curso.
   rodada). Na extração, com calibração, nenhuma: no fim a fim, a KB inteira extraída pelo
   modelo mais fraco calibrado (3.1-flash-lite) deixa a busca tão perto da produção quanto
   reconstruir a KB com o próprio modelo de produção (0,75 / 0,76 contra 0,70 / 0,80), e o
-  2.5-flash-lite com top3 fica ainda mais perto (0,80 / 0,86).
+  2.5-flash-lite com top3 fica ainda mais perto (0,80 / 0,86). Até o gemma4:e4b local, numa
+  GPU de 6 GB, fica no piso (0,77 / 0,79), com cobertura menor (0,81).
 - **Q6 — extrair menos é extrair pior?** Não necessariamente: o fraco preso à lista é
   preciso e acha pouco (precisão 0,60, recall 0,11). Mas, para a busca, que precisa achar a
   obra, cobertura e recall importam, e aí calibrar (e juntar rodadas) resolve.
