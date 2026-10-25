@@ -12,6 +12,7 @@
   "conter",
   "fechado",
   "literal",
+  "separado",
   "top3"
  ],
  "arquivos": {
@@ -37,6 +38,10 @@
   },
   "prompt_literal__nenhum.json": {
    "caracteres": 6969,
+   "candidatos": 0
+  },
+  "prompt_separado__nenhum.json": {
+   "caracteres": 6913,
    "candidatos": 0
   },
   "prompt_top3__nenhum.json": {
@@ -65,6 +70,10 @@
   },
   "prompt_literal__emb10.json": {
    "caracteres": 7160,
+   "candidatos": 7
+  },
+  "prompt_separado__emb10.json": {
+   "caracteres": 7104,
    "candidatos": 7
   },
   "prompt_top3__emb10.json": {
@@ -113,6 +122,13 @@
    "caracteres": 7487,
    "candidatos": 20
   },
+  "instrucao_separado.txt": {
+   "caracteres": 2814
+  },
+  "prompt_separado__emb30.json": {
+   "caracteres": 7431,
+   "candidatos": 20
+  },
   "instrucao_top3.txt": {
    "caracteres": 2728
   },
@@ -121,60 +137,68 @@
    "candidatos": 20
   },
   "prompt_padrao__emb100.json": {
-   "caracteres": 8849,
-   "candidatos": 71
+   "caracteres": 9145,
+   "candidatos": 81
   },
   "prompt_aberto__emb100.json": {
-   "caracteres": 8875,
-   "candidatos": 71
+   "caracteres": 9171,
+   "candidatos": 81
   },
   "prompt_central__emb100.json": {
-   "caracteres": 9052,
-   "candidatos": 71
+   "caracteres": 9348,
+   "candidatos": 81
   },
   "prompt_conter__emb100.json": {
-   "caracteres": 8972,
-   "candidatos": 71
+   "caracteres": 9268,
+   "candidatos": 81
   },
   "prompt_fechado__emb100.json": {
-   "caracteres": 8901,
-   "candidatos": 71
+   "caracteres": 9197,
+   "candidatos": 81
   },
   "prompt_literal__emb100.json": {
-   "caracteres": 9045,
-   "candidatos": 71
+   "caracteres": 9341,
+   "candidatos": 81
+  },
+  "prompt_separado__emb100.json": {
+   "caracteres": 9285,
+   "candidatos": 81
   },
   "prompt_top3__emb100.json": {
-   "caracteres": 8903,
-   "candidatos": 71
+   "caracteres": 9199,
+   "candidatos": 81
   },
   "prompt_padrao__emb300.json": {
-   "caracteres": 14161,
-   "candidatos": 261
+   "caracteres": 15162,
+   "candidatos": 300
   },
   "prompt_aberto__emb300.json": {
-   "caracteres": 14187,
-   "candidatos": 261
+   "caracteres": 15188,
+   "candidatos": 300
   },
   "prompt_central__emb300.json": {
-   "caracteres": 14364,
-   "candidatos": 261
+   "caracteres": 15365,
+   "candidatos": 300
   },
   "prompt_conter__emb300.json": {
-   "caracteres": 14284,
-   "candidatos": 261
+   "caracteres": 15285,
+   "candidatos": 300
   },
   "prompt_fechado__emb300.json": {
-   "caracteres": 14213,
-   "candidatos": 261
+   "caracteres": 15214,
+   "candidatos": 300
   },
   "prompt_literal__emb300.json": {
-   "caracteres": 14357,
-   "candidatos": 261
+   "caracteres": 15358,
+   "candidatos": 300
+  },
+  "prompt_separado__emb300.json": {
+   "caracteres": 15302,
+   "candidatos": 300
   },
   "prompt_top3__emb300.json": {
-   "caracteres": 14215,
-   "candidatos": 261
+   "caracteres": 15216,
+   "candidatos": 300
   },
   "vocab_controlada.txt": {
    "rotulos": 15070
@@ -184,11 +208,11 @@
    "candidatos": 15070
   },
   "vocab_tudo.txt": {
-   "rotulos": 36453
+   "rotulos": 25984
   },
   "prompt_padrao__tudo.json": {
-   "caracteres": 869549,
-   "candidatos": 36453
+   "caracteres": 624720,
+   "candidatos": 25984
   }
  }
 }

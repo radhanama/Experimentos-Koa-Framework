@@ -140,6 +140,26 @@ Papéis (nome [dimensão de competência CoReO] — significado):
 
 </details>
 
+#### `separado`
+
+- sai: «Para títulos vagos ou genéricos, extraia POUCO mas correto — nunca invente para preencher.»
+- entra: «Cada trabalho é DIFERENTE: dê a CADA um os conceitos do SEU PRÓPRIO título/resumo; o primeiro item é o tema central DAQUELE trabalho. Nunca ponha num trabalho conceitos de outro, nunca repita a mesma lista em trabalhos diferentes.»
+
+<details><summary>instrução completa «separado»</summary>
+
+```text
+O professor 'Marco Aurelio Cavalcanti Pacheco' atua em: Arquitetura de Sistemas de Computação, Hardware, Sistemas de Informação, Inteligência Computacional, Ciência da Computação, Física. Há 3 trabalhos. Para CADA UM, liste os conceitos/métodos/domínios relevantes e o PAPEL de cada um (verbo curto em snake_case, no máximo 3 palavras). Mesmo passados juntos, cada trabalho é INDEPENDENTE — extraia as informações de cada artigo separadamente, pelo seu próprio título/resumo. USE SOMENTE estes papéis semânticos (não invente outros): has_subject_area, propoe, aplica_em, avalia, estende, usa_metodo
+Papéis (nome [dimensão de competência CoReO] — significado):
+  has_subject_area [knowledge] — Generic mode (VIVO «has subject area»): the production is about the concept — treats it as an object of study — and no finer mode applies. Evidences Knowledge of the concept in the authors. KB: has_subject_area(ProdId, Concept).
+  propoe [knowledge] — The production proposes or contributes a new concept, theory or model — creating knowledge. No VIVO, CoReO or CiTO property states this of a work and a concept; the nearest, coreo:wasGeneratedIn, relates a task output to its task.
+  aplica_em [skill] — The production applies the concept in a domain, sector or sub-area: the concept is the field (coreo:Field) the authors' skill was exercised in. No VIVO, CoReO or CiTO counterpart.
+  avalia [skill] — The production evaluates or critically analyses the concept. CiTO's reviews has the same intent between two works.
+  estende [skill] — The production extends or improves an existing concept. CiTO's extends has the same intent between two works.
+  usa_metodo [skill] — The production uses the concept as a method, algorithm or technique. CiTO's usesMethodIn has the same intent between two works; in CoReO the concept is the TaskInput used (coreo:wasUsedIn) in the task that generated the production. REGRA CRÍTICA: os conceitos devem ser COERENTES com a área de atuação do professor informada acima — rejeite conceitos de domínios não relacionados a ela, a menos que o título seja explicitamente sobre isso. Use os 'conceitos_da_ontologia' quando forem pertinentes; pode adicionar conceitos canônicos extraídos do título. Cada trabalho é DIFERENTE: dê a CADA um os conceitos do SEU PRÓPRIO título/resumo; o primeiro item é o tema central DAQUELE trabalho. Nunca ponha num trabalho conceitos de outro, nunca repita a mesma lista em trabalhos diferentes. O campo 'papel' é apenas o nome do predicado. O JSON de saída DEVE conter uma chave para CADA um dos 3 uids listados em 'trabalhos', sem omitir nenhum; se um trabalho não tiver conceitos extraíveis, inclua o uid com lista vazia []. Retorne SOMENTE JSON (sem texto antes/depois, sem markdown) no formato: {"trabalhos": {"<uid>": [{"conceito":"...","papel":"..."}]}}
+```
+
+</details>
+
 #### `top3`
 
 - sai: «Para títulos vagos ou genéricos, extraia POUCO mas correto — nunca invente para preencher.»
@@ -167,10 +187,10 @@ Papéis (nome [dimensão de competência CoReO] — significado):
 | `nenhum` | lista vazia (o modelo extrai livre; mapeia-se depois) | 0 | 6.773 |
 | `emb10` | 10 vizinhos por embedding | 7 | 6.964 |
 | `emb30` | 30 vizinhos (produção) | 20 | 7.291 |
-| `emb100` | 100 vizinhos | 71 | 8.849 |
-| `emb300` | 300 vizinhos | 261 | 14.161 |
+| `emb100` | 100 vizinhos | 81 | 9.145 |
+| `emb300` | 300 vizinhos | 300 | 15.162 |
 | `controlada` | a ontologia controlada inteira (CSO + VIVO), uma grafia por rótulo | 15070 | 344.191 |
-| `tudo` | o vocabulário inteiro, inclusive conceitos crescidos | 36453 | 869.549 |
+| `tudo` | o vocabulário inteiro, inclusive conceitos crescidos | 25984 | 624.720 |
 
 As listas completas de `controlada` e `tudo` estão em `prompts/vocab_*.txt`.
 
@@ -200,6 +220,19 @@ Depois da 1ª passagem, uma regra sem LLM acha o que falta em cada obra; só ess
 ```text
 SEGUNDA PASSAGEM: cada trabalho traz 'ja_extraido' (o que você já devolveu) e 'falta' (o que ficou faltando). Devolva SOMENTE o que está em 'falta', e só se o próprio título/resumo disser; não repita nada de 'ja_extraido'; se o texto não tiver, devolva o uid com lista vazia [].
 ```
+
+### B.6 Modificadores de formato e de execução
+
+Combinam-se com qualquer variante pelo nome da célula (`variante+mod+mod`).
+
+| modificador | o que muda | por quê |
+|---|---|---|
+| `+idcurto` | as obras viram `t1, t2…` no prompt; a resposta é traduzida de volta para o uid real | uid de 16 caracteres é difícil de copiar |
+| `+loteN` | N obras por chamada (só nesta célula) | lote de 80 sobrecarrega/corta a resposta |
+| `+tX` | temperatura X (produção: 0,2) | sensibilidade à amostragem |
+| `+pensar:minimal` | Gemini/Gemma via API: `thinkingLevel=minimal`; Ollama: `think=false` | custo e respostas vazias de modelo que raciocina |
+| `+pensar:low` | `thinkingLevel=low` (família 3.x) | custo |
+| `+completar` | 2ª passagem dirigida por lacuna (B.5) | obras vazias ou incompletas |
 
 ## Anexo C — Que prompt cada modelo recebeu, em cada experimento
 
@@ -461,6 +494,70 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 | 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
 | 3.5-flash | padrao+pensar:low | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
 | 3.5-flash | central+pensar:low | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | conter | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | fechado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | aberto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | padrao+t0.7 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | padrao+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | central+completar | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | top3+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | literal+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | central+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | literal+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | top3+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | literal+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | central+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | literal+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | fechado | emb100 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | fechado | emb300 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | fechado | emb100 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | fechado | emb300 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | fechado | emb100 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | fechado | emb300 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | fechado | emb100 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | fechado | emb300 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash-lite | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 2.5-flash-lite | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 2.5-flash | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 2.5-flash | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 2.5-flash | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 3.1-flash-lite | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.1-flash-lite | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 3.1-flash-lite | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 3.5-flash-lite | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash-lite | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 3.5-flash-lite | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 3.5-flash | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| 3.5-flash | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| 3.5-flash | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | separado+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | padrao+idcurto+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | padrao+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma-4-26b-a4b-it | separado+idcurto+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma-4-31b-it | separado+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | padrao+idcurto+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma-4-31b-it | padrao+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma-4-31b-it | separado+idcurto+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
 
 ### Passo 17 — piso de ruído por modelo (r2, r3)
 
@@ -474,6 +571,14 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 | 3.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| 2.5-flash-lite | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| 2.5-flash | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| 2.5-flash | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| gemma-4-26b-a4b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| gemma-4-26b-a4b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| gemma-4-31b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| gemma-4-31b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
 
 ### Passo 17 — validação dos vencedores (amostra Q4)
 
@@ -493,6 +598,116 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
 | 3.5-flash | padrao+t0 | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
 | 3.5-flash | padrao+pensar:low | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 2.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 2.5-flash | central | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 2.5-flash | literal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma-4-26b-a4b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma-4-26b-a4b-it | central+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma-4-26b-a4b-it | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma-4-31b-it | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma-4-31b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma-4-31b-it | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+
+### Passo 19 — modelos LOCAIS (Ollama, só GPU): afinação e formato
+
+`dados/cen_local.json` — amostra: professores=3, obras=120, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| qwen2.5:3b-instruct-q8_0 | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| qwen2.5:0.5b | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| qwen2.5:0.5b | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| qwen2.5:0.5b | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| llama3.2:3b | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | padrao | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | central | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | top3 | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | literal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | central | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | literal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | padrao | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| gemma3:4b | padrao | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | top3+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | literal+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | central+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | literal+pensar:minimal | nenhum | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| gemma4:e4b | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| qwen2.5:3b-instruct-q8_0 | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| qwen2.5:0.5b | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| qwen2.5:0.5b | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| qwen2.5:0.5b | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma3:4b | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma3:4b | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma3:4b | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| llama3.2:3b | separado | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | padrao+idcurto | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| llama3.2:3b | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| llama3.2:3b | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma4:e4b | separado+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | padrao+idcurto+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 114 | sim |
+| gemma4:e4b | padrao+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+| gemma4:e4b | separado+idcurto+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 114 | sim |
+
+### Passo 19 — modelos locais: validação (amostra Q4)
+
+`dados/cen_validar_local.json` — amostra: professores=4, obras=130, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| gemma3:4b | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma3:4b | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 125 | sim |
+| gemma4:e4b | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| gemma4:e4b | padrao+idcurto+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| llama3.2:3b | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| llama3.2:3b | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 125 | sim |
+| qwen2.5:3b-instruct-q8_0 | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| qwen2.5:3b-instruct-q8_0 | literal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+
+### Passo 19 — modelos locais: Psicologia
+
+`dados/cen_psicologia_local.json` — amostra: professores=5, obras=200, area=Psicologia, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| gemma3:4b | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| gemma3:4b | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 196 | sim |
+| gemma4:e4b | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| gemma4:e4b | padrao+idcurto+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| llama3.2:3b | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| llama3.2:3b | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 196 | sim |
+| qwen2.5:3b-instruct-q8_0 | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+| qwen2.5:3b-instruct-q8_0 | literal | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
+
+### Passo 15 — votação (r2, r3 dos vencedores)
+
+_(ainda não rodou — `dados/cen_votacao.json`)_
 
 ### Passos 15/17 — prompt por modelo e votação
 
@@ -547,6 +762,13 @@ Mesmas obras para todo modelo. `c/obra` = pares (obra, conceito) por obra distin
 | 3.5-flash | 2,85 | 3,12 | 0,04 | 0,49 | 0,88 | 0,96 | 0,96 |
 | 3.5-flash-lite | 1,68 | 2,20 | 0,09 | 0,64 | 0,48 | 0,52 | 0,41 |
 | 3.1-flash-lite | 1,55 | 2,28 | 0,10 | 0,66 | — | — | — |
+| gemma-4-26b-a4b-it | — | — | — | — | — | — | — |
+| gemma-4-31b-it | — | — | — | — | — | — | — |
+| gemma4:e4b | — | — | — | — | — | — | — |
+| gemma3:4b | — | — | — | — | — | — | — |
+| llama3.2:3b | — | — | — | — | — | — | — |
+| qwen2.5:3b-instruct-q8_0 | — | — | — | — | — | — | — |
+| qwen2.5:0.5b | — | — | — | — | — | — | — |
 
 ## Anexo E — Preços usados no custo (US$ por 1M tokens)
 

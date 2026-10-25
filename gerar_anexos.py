@@ -136,6 +136,16 @@ def secao_prompts(out):
             "| 2 | resumo ≥ %d car. e 1 conceito só | %s |" % (mx.RESUMO_MIN, mx.FALTA_SECUNDARIOS),
             "| 3 | resumo ≥ %d car., ≥ 2 conceitos, nenhum `usa_metodo` | %s |" % (mx.RESUMO_MIN, mx.FALTA_METODO),
             "", "```text", mx._COMPLETAR.strip(), "```", ""]
+    out += ["### B.6 Modificadores de formato e de execução", "",
+            "Combinam-se com qualquer variante pelo nome da célula (`variante+mod+mod`).", "",
+            "| modificador | o que muda | por quê |", "|---|---|---|",
+            "| `+idcurto` | as obras viram `t1, t2…` no prompt; a resposta é traduzida de volta para o uid real | uid de 16 caracteres é difícil de copiar |",
+            "| `+loteN` | N obras por chamada (só nesta célula) | lote de 80 sobrecarrega/corta a resposta |",
+            "| `+tX` | temperatura X (produção: 0,2) | sensibilidade à amostragem |",
+            "| `+pensar:minimal` | Gemini/Gemma via API: `thinkingLevel=minimal`; Ollama: `think=false` | custo e respostas vazias de modelo que raciocina |",
+            "| `+pensar:low` | `thinkingLevel=low` (família 3.x) | custo |",
+            "| `+completar` | 2ª passagem dirigida por lacuna (B.5) | obras vazias ou incompletas |",
+            ""]
 
 
 def secao_prompt_por_modelo(out):
