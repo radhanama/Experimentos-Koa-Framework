@@ -2,7 +2,7 @@
 # Escala final com as configurações VALIDADAS: votação (15), tese em pedaços (F5) e fim a
 # fim (11). Espera as validações da API (uma carga por vez). Crescidos isolados por etiqueta;
 # no fim a fim, cada KB é construída, testada pela bateria e só então tem os crescidos apagados.
-until grep -q "== FIM" /home/cloud-di/validar3.log 2>/dev/null; do sleep 60; done
+until grep -q "== FIM" $HOME/validar3.log 2>/dev/null; do sleep 60; done
 X="docker exec quempuc-app-1 python scripts/experimentos/cenarios.py"
 E="docker exec quempuc-app-1 python scripts/experimentos"
 

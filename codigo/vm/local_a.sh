@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modelos LOCAIS (Ollama na radha-pc, via túnel + repasse 172.22.0.1:11435), SÓ GPU:
+# Modelos LOCAIS (Ollama na máquina local, via túnel + repasse no servidor), SÓ GPU:
 # pré-voo garante 100% GPU no num_ctx usado; cada chamada força num_gpu=999 (falha em vez
 # de descer para a CPU). Afinação nas 6 variantes que mais discriminaram + ruído r2/r3.
 # Roda em paralelo com a fila Gemini (recurso diferente: GPU local, não a cota da API).

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Passo 11 — espera os cenários acabarem; uma carga pesada de API por vez.
-until grep -q "== FIM" /home/cloud-di/cenarios.log; do sleep 60; done
+until grep -q "== FIM" $HOME/cenarios.log; do sleep 60; done
 E="docker exec quempuc-app-1 python scripts/experimentos"
 echo "== KB 2.5-flash-lite/padrao (controle)"; $E/kb_variante.py --modelo gemini-2.5-flash-lite --prompt padrao --saida /tmp/kb_25lite_padrao.pl
 echo "== KB 3.5-flash-lite/central"; $E/kb_variante.py --modelo gemini-3.5-flash-lite --prompt central --saida /tmp/kb_35lite_central.pl

@@ -1,6 +1,6 @@
-# Repasse TCP na vm034: o contêiner (rede Docker) alcança 172.22.0.1:11435, que leva ao
-# túnel reverso em 127.0.0.1:11436 (→ Ollama do radha-pc na rede local da autora).
-# O sshd da vm034 tem GatewayPorts=no, então o túnel só escuta no loopback do host.
+# Repasse TCP no servidor: o contêiner (rede Docker) alcança 172.22.0.1:11435, que leva ao
+# túnel reverso em 127.0.0.1:11436 (→ Ollama da máquina local com GPU).
+# O sshd do servidor tem GatewayPorts=no, então o túnel só escuta no loopback do host.
 import asyncio, sys
 OUVE, DESTINO = ("172.22.0.1", 11435), ("127.0.0.1", 11436)
 
@@ -22,7 +22,7 @@ async def atender(r1, w1):
         w1.close(); return
     await asyncio.gather(bombear(r1, w2), bombear(r2, w1), return_exceptions=True)
 
-# Python 3.6 na vm034: sem asyncio.run nem Server.serve_forever.
+# Python 3.6 no servidor: sem asyncio.run nem Server.serve_forever.
 loop = asyncio.get_event_loop()
 loop.run_until_complete(asyncio.start_server(atender, *OUVE))
 print("repasse", OUVE, "->", DESTINO, flush=True)

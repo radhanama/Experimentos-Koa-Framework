@@ -1,6 +1,6 @@
 #!/bin/sh
 # Pré-voo SÓ-GPU (regra da autora: nunca rodar na CPU). Para cada modelo, o maior num_ctx
-# em que ele carrega 100% na GPU; o que não cabe em nenhum fica fora. Roda NA radha-pc.
+# em que ele carrega 100% na GPU; o que não cabe em nenhum fica fora. Roda NA máquina local da GPU.
 # Saída: uma linha «modelo num_ctx processador» por modelo em ~/preflight_artigo.tsv.
 OUT=~/preflight_artigo.tsv; : > $OUT
 for m in "$@"; do

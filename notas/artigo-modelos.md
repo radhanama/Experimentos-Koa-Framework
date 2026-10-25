@@ -64,7 +64,7 @@ células da mesma amostra não mudam. Do passo 8 em diante a conta é sobre obra
 
 ### Segunda rodada (24/10 →) — um passo por vez, registrar resultado aqui
 
-8. [x] **Cenários** (F5 — tese em pedaços — registrado) (rodando na vm034, `cenarios.log`; JSONs `/tmp/cen_*.json` no contêiner):
+8. [x] **Cenários** (F5 — tese em pedaços — registrado) (rodando no servidor, `cenarios.log`; JSONs `/tmp/cen_*.json` no contêiner):
    F1 texto natural (título/300/1200/integral), F2 ontologia (nenhum/emb10–300/controlada/
    tudo), F3 tese do Antony 1k→643k, F4 proposta da Luciana. Analisar e registrar.
 9. [x] **Posição no lote** (sem chamada nova): obras do fim do lote saem piores?
@@ -273,7 +273,7 @@ critério de escolha foi fixado antes de os resultados serem conhecidos, e o pro
 escolhido foi validado em amostra independente antes da execução em escala.» Isso também
 responde a uma objeção previsível: «o modelo fraco perdeu porque o prompt era do forte».
 18. [x] **Outra área** (não-CC): repetir Q6 numa área sem CSO. → Psicologia, todos os modelos (API e locais), padrão × calibrado; fechado/aberto.
-19. [x] **Ollama** — liberado na revisão; 5 modelos locais na radha-pc (GTX 980 Ti, só GPU): afinação, formato, ruído, validação Q4, Psicologia.
+19. [x] **Ollama** — liberado na revisão; 5 modelos locais numa máquina própria (GTX 980 Ti 6 GB, só GPU): afinação, formato, ruído, validação Q4, Psicologia.
 
 > **Parado em 24/10, 11h30: os créditos pré-pagos da API Gemini acabaram** (HTTP 402
 > «prepayment credits are depleted»). O primeiro 402 aparece no meio da KB de controle
@@ -813,11 +813,11 @@ da escolha: validação na Q4 dos novos; Psicologia, votação, tese em pedaços
 para os 7. O fim a fim do Gemma na CC inteira depende do tempo medido.
 
 **Modelos locais (passo 19 liberado na revisão de 24/10).** Rodam no Ollama de uma
-máquina da rede local da autora: `radha-pc`, Manjaro, GTX 980 Ti com 6 GB, 31 GB de RAM,
-Ollama 0.13. A vm034 não enxerga essa rede, então o caminho é: túnel SSH reverso a partir
-do Pi (vm034:127.0.0.1:11436 → radha-pc:11434) mais um repasse TCP na vm034
-(`repasse_ollama.py`, 172.22.0.1:11435, gateway da rede Docker, porque o sshd tem
-`GatewayPorts=no`). O experimento aponta `OLLAMA_URL` para lá por variável de ambiente
+máquina local: Linux, GPU NVIDIA GeForce GTX 980 Ti com 6 GB de VRAM, 31 GB de RAM, Ollama
+0.40 (atualizado da 0.13 durante os testes; o `gemma3:4b` exige versão nova). O servidor que
+roda os experimentos não enxerga a rede local, então as chamadas chegam ao Ollama por um
+túnel SSH reverso mais um repasse TCP no servidor (`repasse_ollama.py`), que expõe o túnel
+à rede Docker do contêiner. O experimento aponta `OLLAMA_URL` para lá por variável de ambiente
 (o koa-framework a lê a cada chamada), e a produção não muda.
 
 - **Só GPU, regra da autora: modelo que não cabe trava a máquina.** O pré-voo
@@ -1230,7 +1230,7 @@ Os crescidos de cada KB ficam no grafo só durante a bateria dela e depois são 
    limpo.
 
 **Fim a fim com o gemma4:e4b local** (`e2e_local.sh`; padrão + idcurto, sem raciocínio,
-contexto 16k, 100% na GPU de 6 GB da radha-pc). A KB levou 200 min (134 chamadas, 454 mil
+contexto 16k, 100% na GPU local de 6 GB). A KB levou 200 min (134 chamadas, 454 mil
 tokens de entrada e 417 mil de saída, custo de API zero) e cobriu 0,81 das obras, a menor das
 KBs (o modelo devolve lista vazia para mais obras, sem inventar uids). Na busca, mesmo assim,
 fica **dentro do piso**: 0,77 em conceitos ancorados (acima do controle, 0,70) e 0,79 em top-3
