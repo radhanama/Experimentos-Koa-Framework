@@ -34,7 +34,7 @@ FATO_BINARIO = re.compile(r"^\s*[a-z_]\w*\(\s*'([^']*)'\s*,\s*'(?:[^'\\]|\\.)*'\
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--modelo", required=True)
+    ap.add_argument("--modelo")
     ap.add_argument("--prompt", default="padrao")
     ap.add_argument("--vocab", default="emb30")
     ap.add_argument("--lote", type=int, default=80)
@@ -51,8 +51,8 @@ def main() -> int:
                       "DETACH DELETE o RETURN count(l) AS n", etq=a.apagar).single()["n"]
         print("apagados %d conceitos de %s" % (n, a.apagar))
         return 0
-    if not a.saida:
-        ap.error("--saida é obrigatório (salvo com --apagar)")
+    if not a.saida or not a.modelo:
+        ap.error("--modelo e --saida são obrigatórios (salvo com --apagar)")
 
     from configuracao import chaves_gemini
     driver = _driver()

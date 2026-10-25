@@ -52,9 +52,9 @@ EXPERIMENTOS = [
     ("cen_votacao.json", "Passo 15 — votação (r2, r3 dos vencedores)"),
     ("cen_prompts.json", "Passos 15/17 — prompt por modelo e votação"),
     ("cen_psicologia.json", "Passo 18 — outra área (Psicologia)"),
-    ("e2e_kb_25lite_padrao.json", "Passo 11 — KB fim a fim, controle"),
-    ("e2e_kb_35lite_central.json", "Passo 11 — KB fim a fim, 3.5-flash-lite"),
-    ("e2e_kb_31lite_central.json", "Passo 11 — KB fim a fim, 3.1-flash-lite"),
+    ("e2e_kb_25lite_padrao_v1.json", "Passo 11 — KB fim a fim, controle (2.5-flash-lite, padrão)"),
+    ("e2e_kb_25lite_top3.json", "Passo 11 — KB fim a fim, 2.5-flash-lite + top3"),
+    ("e2e_kb_31lite_central_nenhum.json", "Passo 11 — KB fim a fim, 3.1-flash-lite + central/nenhum"),
 ]
 
 

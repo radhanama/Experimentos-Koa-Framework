@@ -64,21 +64,21 @@ células da mesma amostra não mudam. Do passo 8 em diante a conta é sobre obra
 
 ### Segunda rodada (24/10 →) — um passo por vez, registrar resultado aqui
 
-8. [x] **Cenários** (F5 — tese picotada — na fila, `rodada4.sh`) (rodando na vm034, `cenarios.log`; JSONs `/tmp/cen_*.json` no contêiner):
+8. [x] **Cenários** (F5 — tese em pedaços — registrado) (rodando na vm034, `cenarios.log`; JSONs `/tmp/cen_*.json` no contêiner):
    F1 texto natural (título/300/1200/integral), F2 ontologia (nenhum/emb10–300/controlada/
    tudo), F3 tese do Antony 1k→643k, F4 proposta da Luciana. Analisar e registrar.
 9. [x] **Posição no lote** (sem chamada nova): obras do fim do lote saem piores?
    `grade_contexto.json`, ordem = uid ordenado dentro do professor.
 10. [x] **Gabarito dos autores**: contar obras com PALAVRAS-CHAVE nos XML do Lattes; se houver
     volume, medir precisão/recall por modelo contra elas (casamento normalizado + embedding).
-11. [ ] **Fim a fim**: KB de um recorte (professores de CC da bateria) reconstruída com modelo
+11. [x] **Fim a fim**: KB de um recorte (professores de CC da bateria) reconstruída com modelo
     fraco (3.5-flash-lite/central) × produção → bateria de 34 sem juiz (intent/atoms/top3).
 12. [x] **Cascata** (FrugalGPT): lite extrai; obras com 0–1 conceito sobem ao forte. Custo ×
     núcleo × controlados contra «tudo no forte».
 13. [x] **Recortar antes × mapear depois** (DNB): vocab nenhum + mapeamento por embedding ao
     vocabulário controlado, por modelo, contra emb30/controlada.
 14. [x] **Baseline CSO Classifier** (sem LLM) nas mesmas 130 obras.
-15. [ ] **Votação**: lite ×3 com voto 2/3 contra forte ×1.
+15. [x] **Votação**: lite ×3 com voto 2/3 contra forte ×1. → voto não ajuda; união das 3 +4–8pp, supera o forte a ~1/13 do custo.
 16. [x] **Custo em US$** por modelo/cenário (tokens enviados/recebidos × preço da API).
 17. [x] **Prompt por modelo**: 3–4 variantes por modelo. Enquadramento (revisão de
     24/10): cada modelo tem um **perfil de comportamento** e a instrução precisa compensar
@@ -539,6 +539,36 @@ confunde *tuning* de banco de dados com ajuste fino de redes). Mais conceitos tr
 mais periferia e mais erro — o que o gabarito dos autores já mostrava (passo 10).
 Custo escondido: o 3.5-flash gasta ~14× mais tokens **raciocinando** do que respondendo,
 cobrados como saída.
+
+#### F5 — a tese em pedaços de 16k (lote 1: um pedaço por chamada)
+
+`cen_tese_pedacos_l1.json`: a tese de Seabra (2026) em 38 pedaços de 16k caracteres, com a
+configuração validada de cada modelo. «Frequência» = em quantos pedaços o conceito apareceu.
+
+| modelo | tese inteira de uma vez | 38 pedaços: distintos (pedaços com conceito) | mais frequentes |
+|---|---|---|---|
+| **3.5-flash-lite** (literal/nenhum) | **0 conceitos** | **49 (38/38)** | decision support techniques 20, semantic service 15, neurosymbolic AI 9, LLM 9 |
+| 3.1-flash-lite (central/nenhum) | — | 48 (38/38) | decision support techniques 26, LLM 18, neurosymbolic AI 14, ontology 13 |
+| 2.5-flash-lite (top3) | 31 (com ruído) | 24 (38/38) | knowledge representation 24, decision support system 18, knowledge graphs engineering 16 |
+| 3.5-flash (padrão) | 5 | 26 (38/38) | decision support system 29, knowledge representation 20, knowledge construction 16 |
+
+**Leitura.**
+1. **Pedaços resolvem o colapso por tamanho**: o 3.5-flash-lite, que devolvia lista vazia com
+   o texto inteiro, extrai de todos os 38 pedaços.
+2. **A frequência entre pedaços ordena por importância**: os conceitos mais repetidos são o
+   núcleo da tese (apoio à decisão, representação de conhecimento, IA neurossimbólica,
+   construção de conhecimento). Um «map-reduce» barato: o modelo fraco lê cada pedaço, a
+   contagem decide o que é central, e o modelo forte não é necessário para documento longo.
+3. Nos detalhes, os pedaços trazem também os temas laterais de cada capítulo (LLM,
+   semantic service). Se o uso pedir só o tema central, basta um corte de frequência.
+
+**Lote 8** (`cen_tese_pedacos_l8.json`: 8 pedaços, ~128k caracteres, por chamada): **todos os
+modelos cobrem os 38 pedaços** e rodam 1,5–3× mais rápido que com lote 1. Conceitos distintos
+(lote 8 / lote 1): 2.5-flash-lite 12 / 24; 3.5-flash 19 / 26; 3.1-flash-lite 65 / 48;
+3.5-flash-lite 65 / 49. O 3.5-flash-lite, que colapsava com o texto inteiro (643k), aguenta
+128k por chamada quando o texto vem dividido em itens: o que o derruba é o bloco único
+longo, não o volume total. Os fortes ficam mais concisos com lote maior; os lite 3.x, mais
+prolixos.
 
 ### Passo 9 — posição dentro do lote («lost in the middle»?)
 
@@ -1021,6 +1051,35 @@ validação em outra amostra mostrou isso.
 Vencedores que mudaram (3.5-flash, 2.5-flash, Gemma 26b, e o empate do 2.5-flash-lite):
 validação na Q4 e Psicologia em `validar3.sh`.
 
+**Validação dos vencedores de formato na Q4** (`validar3.sh`; autor n = 32 / núcleo n = 125):
+
+| modelo | padrão: autor / núcleo | calibrado: autor / núcleo |
+|---|---|---|
+| 3.5-flash | 0,84 / 0,92 | lote5: **0,88 / 0,94** |
+| 2.5-flash | 0,34 / 0,78 | lote5: **0,88 / 0,93** (central: 0,88 / 0,93) |
+| 2.5-flash-lite | 0,72 / 0,78 | 3 correções: **0,88 / 0,96**; top3: 0,81 / 0,95 |
+| gemma-4-26b (mín.) | 0,88 / 0,90 | 3 correções: 0,88 / 0,91; central/nenhum: 0,91 / 0,92 |
+| 3.1-flash-lite | 0,53 / 0,60 | central/nenhum: 0,81 / 0,84; literal/nenhum: 0,84 / 0,94 |
+| 3.5-flash-lite | 0,69 / 0,56 | central/nenhum: 0,63 / 0,82; literal/nenhum: 0,84 / 0,68 (cob 0,74) |
+| gemma-4-31b (normal) | 0,91 / 0,91 | — |
+
+**Leitura: calibrados, os modelos da API convergem.** Na amostra independente, toda
+configuração calibrada fica em 0,81–0,91 contra o autor e 0,91–0,96 no núcleo, salvo o
+3.5-flash-lite, instável. As diferenças ENTRE calibrações estão dentro do ruído (±9pp com
+n = 32). A diferença grande é entre padrão e calibrado: até +54pp (2.5-flash) e +28pp
+(3.1-flash-lite). Para o artigo: escolhida a configuração de cada modelo, a escolha do
+modelo pesa pouco na qualidade da extração, e passa a pesar o custo (passo 16).
+
+**Psicologia dos vencedores de formato** (autor `acerta`, 57 obras): 3.5-flash/lote5 **0,70**;
+2.5-flash-lite/3 correções **0,70** (top3: 0,61); 2.5-flash/lote5 0,67; gemma-26b/3 correções
+0,67; 3.1-flash-lite/central-nenhum 0,63; 3.5-flash-lite/literal-nenhum 0,60. A mesma
+convergência da Q4.
+
+**Recomendação para o modelo de produção (2.5-flash-lite):** as 3 correções juntas
+(`separado + idcurto + lote5`) ficaram ACIMA do top3 nas duas validações (Q4 +6pp autor;
+Psicologia +9pp). Na afinação o top3 só ganhou por desempate de custo (diferença ≤ 2pp).
+A mudança em produção é decisão da autora; o custo extra é o de mais chamadas (lote de 5).
+
 **Fim a fim com Gemma** (CC inteira, 134 chamadas) fica de fora: levaria dias. Fica como
 limitação: a latência do raciocínio do Gemma via API inviabiliza a extração em lote
 nessa escala.
@@ -1135,6 +1194,66 @@ Leitura:
 5. Consequência para o QuemPUC: em áreas sem ontologia rica, **mandar a lista de
    candidatos atrapalha** os modelos baratos. É um argumento para «extrair livre e mapear
    depois» (passo 13) como padrão fora de CC.
+
+### Passo 11 — fim a fim: KB de CC inteira reextraída + bateria de busca
+
+Cada KB é a de produção com os fatos de produção das 7.276 obras de CC reextraídos
+(`kb_variante.py`). A bateria tem 34 perguntas, com o 3.5-flash em todas as etapas da busca,
+sem juiz. Concordância com a busca na KB de produção (`e2e_*.json`, `comparar_buscas.py`).
+Os crescidos de cada KB ficam no grafo só durante a bateria dela e depois são apagados.
+
+| KB | fatos | cobertura | intenção | conceitos ancorados | top-3 de pessoas | sem resposta |
+|---|---|---|---|---|---|---|
+| produção × produção (ruído da busca) | — | — | 0,94 | 0,91 | 0,90 | 6 / 8 |
+| **controle**: 2.5-flash-lite, padrão | 16.951 | 0,89 | 0,97 | **0,70** | **0,80** | 7 |
+| 2.5-flash-lite, **top3** | 17.328 | 0,95 | **1,00** | **0,80** | **0,86** | 6 |
+| 3.1-flash-lite, **central / nenhum** | 15.320 | **0,99** | 0,94 | **0,75** | 0,76 | 6 |
+
+**Leitura.**
+1. **Só reconstruir a KB já muda a busca:** com o mesmo modelo e prompt de produção, os
+   conceitos ancorados ficam em 0,70 (top-3: 0,80). Esse é o piso de ruído do fim a fim, mais
+   largo que o da busca repetida (0,91); as variantes se leem contra ele.
+2. **O modelo mais fraco, calibrado, fica dentro desse piso.** A KB do 3.1-flash-lite dá 0,75
+   em conceitos (acima do controle) e 0,76 em top-3 (−4pp, no limite), com a maior
+   cobertura de obras (0,99). Para a busca, trocar o extrator pelo modelo mais fraco
+   calibrado equivale a reconstruir a KB com o de produção.
+3. **O top3 é a reconstrução mais estável**: é a mais próxima da produção (0,80 / 0,86) e a
+   que melhor cobre as obras entre as do 2.5-flash-lite (0,95 contra 0,89).
+4. Concordância não é acerto: a bateria mede estabilidade da resposta. Nenhuma variante
+   aumentou as perguntas sem resposta (6–7, como a produção).
+5. Incidente: dois restarts do contêiner do app às 09h43 e 09h47 de 25/10 (outra sessão de
+   trabalho, não o experimento) mataram as KBs em construção. Elas foram refeitas do zero.
+   Na mesma ocasião apareceu um defeito: o `--apagar` exigia `--modelo` e falhava calado.
+   Os crescidos do controle ficaram no grafo durante a construção do top3, mas o
+   isolamento por etiqueta impediu que fossem usados. O defeito foi corrigido e o grafo
+   limpo.
+
+Fim a fim com o **gemma4:e4b local** (padrão + idcurto, sem raciocínio; GPU de 6 GB) em curso
+(`e2e_local.sh`).
+
+### Passo 15 — votação: o barato ×3 contra o forte ×1
+
+`cen_votacao.json` traz r2 e r3 das configurações vencedoras (r1 está em `cen_afinar.json`);
+`votacao_agregada.json` traz o voto e a união. Amostra Q3, autor `acerta` (98 obras). Voto
+2 de 3 = par (obra, conceito normalizado) presente em ≥ 2 das 3 rodadas; união = presente
+em qualquer uma.
+
+| modelo (configuração) | rodadas isoladas | voto 2 de 3 | união das 3 | precisão: isolada / voto / união |
+|---|---|---|---|---|
+| 3.1-flash-lite (central/nenhum) | 0,70 / 0,70 / 0,69 | 0,69 | **0,74** | 0,41 / 0,42 / 0,38 |
+| 3.5-flash-lite (literal/nenhum) | 0,63 / 0,57 / 0,57 | 0,59 | 0,64 | 0,35 / 0,37 / 0,32 |
+| 2.5-flash-lite (top3) | 0,67 / 0,65 / 0,62 | 0,64 | **0,74** | 0,34–0,40 / 0,39 / 0,32 |
+| *forte ×1: 3.5-flash* | *0,56–0,58 (padrão); 0,66 (lote5)* | | | |
+
+**Leitura.**
+1. **O voto 2 de 3 não ajuda o acerto.** Ele fica igual a uma rodada isolada, com precisão um
+   pouco maior. O modelo não erra ao acaso entre rodadas; votar quase não filtra.
+2. **A união das 3 ajuda: +4 a +8pp.** Cada rodada acha conceitos certos diferentes. A
+   precisão cai pouco.
+3. **Três rodadas de um modelo barato superam uma do forte, por bem menos**: a união do
+   2.5-flash-lite (0,74) supera o 3.5-flash (0,58–0,66), a ~US$ 0,15 contra ~US$ 1,9 por
+   mil obras (cerca de 13×; passo 16). Para a busca, que precisa achar a obra, a união vale
+   o custo.
 
 ### Passo 16 — custo em US$ (tokens REAIS cobrados × preço)
 
@@ -1479,7 +1598,101 @@ de lista/texto, e se o recorte por embedding compensa — contra um piso de ruí
 - Sclar, M. et al. Quantifying LMs' Sensitivity to Spurious Features in Prompt Design. ICLR 2024. arXiv:2310.11324.
 - Non-Determinism of "Deterministic" LLM Settings. arXiv:2408.04667, 2024 (conferir autores).
 
-## Tabela final — o que cada modelo faz
+## Tabela final — o que cada modelo faz (segunda rodada, configuração calibrada)
+
+Cada modelo com a **sua** configuração, escolhida pelo critério fixado (passo 17) e
+validada em amostra independente. Autor = `acerta` contra as palavras-chave do autor
+(limiar 0,75). Q3 = afinação (98 obras); Q4 = validação (autor n = 32 / núcleo n = 125);
+Psicologia = outra área (57). Ruído = faixa das repetições r1–r3 no padrão. Custo e tempo
+por mil obras, medidos (tokens reais; Q3 / Q4). Os locais rodam numa GTX 980 Ti de 6 GB,
+só na GPU.
+
+| modelo | configuração calibrada | Q3 autor | Q4 autor / núcleo | Psicologia | padrão (Q3 / Psic.) | ruído | US$ / 1k obras | s / 1k obras |
+|---|---|---|---|---|---|---|---|---|
+| **2.5-flash-lite** (produção) | separado + idcurto + lote5 (ou top3) | 0,68 (0,67) | **0,88 / 0,96** (0,81 / 0,95) | **0,70** (0,61) | 0,63 / 0,37 | ±1pp | **0,07–0,11** (top3: 0,05–0,08) | 1.700–2.600 |
+| 2.5-flash | padrão + lote5 (ou central) | 0,67 | 0,88 / 0,93 | 0,67 | 0,39–0,59 / 0,63 | ±10pp | 2,0–2,9 | 4.300–6.900 |
+| 3.5-flash | padrão + lote5 | 0,66 | 0,88 / 0,94 | **0,70** | 0,56–0,58 / 0,68 | ±1pp | 3,7–4,5 (padrão: 1,9–2,9) | 2.800–3.400 |
+| 3.1-flash-lite | central, **sem lista** | **0,70** | 0,81 / 0,84 | 0,63 | 0,34 / **0,05** | ±0pp | 0,14–0,22 | 1.000–1.200 |
+| 3.5-flash-lite | literal (ou central), sem lista | 0,63 | 0,84 / 0,68 (cob 0,74) | 0,60–0,67 | 0,42–0,61 / 0,21 | **±10pp** | 0,27–0,33 | 1.000–1.300 |
+| gemma-4-26b (API, aberto) | separado + idcurto + lote5, raciocínio mínimo | 0,67 | 0,88 / 0,91 | 0,67 | 0,57–0,59 / 0,63 | ±1pp | não verificado | 3.700–4.800 |
+| gemma-4-31b (API, aberto) | padrão, raciocínio **normal** | 0,64 | **0,91 / 0,91** | 0,65 | 0,58–0,60 (mín.) | ±1pp | não verificado | 6.200–8.300 |
+| **gemma4:e4b** (local) | padrão + idcurto, sem raciocínio | 0,65 | **0,88 / 0,95** | 0,61 | 0,61–0,62 / 0,30 | ±1pp | **0** (GPU própria) | 1.700 |
+| **gemma3:4b** (local) | separado + idcurto + lote5 | **0,68** | 0,88 / 0,86 | **0,67** | 0,26–0,36 / 0,35 | ±5pp | **0** | 4.100 |
+| llama3.2:3b (local) | padrão + lote5 | 0,60 | 0,81 / 0,68 | 0,54 | 0,31–0,47 / 0,05 | ±8pp | **0** | 4.400 |
+| qwen2.5:3b (local) | literal | 0,35 | 0,38 / 0,06 | 0,18 | 0,27–0,29 / 0,00 | ±1pp | 0 | 2.000 |
+| qwen2.5:0.5b (local) | — (nenhuma elegível) | 0,07 | — | — | 0,00 | — | 0 | — |
+
+**Busca (passo 11, fim a fim):** concordância com a busca na KB de produção, em conceitos
+ancorados / top-3. Reconstruir com o modelo de produção (piso): 0,70 / 0,80. 2.5-flash-lite
++ top3: **0,80 / 0,86**. 3.1-flash-lite calibrado: **0,75 / 0,76**, dentro do piso, com
+cobertura 0,99. gemma4:e4b local: em curso.
+
+## Respostas (segunda rodada)
+
+- **Q1 — a partir de que modelo a qualidade cai?** Com o prompt padrão, nos lite 3.x e no
+  2.5-flash (cobertura). **Calibrado, quase não cai**: na validação, todos os modelos da API
+  ficam em 0,81–0,91 contra o autor e 0,91–0,96 no núcleo, e dois modelos abertos de 4B,
+  locais numa GPU de 6 GB (gemma4:e4b, gemma3:4b), chegam a 0,88. A queda real só aparece
+  abaixo de um piso de capacidade: qwen2.5:3b (0,35) e 0.5b (0,07), que nenhuma calibração
+  salva.
+- **Q2 — o tamanho do contexto influencia?** Sim, e o limite útil é do modelo, não da janela.
+  Lotes menores ajudam até o modelo mais forte (3.5-flash +8pp com `lote5`) e salvam os
+  locais (gemma3:4b de 0,34 para 0,91–1,00 de cobertura). Um bloco único longo derruba o
+  3.5-flash-lite (tese inteira: 0 conceitos), mas o mesmo texto em pedaços não.
+- **Q3 — reduzir a ontologia por embedding ajuda?** Para os fortes, pouco importa. Para os
+  lite 3.x, a lista no prompt atrapalha: sem lista eles vão a 0,63–0,70. «Só termos fixos da
+  ontologia» é o pior caso em todos os modelos (em CC −9 a −35pp mesmo com 300 candidatos;
+  em Psicologia, 0,00), mas dá a maior precisão (0,60). Extrair livre e mapear depois é a
+  melhor regra.
+- **Q4 — texto grande extrai pior?** Texto por obra (resumo) ajuda. O que derruba é muita
+  obra numa chamada e o bloco único longo. Documento longo em pedaços mais a contagem de
+  frequência entre os pedaços dá o núcleo da tese com qualquer modelo (F5).
+- **Q5 — que etapas precisam de modelo melhor?** Na busca, só «resolver o tema» (primeira
+  rodada). Na extração, com calibração, nenhuma: no fim a fim, a KB inteira extraída pelo
+  modelo mais fraco calibrado (3.1-flash-lite) deixa a busca tão perto da produção quanto
+  reconstruir a KB com o próprio modelo de produção (0,75 / 0,76 contra 0,70 / 0,80), e o
+  2.5-flash-lite com top3 fica ainda mais perto (0,80 / 0,86).
+- **Q6 — extrair menos é extrair pior?** Não necessariamente: o fraco preso à lista é
+  preciso e acha pouco (precisão 0,60, recall 0,11). Mas, para a busca, que precisa achar a
+  obra, cobertura e recall importam, e aí calibrar (e juntar rodadas) resolve.
+- **Q7 — o prompt certo depende do modelo?** Sim, e a configuração certa vai além do texto
+  da instrução:
+  - **lista** (com / sem);
+  - **formato** (lote, ids curtos, «separado»);
+  - **raciocínio**: o mínimo não custa nada ao Gemma 26b e custa 14–22pp ao Gemma 31b e 19pp
+    ao 3.5-flash;
+  - **ruído próprio**: de ±0 a ±10pp.
+
+  A mesma configuração pode ajudar um modelo e prejudicar outro.
+- **Q8 — vale fora de CC?** Sim, e o efeito da calibração é maior. Na Psicologia, com o
+  padrão, os fracos caem a 0,05–0,37, porque a lista de CC os confunde. Calibrados, todos
+  vão a 0,54–0,70. Os fortes ignoram a lista inadequada; os fracos não: para eles, o que
+  não deve influenciar não entra no prompt.
+
+**Para o artigo:** a metodologia KOA (Seabra, 2026) separa a linguagem (LLM) do raciocínio
+(simbólico), e isso permite trocar o modelo por um mais barato ou local, **desde que a
+configuração seja calibrada por modelo**. Calibração barata (≈120 obras, centavos de
+dólar) com critério fixado antes e validação em amostra independente. Feita a
+calibração, a escolha do modelo passa a ser de **custo e infraestrutura**:
+- o 2.5-flash-lite (US$ 0,05–0,11 por mil obras) e dois modelos abertos de 4B locais
+  (custo zero de API) entregam o mesmo que modelos 30–60× mais caros;
+- três rodadas de um modelo barato, unidas, superam uma do forte (passo 15).
+
+O maior ganho não vem de trocar de modelo, e sim de **calibrar a configuração** (até +58pp)
+e de **completar os resumos** que faltam em 93% das obras.
+
+**Limitações.**
+- Uma família principal de modelos (Gemini; Gemma/Qwen/Llama nos abertos).
+- Duas áreas.
+- Gabarito do autor pequeno onde há resumo (32 obras na Q4).
+- Precisão contra o autor é limite inferior.
+- Concordância na busca não é acerto.
+- Preços do 3.5-flash e do Gemma via API não verificados.
+- Fim a fim com Gemma via API inviável pela latência (55 min por célula com raciocínio).
+
+### Primeira rodada (histórico, antes da calibração por modelo)
+
+#### Tabela da primeira rodada
 
 Extração = KB (130 obras com resumo, 4 professores; lote útil vem da etapa de contexto).
 Busca = concordância de conceitos com a referência na bateria de 34 perguntas.
@@ -1495,7 +1708,7 @@ Busca = concordância de conceitos com a referência na bateria de 34 perguntas.
 Não testados por ora: modelos locais (Ollama `qwen2.5:3b` e `:0.5b` prontos), 2.5-pro e
 3.1-pro. Gerações 2.0 e 1.5 foram aposentadas pelo Google; `gemini-4-argon` sem cota.
 
-## Respostas
+#### Respostas da primeira rodada
 
 - **Q1 — onde a qualidade cai?** Na EXTRAÇÃO, nos *lite* da geração 3.x: extraem 3 a 4×
   menos conceitos controlados e concordam 0,06–0,19 com o modelo de produção (teto de ruído

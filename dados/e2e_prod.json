@@ -1,0 +1,1220 @@
+{
+ "forte": "gemini-3.5-flash",
+ "fraco": "gemini-3.1-flash-lite",
+ "kb": "/app/output/koa_academic/KOA_academic_kb.pl",
+ "perguntas": 34,
+ "rodadas": [
+  {
+   "rodada": "ref",
+   "segundos": 1067,
+   "zeros": 6,
+   "erros": 0,
+   "s_medio": 31.4,
+   "respostas": [
+    {
+     "id": "A1",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "deep_learning",
+      "gradient_boosting",
+      "machine_learning",
+      "machine_learning_algorithms",
+      "machine_learning_model_development",
+      "machine_learning_models",
+      "machine_learning_techniques",
+      "machine_learning_training",
+      "reinforcement_learning",
+      "supervised_learning"
+     ],
+     "n": 30,
+     "top": [
+      "Marley Maria Bernardes Rebuzzi Vellasco",
+      "Karla Tereza Figueiredo Leite",
+      "Marcos Kalinowski"
+     ],
+     "erro": null,
+     "s": 71.2
+    },
+    {
+     "id": "A2",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "cooperative_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "graph_databases",
+      "mobile_databases",
+      "relational_database",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Marco Antonio Casanova",
+      "Antonio Luz Furtado"
+     ],
+     "erro": null,
+     "s": 72.9
+    },
+    {
+     "id": "A3",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "deep_convolutional_neural_networks",
+      "deep_learning",
+      "deep_learning_based_segmentation",
+      "deep_learning_models",
+      "deep_learning_neural_networks",
+      "deep_learning_techniques",
+      "deep_neural_networks",
+      "deep_reinforcement_learning",
+      "redes_neurais_profundas"
+     ],
+     "n": 30,
+     "top": [
+      "Sidnei Paciornik",
+      "Patrick Nigri Happ",
+      "Raul Queiroz Feitosa"
+     ],
+     "erro": null,
+     "s": 25.6
+    },
+    {
+     "id": "A4",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "formal_ontology",
+      "lightweight_ontologies",
+      "normative_ontologies",
+      "ontologia",
+      "ontologias",
+      "ontologias_de_dominio",
+      "ontologias_referenciais",
+      "ontology_implementation"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Marco Antonio Casanova",
+      "Edward Hermann Haeusler"
+     ],
+     "erro": null,
+     "s": 27.6
+    },
+    {
+     "id": "A5",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "deep_learning",
+      "gradient_boosting",
+      "machine_learning",
+      "machine_learning_algorithms",
+      "machine_learning_model_development",
+      "machine_learning_models",
+      "machine_learning_techniques",
+      "machine_learning_training",
+      "reinforcement_learning",
+      "supervised_learning"
+     ],
+     "n": 30,
+     "top": [
+      "Marcos Kalinowski",
+      "Karla Tereza Figueiredo Leite",
+      "Juliana Arriel"
+     ],
+     "erro": null,
+     "s": 39.6
+    },
+    {
+     "id": "A6",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "hybrid_recommendation_system",
+      "item_item_recommendations",
+      "recommendation_systems",
+      "recommender_system",
+      "sistema_de_recomendacao_de_produtos"
+     ],
+     "n": 20,
+     "top": [
+      "Alessandro Fabricio Garcia",
+      "Simone Diniz Junqueira Barbosa",
+      "Juliana Arriel"
+     ],
+     "erro": null,
+     "s": 28.7
+    },
+    {
+     "id": "A7",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "empirical_software_engineering",
+      "engenharia_de_software",
+      "requirements_engineering",
+      "software_engineering",
+      "software_engineering_education",
+      "software_engineering_experiments",
+      "software_engineering_practices"
+     ],
+     "n": 30,
+     "top": [
+      "Juliana Arriel",
+      "Alessandro Fabricio Garcia",
+      "Marcos Kalinowski"
+     ],
+     "erro": null,
+     "s": 36.7
+    },
+    {
+     "id": "A8",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "internet_das_coisas",
+      "internet_of_flying_things",
+      "internet_of_mobile_things",
+      "iot",
+      "iot_applications",
+      "iot_environments",
+      "iot_technology"
+     ],
+     "n": 30,
+     "top": [
+      "Markus Endler",
+      "Vitor Pinheiro de Almeida",
+      "Carlos José Pereira de Lucena"
+     ],
+     "erro": null,
+     "s": 30.5
+    },
+    {
+     "id": "A9",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "natural_language_interfaces",
+      "natural_language_processing",
+      "natural_language_processing_technologies",
+      "nlp",
+      "processamento_de_linguagem_natural",
+      "processamento_linguagem_natural"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Jonatas dos Santos Grosman",
+      "Simone Diniz Junqueira Barbosa"
+     ],
+     "erro": null,
+     "s": 29.7
+    },
+    {
+     "id": "A10",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "ai_systems_development",
+      "artificial_intelligence",
+      "computational_intelligence",
+      "inteligencia_artificial"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Marley Maria Bernardes Rebuzzi Vellasco",
+      "Marco Aurelio Cavalcanti Pacheco"
+     ],
+     "erro": null,
+     "s": 48.9
+    },
+    {
+     "id": "A11",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "3d_graphics_programming",
+      "computer_graphics",
+      "pesquisa_de_tese_iv_em_computacao_grafia"
+     ],
+     "n": 30,
+     "top": [
+      "Marcelo Gattass",
+      "Luiz Fernando Campos Ramos Martha",
+      "Alberto Barbosa Raposo"
+     ],
+     "erro": null,
+     "s": 31.8
+    },
+    {
+     "id": "B1",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 1,
+     "top": [
+      "Sergio Lifschitz"
+     ],
+     "erro": null,
+     "s": 34.6
+    },
+    {
+     "id": "B2",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "deep_learning",
+      "gradient_boosting",
+      "machine_learning",
+      "machine_learning_algorithms",
+      "machine_learning_code",
+      "machine_learning_model_development",
+      "machine_learning_models",
+      "machine_learning_techniques",
+      "machine_learning_training",
+      "reinforcement_learning",
+      "supervised_learning"
+     ],
+     "n": 1,
+     "top": [
+      "Simone Diniz Junqueira Barbosa"
+     ],
+     "erro": null,
+     "s": 41.9
+    },
+    {
+     "id": "B3",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "computer_networks",
+      "wireless_networks"
+     ],
+     "n": 1,
+     "top": [
+      "Markus Endler"
+     ],
+     "erro": null,
+     "s": 43.2
+    },
+    {
+     "id": "B4",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "quantum_computing"
+     ],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 23.1
+    },
+    {
+     "id": "C1",
+     "intent": "topics_of_professor",
+     "atoms": [],
+     "n": 641,
+     "top": [
+      "propositional_logics_complexity",
+      "propriedade_sub_formula",
+      "memory_performance"
+     ],
+     "erro": null,
+     "s": 9.8
+    },
+    {
+     "id": "C2",
+     "intent": "coauthors_of",
+     "atoms": [],
+     "n": 16,
+     "top": [
+      "Alessandro Fabricio Garcia",
+      "Carlos José Pereira de Lucena",
+      "Tatiana Escovedo"
+     ],
+     "erro": null,
+     "s": 10.9
+    },
+    {
+     "id": "C3",
+     "intent": "topics_of_coauthors",
+     "atoms": [],
+     "n": 17,
+     "top": [
+      "Edward Hermann Haeusler",
+      "Arthur Cezar de Araujo Ituassu Filho",
+      "Daniel Schwabe"
+     ],
+     "erro": null,
+     "s": 11.5
+    },
+    {
+     "id": "C4",
+     "intent": "publications_of",
+     "atoms": [],
+     "n": 442,
+     "top": [
+      "OPLA-Tool-ASP: a Tool to Prevent Architectural Smells in Search-based Product Line Architecture Design",
+      "An efficient approach for reviewing security-related aspects in agile requirements specifications of web applications",
+      "On the Use of GPT to Reveal Common Questions in Developers? Discussions"
+     ],
+     "erro": null,
+     "s": 9.2
+    },
+    {
+     "id": "C5",
+     "intent": "count_publications",
+     "atoms": [],
+     "n": 1,
+     "top": [
+      "285"
+     ],
+     "erro": null,
+     "s": 10.5
+    },
+    {
+     "id": "C6",
+     "intent": "supervisors_by_keyword",
+     "atoms": [
+      "blockchain",
+      "blockchains",
+      "gerenciamento_de_redes_blockchain",
+      "tecnologia_blockchain"
+     ],
+     "n": 18,
+     "top": [
+      "Leonardo Lima Gomes",
+      "Luiz Eduardo Teixeira Brandão",
+      "Adriano Pilatti"
+     ],
+     "erro": null,
+     "s": 37.4
+    },
+    {
+     "id": "D1",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "software_security"
+     ],
+     "n": 30,
+     "top": [
+      "Marcos Kalinowski",
+      "Ivan Mathias Filho",
+      "Karla Tereza Figueiredo Leite"
+     ],
+     "erro": null,
+     "s": 51.4
+    },
+    {
+     "id": "D2",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "computer_networks",
+      "wireless_networks"
+     ],
+     "n": 14,
+     "top": [
+      "Luiz Fernando Gomes Soares",
+      "Sérgio Colcher",
+      "Renato Fontoura de Gusmão Cerqueira"
+     ],
+     "erro": null,
+     "s": 36.8
+    },
+    {
+     "id": "D3",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "ai_based_technologies",
+      "ai_systems_development",
+      "artificial_intelligence",
+      "computational_intelligence",
+      "inteligencia_artificial"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Marley Maria Bernardes Rebuzzi Vellasco",
+      "Marco Aurelio Cavalcanti Pacheco"
+     ],
+     "erro": null,
+     "s": 24.4
+    },
+    {
+     "id": "D4",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 24,
+     "top": [
+      "Sergio Lifschitz",
+      "Antonio Luz Furtado",
+      "Karin Koogan Breitman"
+     ],
+     "erro": null,
+     "s": 30.5
+    },
+    {
+     "id": "D5",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 6,
+     "top": [
+      "Marco Antonio Casanova",
+      "Karla Tereza Figueiredo Leite",
+      "Glauco José de Oliveira Rodrigues"
+     ],
+     "erro": null,
+     "s": 55.5
+    },
+    {
+     "id": "D6",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Marco Antonio Casanova",
+      "Antonio Luz Furtado"
+     ],
+     "erro": null,
+     "s": 53.9
+    },
+    {
+     "id": "D7",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "active_vision",
+      "computer_vision",
+      "computer_vision_algorithms",
+      "computer_vision_systems",
+      "face_recognition",
+      "facial_recognition",
+      "object_recognition",
+      "visao_computacional",
+      "vision_based_recognition",
+      "vision_transformers",
+      "visual_classification"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Alberto Barbosa Raposo",
+      "Marley Maria Bernardes Rebuzzi Vellasco"
+     ],
+     "erro": null,
+     "s": 58.7
+    },
+    {
+     "id": "D8",
+     "intent": "temas_em_comum",
+     "atoms": [],
+     "n": 136,
+     "top": [
+      "computacao",
+      "ubiquitous_computing_environments",
+      "auto_sintonia"
+     ],
+     "erro": null,
+     "s": 27.5
+    },
+    {
+     "id": "E1",
+     "intent": "clarify_professor",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 19.6
+    },
+    {
+     "id": "E2",
+     "intent": "topic_not_found",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 9.3
+    },
+    {
+     "id": "E3",
+     "intent": "professor_not_found",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 12.2
+    },
+    {
+     "id": "E4",
+     "intent": "unknown",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 5.6
+    },
+    {
+     "id": "E5",
+     "intent": "unknown",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 6.7
+    }
+   ]
+  },
+  {
+   "rodada": "ref",
+   "segundos": 980,
+   "zeros": 8,
+   "erros": 0,
+   "s_medio": 28.8,
+   "respostas": [
+    {
+     "id": "A1",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "deep_learning",
+      "gradient_boosting",
+      "machine_learning",
+      "machine_learning_algorithms",
+      "machine_learning_code",
+      "machine_learning_model_development",
+      "machine_learning_models",
+      "machine_learning_techniques",
+      "machine_learning_training",
+      "reinforcement_learning",
+      "supervised_learning"
+     ],
+     "n": 30,
+     "top": [
+      "Marley Maria Bernardes Rebuzzi Vellasco",
+      "Karla Tereza Figueiredo Leite",
+      "Marcos Kalinowski"
+     ],
+     "erro": null,
+     "s": 29.9
+    },
+    {
+     "id": "A2",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Marco Antonio Casanova",
+      "Antonio Luz Furtado"
+     ],
+     "erro": null,
+     "s": 61.2
+    },
+    {
+     "id": "A3",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "deep_convolutional_neural_networks",
+      "deep_learning",
+      "deep_learning_based_segmentation",
+      "deep_learning_models",
+      "deep_learning_neural_networks",
+      "deep_learning_techniques",
+      "deep_neural_networks",
+      "deep_reinforcement_learning",
+      "redes_neurais_profundas"
+     ],
+     "n": 30,
+     "top": [
+      "Sidnei Paciornik",
+      "Patrick Nigri Happ",
+      "Raul Queiroz Feitosa"
+     ],
+     "erro": null,
+     "s": 30.5
+    },
+    {
+     "id": "A4",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "formal_ontology",
+      "lightweight_ontologies",
+      "normative_ontologies",
+      "ontologia",
+      "ontologias",
+      "ontologias_de_dominio",
+      "ontologias_referenciais"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Marco Antonio Casanova",
+      "Edward Hermann Haeusler"
+     ],
+     "erro": null,
+     "s": 23.1
+    },
+    {
+     "id": "A5",
+     "intent": "restricao_nao_suportada",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 28.1
+    },
+    {
+     "id": "A6",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "hybrid_recommendation_system",
+      "item_item_recommendations",
+      "recommendation_systems",
+      "recommender_system",
+      "sistema_de_recomendacao_de_produtos"
+     ],
+     "n": 20,
+     "top": [
+      "Alessandro Fabricio Garcia",
+      "Simone Diniz Junqueira Barbosa",
+      "Marley Maria Bernardes Rebuzzi Vellasco"
+     ],
+     "erro": null,
+     "s": 27.1
+    },
+    {
+     "id": "A7",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "empirical_software_engineering",
+      "engenharia_de_software",
+      "requirements_engineering",
+      "software_engineering",
+      "software_engineering_activities",
+      "software_engineering_education",
+      "software_engineering_experiments",
+      "software_engineering_practices",
+      "software_engineering_surveys"
+     ],
+     "n": 30,
+     "top": [
+      "Juliana Arriel",
+      "Alessandro Fabricio Garcia",
+      "Marcos Kalinowski"
+     ],
+     "erro": null,
+     "s": 31.7
+    },
+    {
+     "id": "A8",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "internet_das_coisas",
+      "internet_of_flying_things",
+      "internet_of_mobile_things",
+      "iot",
+      "iot_applications",
+      "iot_environments",
+      "iot_technology"
+     ],
+     "n": 30,
+     "top": [
+      "Markus Endler",
+      "Vitor Pinheiro de Almeida",
+      "Carlos José Pereira de Lucena"
+     ],
+     "erro": null,
+     "s": 29.7
+    },
+    {
+     "id": "A9",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "natural_language_interfaces",
+      "natural_language_processing",
+      "natural_language_processing_technologies",
+      "nlp",
+      "processamento_de_linguagem_natural",
+      "processamento_linguagem_natural"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Jonatas dos Santos Grosman",
+      "Simone Diniz Junqueira Barbosa"
+     ],
+     "erro": null,
+     "s": 24.8
+    },
+    {
+     "id": "A10",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "ai_based_technologies",
+      "ai_systems_development",
+      "artificial_intelligence",
+      "computational_intelligence",
+      "inteligencia_artificial"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Marley Maria Bernardes Rebuzzi Vellasco",
+      "Marco Aurelio Cavalcanti Pacheco"
+     ],
+     "erro": null,
+     "s": 29.0
+    },
+    {
+     "id": "A11",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "3d_graphics_programming",
+      "computer_graphics",
+      "pesquisa_de_tese_iv_em_computacao_grafia"
+     ],
+     "n": 30,
+     "top": [
+      "Marcelo Gattass",
+      "Luiz Fernando Campos Ramos Martha",
+      "Alberto Barbosa Raposo"
+     ],
+     "erro": null,
+     "s": 27.4
+    },
+    {
+     "id": "B1",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 1,
+     "top": [
+      "Sergio Lifschitz"
+     ],
+     "erro": null,
+     "s": 36.2
+    },
+    {
+     "id": "B2",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "deep_learning",
+      "gradient_boosting",
+      "machine_learning",
+      "machine_learning_algorithms",
+      "machine_learning_code",
+      "machine_learning_model_development",
+      "machine_learning_models",
+      "machine_learning_techniques",
+      "machine_learning_training",
+      "reinforcement_learning",
+      "supervised_learning"
+     ],
+     "n": 1,
+     "top": [
+      "Simone Diniz Junqueira Barbosa"
+     ],
+     "erro": null,
+     "s": 40.7
+    },
+    {
+     "id": "B3",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "computer_networks",
+      "wireless_networks"
+     ],
+     "n": 1,
+     "top": [
+      "Markus Endler"
+     ],
+     "erro": null,
+     "s": 39.9
+    },
+    {
+     "id": "B4",
+     "intent": "confirms_expertise",
+     "atoms": [
+      "quantum_computing"
+     ],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 20.2
+    },
+    {
+     "id": "C1",
+     "intent": "topics_of_professor",
+     "atoms": [],
+     "n": 641,
+     "top": [
+      "propositional_logics_complexity",
+      "propriedade_sub_formula",
+      "memory_performance"
+     ],
+     "erro": null,
+     "s": 10.1
+    },
+    {
+     "id": "C2",
+     "intent": "coauthors_of",
+     "atoms": [],
+     "n": 16,
+     "top": [
+      "Alessandro Fabricio Garcia",
+      "Carlos José Pereira de Lucena",
+      "Tatiana Escovedo"
+     ],
+     "erro": null,
+     "s": 10.5
+    },
+    {
+     "id": "C3",
+     "intent": "topics_of_coauthors",
+     "atoms": [],
+     "n": 17,
+     "top": [
+      "Edward Hermann Haeusler",
+      "Arthur Cezar de Araujo Ituassu Filho",
+      "Daniel Schwabe"
+     ],
+     "erro": null,
+     "s": 13.1
+    },
+    {
+     "id": "C4",
+     "intent": "publications_of",
+     "atoms": [],
+     "n": 442,
+     "top": [
+      "OPLA-Tool-ASP: a Tool to Prevent Architectural Smells in Search-based Product Line Architecture Design",
+      "An efficient approach for reviewing security-related aspects in agile requirements specifications of web applications",
+      "On the Use of GPT to Reveal Common Questions in Developers? Discussions"
+     ],
+     "erro": null,
+     "s": 11.3
+    },
+    {
+     "id": "C5",
+     "intent": "count_publications",
+     "atoms": [],
+     "n": 1,
+     "top": [
+      "285"
+     ],
+     "erro": null,
+     "s": 9.7
+    },
+    {
+     "id": "C6",
+     "intent": "supervisors_by_keyword",
+     "atoms": [
+      "blockchain",
+      "blockchains",
+      "tecnologia_blockchain"
+     ],
+     "n": 18,
+     "top": [
+      "Leonardo Lima Gomes",
+      "Luiz Eduardo Teixeira Brandão",
+      "Adriano Pilatti"
+     ],
+     "erro": null,
+     "s": 27.6
+    },
+    {
+     "id": "D1",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "software_security"
+     ],
+     "n": 30,
+     "top": [
+      "Marcos Kalinowski",
+      "Ivan Mathias Filho",
+      "Karla Tereza Figueiredo Leite"
+     ],
+     "erro": null,
+     "s": 58.0
+    },
+    {
+     "id": "D2",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "computer_networks",
+      "wireless_networks"
+     ],
+     "n": 14,
+     "top": [
+      "Luiz Fernando Gomes Soares",
+      "Sérgio Colcher",
+      "Renato Fontoura de Gusmão Cerqueira"
+     ],
+     "erro": null,
+     "s": 41.5
+    },
+    {
+     "id": "D3",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "ai_based_technologies",
+      "ai_systems_development",
+      "artificial_intelligence",
+      "computational_intelligence",
+      "inteligencia_artificial"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Marley Maria Bernardes Rebuzzi Vellasco",
+      "Marco Aurelio Cavalcanti Pacheco"
+     ],
+     "erro": null,
+     "s": 24.3
+    },
+    {
+     "id": "D4",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "distributed_database_systems",
+      "mobile_databases",
+      "rdbms",
+      "relational_database_systems",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Antonio Luz Furtado",
+      "Marco Antonio Casanova"
+     ],
+     "erro": null,
+     "s": 27.6
+    },
+    {
+     "id": "D5",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "cooperative_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "graph_databases",
+      "mobile_databases",
+      "relational_database",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 6,
+     "top": [
+      "Marco Antonio Casanova",
+      "Karla Tereza Figueiredo Leite",
+      "Tatiana Escovedo"
+     ],
+     "erro": null,
+     "s": 57.5
+    },
+    {
+     "id": "D6",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "banco_de_dados",
+      "bases_de_dados",
+      "bases_de_dados_curadas",
+      "biological_databases",
+      "cooperative_databases",
+      "database",
+      "database_systems",
+      "databases",
+      "graph_databases",
+      "mobile_databases",
+      "relational_database",
+      "relational_databases",
+      "structured_databases"
+     ],
+     "n": 30,
+     "top": [
+      "Sergio Lifschitz",
+      "Marco Antonio Casanova",
+      "Antonio Luz Furtado"
+     ],
+     "erro": null,
+     "s": 59.8
+    },
+    {
+     "id": "D7",
+     "intent": "experts_by_relation",
+     "atoms": [
+      "active_vision",
+      "computer_vision",
+      "computer_vision_algorithms",
+      "computer_vision_systems",
+      "face_recognition",
+      "facial_recognition",
+      "object_recognition",
+      "visao_computacional",
+      "vision_based_recognition",
+      "vision_transformers",
+      "visual_classification"
+     ],
+     "n": 30,
+     "top": [
+      "Karla Tereza Figueiredo Leite",
+      "Alberto Barbosa Raposo",
+      "Marley Maria Bernardes Rebuzzi Vellasco"
+     ],
+     "erro": null,
+     "s": 63.5
+    },
+    {
+     "id": "D8",
+     "intent": "professor_not_found",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 34.0
+    },
+    {
+     "id": "E1",
+     "intent": "clarify_professor",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 17.5
+    },
+    {
+     "id": "E2",
+     "intent": "topic_not_found",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 11.0
+    },
+    {
+     "id": "E3",
+     "intent": "professor_not_found",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 6.7
+    },
+    {
+     "id": "E4",
+     "intent": "unknown",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 9.2
+    },
+    {
+     "id": "E5",
+     "intent": "unknown",
+     "atoms": [],
+     "n": 0,
+     "top": [],
+     "erro": null,
+     "s": 7.1
+    }
+   ],
+   "intent_igual": 0.941,
+   "atoms_jaccard": 0.911,
+   "top3_jaccard": 0.897
+  }
+ ]
+}

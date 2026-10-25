@@ -46,9 +46,9 @@ AMOSTRA = {
     "cen_tese_pedacos_l1.json": ("tese", None),
     "cen_tese_pedacos_l8.json": ("tese", None),
     "cen_psicologia.json": ("Psicologia", None),
-    "e2e_kb_25lite_padrao.json": ("CC inteira", None),
-    "e2e_kb_35lite_central.json": ("CC inteira", None),
-    "e2e_kb_31lite_central.json": ("CC inteira", None),
+    "e2e_kb_25lite_padrao_v1.json": ("CC inteira", None),
+    "e2e_kb_25lite_top3.json": ("CC inteira", None),
+    "e2e_kb_31lite_central_nenhum.json": ("CC inteira", None),
 }
 
 

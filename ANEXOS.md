@@ -432,11 +432,25 @@ Uma linha por célula. `vocab`/`texto` seguem os modos do Anexo B; `rep` é a re
 
 ### Passo 8 / F5 — tese em pedaços, lote 1
 
-_(ainda não rodou — `dados/cen_tese_pedacos_l1.json`)_
+`dados/cen_tese_pedacos_l1.json` — amostra: professores=1, obras=38, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | top3 | emb30 | resumo:integral | 1 | r1 | 38 | sim |
+| 3.1-flash-lite | central | nenhum | resumo:integral | 1 | r1 | 38 | sim |
+| 3.5-flash-lite | literal | nenhum | resumo:integral | 1 | r1 | 38 | sim |
+| 3.5-flash | padrao | emb30 | resumo:integral | 1 | r1 | 38 | sim |
 
 ### Passo 8 / F5 — tese em pedaços, lote 8
 
-_(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
+`dados/cen_tese_pedacos_l8.json` — amostra: professores=1, obras=38, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 2.5-flash-lite | top3 | emb30 | resumo:integral | 8 | r1 | 38 | sim |
+| 3.1-flash-lite | central | nenhum | resumo:integral | 8 | r1 | 38 | sim |
+| 3.5-flash-lite | literal | nenhum | resumo:integral | 8 | r1 | 38 | sim |
+| 3.5-flash | padrao | emb30 | resumo:integral | 8 | r1 | 38 | sim |
 
 ### Passo 17 — afinação do prompt por modelo (v1, isolada)
 
@@ -607,6 +621,10 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 | gemma-4-31b-it | padrao | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
 | gemma-4-31b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
 | gemma-4-31b-it | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 125 | sim |
+| 3.5-flash | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 125 | sim |
+| 2.5-flash | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 125 | sim |
+| gemma-4-26b-a4b-it | separado+idcurto+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 125 | sim |
+| 2.5-flash-lite | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 125 | sim |
 
 ### Passo 19 — modelos LOCAIS (Ollama, só GPU): afinação e formato
 
@@ -707,7 +725,16 @@ _(ainda não rodou — `dados/cen_tese_pedacos_l8.json`)_
 
 ### Passo 15 — votação (r2, r3 dos vencedores)
 
-_(ainda não rodou — `dados/cen_votacao.json`)_
+`dados/cen_votacao.json` — amostra: professores=3, obras=120, area=Ciência da Computação, max_obras=40, resumo_min=0
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r2 | 114 | sim |
+| 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r3 | 114 | sim |
+| 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r2 | 114 | sim |
+| 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r3 | 114 | sim |
+| 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r2 | 114 | sim |
+| 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r3 | 114 | sim |
 
 ### Passos 15/17 — prompt por modelo e votação
 
@@ -727,29 +754,29 @@ _(ainda não rodou — `dados/cen_prompts.json`)_
 | 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 196 | sim |
 | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 196 | sim |
 
-### Passo 11 — KB fim a fim, controle
+### Passo 11 — KB fim a fim, controle (2.5-flash-lite, padrão)
 
-`dados/e2e_kb_25lite_padrao.json`
-
-| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
-|---|---|---|---|---|---|---|---|
-| 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 7276 | reconstruído (Anexo B) |
-
-### Passo 11 — KB fim a fim, 3.5-flash-lite
-
-`dados/e2e_kb_35lite_central.json`
+`dados/e2e_kb_25lite_padrao_v1.json`
 
 | modelo | prompt | vocab | texto | lote | rep | obras | literal? |
 |---|---|---|---|---|---|---|---|
-| 3.5-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 7276 | reconstruído (Anexo B) |
+| 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 7276 | sim |
 
-### Passo 11 — KB fim a fim, 3.1-flash-lite
+### Passo 11 — KB fim a fim, 2.5-flash-lite + top3
 
-`dados/e2e_kb_31lite_central.json`
+`dados/e2e_kb_25lite_top3.json`
 
 | modelo | prompt | vocab | texto | lote | rep | obras | literal? |
 |---|---|---|---|---|---|---|---|
-| 3.1-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 7276 | sim |
+| 2.5-flash-lite | top3 | emb30 | titulo+resumo | 80 | r1 | 7276 | sim |
+
+### Passo 11 — KB fim a fim, 3.1-flash-lite + central/nenhum
+
+`dados/e2e_kb_31lite_central_nenhum.json`
+
+| modelo | prompt | vocab | texto | lote | rep | obras | literal? |
+|---|---|---|---|---|---|---|---|
+| 3.1-flash-lite | central | nenhum | titulo+resumo | 80 | r1 | 7276 | sim |
 
 ## Anexo D — Perfil de comportamento de cada modelo (medido)
 

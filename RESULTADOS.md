@@ -196,6 +196,28 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 | proposta | 3.5-flash | padrao | emb30 | resumo:16000 | 80 | r1 | 1,00 | 5,00 | 3 | 6 / 2 | 0,024 | — | — |
 | proposta | 3.5-flash | padrao | emb30 | resumo:integral | 80 | r1 | 1,00 | 4,00 | 2 | 7 / 2 | 0,026 | — | — |
 
+## Passo 8 / F5 — tese em pedaços, lote 1
+
+`dados/cen_tese_pedacos_l1.json`
+
+| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tese | 2.5-flash-lite | top3 | emb30 | resumo:integral | 1 | r1 | 1,00 | 3,97 | 22 | 138 / 5 | 0,016 | — | — |
+| tese | 3.1-flash-lite | central | nenhum | resumo:integral | 1 | r1 | 1,00 | 4,84 | 37 | 134 / 6 | 0,043 | — | — |
+| tese | 3.5-flash-lite | literal | nenhum | resumo:integral | 1 | r1 | 1,00 | 4,29 | 39 | 134 / 5 | 0,054 | — | — |
+| tese | 3.5-flash | padrao | emb30 | resumo:integral | 1 | r1 | 1,00 | 4,03 | 21 | 137 / 35 | 0,524 | — | — |
+
+## Passo 8 / F5 — tese em pedaços, lote 8
+
+`dados/cen_tese_pedacos_l8.json`
+
+| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tese | 2.5-flash-lite | top3 | emb30 | resumo:integral | 8 | r1 | 1,00 | 3,63 | 11 | 110 / 3 | 0,012 | — | — |
+| tese | 3.1-flash-lite | central | nenhum | resumo:integral | 8 | r1 | 1,00 | 4,42 | 41 | 109 / 6 | 0,036 | — | — |
+| tese | 3.5-flash-lite | literal | nenhum | resumo:integral | 8 | r1 | 1,00 | 4,24 | 44 | 109 / 5 | 0,046 | — | — |
+| tese | 3.5-flash | padrao | emb30 | resumo:integral | 8 | r1 | 1,00 | 2,82 | 18 | 110 / 13 | 0,278 | — | — |
+
 ## Passo 17 — afinação do prompt por modelo (v1, isolada)
 
 `dados/cen_afinar.json`
@@ -365,6 +387,10 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 | Q4 | gemma-4-31b-it | padrao | emb30 | resumo:1200 | 80 | r1 | 0,99 | 2,90 | 115 | 33 / 32 | — | 0,41 / 0,52 / 0,91 (32) | 0,91 / 0,49 |
 | Q4 | gemma-4-31b-it | padrao+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 0,95 | 2,39 | 95 | 33 / 13 | — | 0,29 / 0,49 / 0,69 (32) | 0,77 / 0,35 |
 | Q4 | gemma-4-31b-it | central+pensar:minimal | emb30 | resumo:1200 | 80 | r1 | 0,98 | 2,89 | 119 | 33 / 15 | — | 0,43 / 0,52 / 0,81 (32) | 0,90 / 0,43 |
+| Q4 | 3.5-flash | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 1,00 | 3,31 | 134 | 52 / 54 | 0,565 | 0,45 / 0,45 / 0,88 (32) | 0,94 / 0,50 |
+| Q4 | 2.5-flash | padrao+lote5 | emb30 | resumo:1200 | 5 | r1 | 0,95 | 5,86 | 284 | 52 / 138 | 0,361 | 0,48 / 0,37 / 0,88 (32) | 0,93 / 0,72 |
+| Q4 | gemma-4-26b-a4b-it | separado+idcurto+lote5+pensar:minimal | emb30 | resumo:1200 | 5 | r1 | 0,99 | 4,16 | 198 | 51 / 16 | — | 0,47 / 0,41 / 0,88 (32) | 0,91 / 0,60 |
+| Q4 | 2.5-flash-lite | separado+idcurto+lote5 | emb30 | resumo:1200 | 5 | r1 | 0,99 | 4,71 | 210 | 51 / 22 | 0,014 | 0,50 / 0,44 / 0,88 (32) | 0,96 / 0,67 |
 
 ## Passo 19 — modelos LOCAIS (Ollama, só GPU): afinação e formato
 
@@ -463,6 +489,19 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 | Psicologia | qwen2.5:3b-instruct-q8_0 | padrao | emb30 | resumo:1200 | 80 | r1 | 0,75 | 0,75 | 4 | 23 / 7 | — | 0,00 / 0,00 / 0,00 (57) | — |
 | Psicologia | qwen2.5:3b-instruct-q8_0 | literal | emb30 | resumo:1200 | 80 | r1 | 0,71 | 0,72 | 19 | 23 / 8 | — | 0,07 / 0,21 / 0,17 (57) | — |
 
+## Passo 15 — votação (r2, r3 dos vencedores)
+
+`dados/cen_votacao.json`
+
+| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Q3 | 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r2 | 0,99 | 2,13 | 83 | 9 / 9 | 0,016 | — | 0,74 / 0,45 |
+| Q3 | 3.1-flash-lite | central | nenhum | resumo:1200 | 80 | r3 | 0,99 | 2,07 | 84 | 9 / 9 | 0,016 | — | 0,72 / 0,44 |
+| Q3 | 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r2 | 0,99 | 2,18 | 109 | 9 / 13 | 0,035 | — | 0,87 / 0,61 |
+| Q3 | 3.5-flash-lite | literal | nenhum | resumo:1200 | 80 | r3 | 0,99 | 2,18 | 103 | 9 / 12 | 0,032 | — | 0,85 / 0,65 |
+| Q3 | 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r2 | 1,00 | 2,46 | 104 | 10 / 13 | 0,006 | — | 0,91 / 0,73 |
+| Q3 | 2.5-flash-lite | top3 | emb30 | resumo:1200 | 80 | r3 | 0,95 | 2,11 | 96 | 9 / 11 | 0,005 | — | 0,86 / 0,67 |
+
 ## Passo 18 — outra área (Psicologia)
 
 `dados/cen_psicologia.json`
@@ -477,29 +516,29 @@ Condições: `amostra` (METODOLOGIA §5), `prompt` (Anexo B; `+completar` = 2ª 
 | Psicologia | 3.5-flash-lite | central | nenhum | resumo:1200 | 80 | r1 | 1,00 | 2,29 | 34 | 23 / 22 | 0,061 | 0,30 / 0,36 / 0,67 (57) | — |
 | Psicologia | 3.5-flash | padrao | emb30 | resumo:1200 | 80 | r1 | 1,00 | 2,08 | 33 | 23 / 42 | 0,412 | 0,30 / 0,42 / 0,68 (57) | — |
 
-## Passo 11 — KB fim a fim, controle
+## Passo 11 — KB fim a fim, controle (2.5-flash-lite, padrão)
 
-`dados/e2e_kb_25lite_padrao.json`
-
-| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CC inteira | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,91 | — | 2524 | 556 / 813 | 0,381 | — | — |
-
-## Passo 11 — KB fim a fim, 3.5-flash-lite
-
-`dados/e2e_kb_35lite_central.json`
+`dados/e2e_kb_25lite_padrao_v1.json`
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CC inteira | 3.5-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,93 | — | 1720 | 544 / 492 | 1,394 | — | — |
+| CC inteira | 2.5-flash-lite | padrao | emb30 | titulo+resumo | 80 | r1 | 0,89 | — | 2498 | 554 / 829 | 0,387 | — | — |
 
-## Passo 11 — KB fim a fim, 3.1-flash-lite
+## Passo 11 — KB fim a fim, 2.5-flash-lite + top3
 
-`dados/e2e_kb_31lite_central.json`
+`dados/e2e_kb_25lite_top3.json`
 
 | amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CC inteira | 3.1-flash-lite | central | emb30 | titulo+resumo | 80 | r1 | 0,97 | — | 1229 | 533 / 463 | 0,828 | — | — |
+| CC inteira | 2.5-flash-lite | top3 | emb30 | titulo+resumo | 80 | r1 | 0,95 | — | 2515 | 556 / 790 | 0,372 | — | — |
+
+## Passo 11 — KB fim a fim, 3.1-flash-lite + central/nenhum
+
+`dados/e2e_kb_31lite_central_nenhum.json`
+
+| amostra | modelo | prompt | vocab | texto | lote | rep | cob | c/obra | ctr | tokens mil | US$ | autor rec / prec / acerta (n) | núcleo acerta / recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CC inteira | 3.1-flash-lite | central | nenhum | titulo+resumo | 80 | r1 | 0,99 | — | 2069 | 544 / 537 | 0,941 | — | — |
 
 ## Passo 12 — cascata → 2.5-flash
 
