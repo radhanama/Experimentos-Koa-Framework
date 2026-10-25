@@ -25,6 +25,13 @@ Não existem mais: 2.0 e 1.5 (aposentados pelo Google). `gemini-4-argon`: sem co
 
 ## Método
 
+**Texto de método para o artigo:** `koa-modelos-fracos/METODOLOGIA.md`. Lá estão o sistema
+medido, os modelos, os fatores, as amostras e o isolamento entre rodadas; como avaliamos
+(acerto contra as palavras-chave do autor, com exemplo trabalhado, limiar calibrado e o
+que conta como erro); o núcleo dos fortes; o ruído medido por modelo e a regra de
+decisão; o protocolo afinar → validar → generalizar → escalar; e as ameaças à validade.
+Este caderno guarda o registro passo a passo; a METODOLOGIA é o texto consolidado.
+
 Métricas **sem juiz** (o juiz muda o resultado mais que o sistema — ±7pp, pódio invertido),
 comparação **pareada** (mesmas obras para todo modelo). Ferramentas:
 `scripts/experimentos/modelos_extracao.py` (uma condição) e `grade_modelos.py` (varredura).
@@ -265,8 +272,8 @@ Para o artigo: «Os prompts foram calibrados por modelo numa amostra de afinaç�
 critério de escolha foi fixado antes de os resultados serem conhecidos, e o prompt
 escolhido foi validado em amostra independente antes da execução em escala.» Isso também
 responde a uma objeção previsível: «o modelo fraco perdeu porque o prompt era do forte».
-18. [ ] **Outra área** (não-CC): repetir Q6 numa área sem CSO.
-19. [ ] **Ollama** (qwen2.5:3b/0.5b) — por último, amostra pequena; só se o usuário não vetar.
+18. [x] **Outra área** (não-CC): repetir Q6 numa área sem CSO. → Psicologia, todos os modelos (API e locais), padrão × calibrado; fechado/aberto.
+19. [x] **Ollama** — liberado na revisão; 5 modelos locais na radha-pc (GTX 980 Ti, só GPU): afinação, formato, ruído, validação Q4, Psicologia.
 
 > **Parado em 24/10, 11h30: os créditos pré-pagos da API Gemini acabaram** (HTTP 402
 > «prepayment credits are depleted»). O primeiro 402 aparece no meio da KB de controle
@@ -798,10 +805,225 @@ do Pi (vm034:127.0.0.1:11436 → radha-pc:11434) mais um repasse TCP na vm034
   Reservas, só se algum falhar: `phi4-mini`, `llama3.2:3b`, `qwen2.5:7b`, `qwen3:8b`.
   O `gemma3:4b` exige um Ollama mais novo que o 0.13; atualizar depois dos testes em curso.
 - **Pré-voo:** qwen2.5:0.5b e qwen2.5:3b cabem 100% na GPU com 16k (o 3b ocupa 4,5 GB).
+- **Trava da GPU (24/10, ~19h10):** o qwen2.5:3b q8, 100% na GPU com 16k de contexto
+  (4,5 de 6 GB), travou o driver depois de ~1 h de geração contínua, na célula 7 de 16.
+  O `nvidia-smi` não responde, e reiniciar o serviço do Ollama não resolve; precisa
+  reiniciar a máquina. As 6 células feitas estão salvas. Nada rodou na CPU. Mudanças:
+  `num_ctx` 8k (margem de ~1,5 GB; os prompts da Q3 cabem) e tempo limite de 10 min por
+  chamada (o koa chama o Ollama sem limite, e a fila ficou presa).
+- **Causa real da trava: a máquina SUSPENDEU** às 18h58 (log do `systemd`:
+  `nvidia-resume.service`), e o driver da NVIDIA não voltou da suspensão. O modelo não
+  estourou a GPU. Depois do reboot:
+  - suspensão desligada de vez: `systemctl mask` de sleep/suspend/hibernate/hybrid-sleep,
+    `logind` ignorando ociosidade e tampa, GNOME com `sleep-inactive-*=nothing`;
+  - Ollama atualizado de 0.13 para **0.40.11** (o `gemma3:4b` exige versão nova);
+  - pré-voo refeito: qwen2.5 3b e 0.5b com 8k, 100% GPU (3b em 3,7 GB).
+
+  As condições mudaram (versão do Ollama, contexto), então as 6 células feitas antes
+  foram guardadas à parte (`/tmp/cen_local_v0_ollama013_ctx16k.json`) e **as 16 recomeçaram
+  do zero** sob as condições novas.
+- **qwen2.5:0.5b entra em repetição.** Com o padrão, uma chamada gerou por 10 min até o
+  tempo limite (HTTP 500), e a célula cobriu **2%** das obras: o 0.5b está abaixo do piso
+  útil para o KOA. Para não pagar 10 min por chamada, a saída do Ollama tem teto de 4.096
+  tokens (`num_predict`); a resposta de 40 obras cabe com folga, e o 3b nunca chegou perto.
+  A célula padrão do 0.5b foi refeita com o teto.
+- **Pré-voo da fase B** (8k → 4k):
+  - gemma3:4b: 100% GPU com 8k;
+  - **gemma4:e4b** (o Gemma 4 pequeno, local): 100% GPU com 8k;
+  - **llama3.1:8b**: com 8k dá **erro CUDA** (falta de memória; a trava de `num_gpu`
+    funcionou e ele falhou em vez de ir para a CPU). Só cabe com 4k, pouco para o prompt
+    de um lote (~2,8k) mais a resposta. Sai do estudo;
+  - **llama3.2:3b** entra no lugar dele, como reserva da família Llama: 100% GPU com 8k.
+- **Os dois qwen locais** (amostra Q3, autor `acerta`):
+  - **qwen2.5:3b**: 0,27–0,35, o melhor com literal + lista. Fica bem abaixo dos baratos da
+    API com prompt validado (0,61–0,70). **Nele a lista AJUDA**: sem lista, «central»
+    desaba (2 conceitos distintos para 120 obras, a mesma resposta para tudo). É o
+    contrário dos lite da API, outra prova de que o prompt certo é por modelo.
+  - **qwen2.5:0.5b**: 0,00. Não inventa uid (conferido: todos existem). **Joga todos os
+    conceitos na PRIMEIRA obra do lote**, muitos copiados da lista de candidatos, e deixa
+    as outras vazias: cobertura 1–5% com 20–29 pares.
+- **Afinação de FORMATO por modelo (revisão de 24/10, 21h).** O defeito de cada modelo pede
+  correção própria, não só outra instrução. Três correções de formato, como modificadores:
+  - `separado`: «dê a CADA trabalho os conceitos do SEU título/resumo; nunca ponha num
+    trabalho conceitos de outro, nem repita a mesma lista». Contra o 0.5b, que joga tudo
+    na 1ª obra, e o 3b sem lista, que repete;
+  - `+idcurto`: as obras viram `t1, t2…` no prompt e são traduzidas de volta para o uid
+    real. O uid de 16 caracteres é difícil de copiar, e até o 2.5-flash-lite errou um;
+  - `+lote5`: 5 obras por chamada em vez de 80.
+
+  As mesmas 4 células em **todo** modelo: `separado`, `padrao+idcurto`, `padrao+lote5` e
+  `separado+idcurto+lote5`. São 7 da API (os Gemma com raciocínio mínimo; `formato_api.sh`)
+  e 5 locais (`formato_local.sh`), 48 células. Smoke test (2.5-flash-lite, 10 obras):
+  prompt com `t1…t5`, fatos de volta no uid real, 0 inventados, cobertura 1,00.
+- **Erro de roteamento, corrigido (24/10, 21h50):** `provedor_de` mandava todo «gemma*» para a
+  API do Gemini, inclusive os LOCAIS `gemma3:4b` e `gemma4:e4b`, que voltaram HTTP 404. As
+  16 células deles saíram vazias em 1–3 s e foram **descartadas e refeitas** (`local_c.sh`).
+  Regra corrigida: nome com «:» (etiqueta do Ollama) é local.
+- **llama3.2:3b** (local, reserva no lugar do llama3.1:8b): autor `acerta` 0,31–0,58. O
+  melhor é **literal / nenhum = 0,58**, perto dos baratos da API com prompt validado
+  (0,61–0,70) e bem acima do qwen2.5:3b (0,35). O padrão oscila muito (0,31 / 0,38 / 0,47
+  nas 3 repetições), e a cobertura alterna entre 0,70 e 0,97.
+- **Gemma locais, primeira medida** (amostra Q3, autor `acerta`):
+  - **gemma3:4b**: padrão 0,26 / 0,28 / 0,36; **central / nenhum = 0,58** (cobertura 0,96).
+    As coberturas caem em ~1/3, ~2/3 e ~3/3 das obras: lotes INTEIROS de um professor se
+    perdem sem erro registrado. A suspeita é JSON cortado pelo teto de 4.096 tokens de
+    saída, num modelo verboso. O `lote5` da afinação de formato (respostas menores) decide.
+  - **gemma4:e4b**: 11 de 24 chamadas voltaram com «success without usable text output».
+    Ele raciocina, o raciocínio gasta o teto de saída, e a resposta fica VAZIA. Com
+    `think:false` no Ollama (= `pensar:minimal`, como o Gemma 4 da API) ele responde direto.
+    As 8 células foram refeitas sem raciocínio (`local_d.sh`); as antigas ficam em
+    `/tmp/cen_local_gemma4_com_raciocinio.json`.
+- **gemma4:e4b SEM raciocínio** (`think:false`): **0 respostas vazias**, e o modelo fica
+  muito estável. Padrão 0,62 / 0,62 / 0,61 (r1–r3, cobertura 0,92–0,96); **top3 = 0,64**
+  (cobertura 1,00). É o **melhor modelo local** e está no nível do 2.5-flash-lite de
+  produção via API (0,63–0,67), rodando de graça numa GTX 980 Ti de 6 GB (2015). As
+  instruções longas (central, literal) voltam a perder lotes inteiros (cobertura 0,37, o
+  padrão de 1/3), o mesmo sintoma do gemma3:4b: suspeita de JSON cortado pelo teto de
+  saída, a decidir pelo `lote5`.
+- **Afinação de FORMATO nos locais** (`local_d.sh`; critério fixado; `escolha_local.json`):
+
+  | modelo local | padrão | vencedor | acerta | ganho |
+  |---|---|---|---|---|
+  | **gemma3:4b** | 0,26–0,36 | **separado + idcurto + lote5** | **0,68** | **+35pp** |
+  | **gemma4:e4b** (sem raciocínio) | 0,61–0,62 | padrão + idcurto | **0,65** | +3pp (ruído ~1pp) |
+  | **llama3.2:3b** | 0,31–0,47 | padrão + lote5 | **0,60** | +13–29pp |
+  | qwen2.5:3b | 0,27–0,29 | literal | 0,35 | teto de capacidade |
+  | qwen2.5:0.5b | 0,00 | nenhum elegível | 0,07 (cobertura 0,17) | inutilizável |
+
+  1. **O formato, não a instrução, resgata os modelos locais.** O gemma3:4b perdia lotes
+     inteiros (JSON cortado pelo teto de saída num lote de 80): com `lote5` a cobertura vai
+     de 0,34–0,68 para 0,91–1,00, e com as três correções o acerto vai a **0,68**, acima do
+     2.5-flash-lite de produção (0,63–0,67).
+  2. **Dois modelos abertos de 4B, numa GPU de 6 GB de 2015, chegam ao nível de produção**
+     (gemma3:4b 0,68; gemma4:e4b 0,65). Para o artigo: com o formato calibrado por modelo, o
+     KOA roda com modelo aberto pequeno em hardware modesto.
+  3. **Há um piso de capacidade que nenhuma calibração vence**: qwen2.5:3b para em 0,35 e o
+     0.5b em 0,07, mesmo com as três correções juntas.
+- **Validação local na Q4** (`cen_validar_local.json`; 16k; autor n = 32, núcleo n = 125):
+
+  | modelo local | padrão: autor / núcleo / cob | vencedor: autor / núcleo / cob | veredito |
+  |---|---|---|---|
+  | **gemma4:e4b** (sem raciocínio) | 0,88 / 0,94 / 1,00 | idcurto: **0,88 / 0,95 / 1,00** | validado (empata) |
+  | **gemma3:4b** | 0,47 / 0,26 / 0,42 | separado+idcurto+lote5: **0,88 / 0,86 / 0,92** | **validado** |
+  | **llama3.2:3b** | 0,00 / 0,19 / 0,30 | lote5: **0,81 / 0,68 / 0,91** | **validado** |
+  | qwen2.5:3b | 0,00 / 0,00 / 0,57 | literal: 0,38 / 0,06 / 0,34 | sem salvação |
+
+  1. **O gemma4:e4b local empata com os melhores da API na validação**: núcleo 0,95, contra
+     0,95 do 2.5-flash-lite/top3 e 0,92 do 3.5-flash.
+  2. **Com resumo, o lote de 40 obras quebra os modelos pequenos**: a cobertura do padrão
+     cai a 0,30–0,42 (gemma3, llama3.2). Com o formato calibrado vai a 0,91–0,92. No gemma3:4b
+     e no llama3.2:3b, o formato é a diferença entre não funcionar e funcionar.
+- **Psicologia, locais** (`cen_psicologia_local.json`; autor `acerta`, 57 obras):
+
+  | modelo local | padrão (cob) | calibrado (cob) | ganho |
+  |---|---|---|---|
+  | **gemma3:4b** | 0,35 (0,54) | **0,67** (0,98) | +32pp |
+  | **gemma4:e4b** | 0,30 (0,61) | **0,61** (1,00) | +31pp |
+  | **llama3.2:3b** | 0,05 (0,38) | **0,54** (0,96) | +49pp |
+  | qwen2.5:3b | 0,00 (0,75) | 0,18 (0,71) | — |
+
+  A calibração feita em CC **generaliza**. Fora da área de afinação, os locais calibrados
+  chegam a 0,54–0,67, perto dos melhores da API (0,61–0,68); com o padrão ficam em 0–0,35.
+  O ganho vem quase todo da cobertura: com o lote de 40 obras com resumo, os locais perdem
+  metade das obras.
+- **Contexto na validação local:** com resumo (Q4, Psicologia), o prompt de 40 obras chega a
+  ~12k tokens, e com `num_ctx` 8k o Ollama corta o COMEÇO do prompt, que é a instrução, em
+  silêncio. A validação local usa 16k (pré-voo: os 4 modelos cabem 100% na GPU com 16k).
+  Na Q3 os prompts tinham no máximo ~2,9k tokens e cabiam em 8k; o tamanho do contexto em
+  si não muda a resposta.
+- **Fila local B** (`local_b.sh`): gemma3:4b, gemma4:e4b e llama3.2:3b × as mesmas 8 células.
 - **Fila local** (`local_a.sh` → `cen_local.json`): as 6 variantes que mais discriminaram
   na afinação (padrão, central, top3, literal, central/nenhum, literal/nenhum) mais o
   ruído r2/r3, na amostra Q3. Roda em paralelo à fila Gemini, porque o recurso é outro (a
   GPU local, não a cota da API).
+
+**Corte do Gemma (24/10, 20h30).** Via API, cada célula do gemma-4-26b leva **~55 min**
+(3.304 s; 85k tokens de raciocínio para 9,6k de saída), contra 4–6 min do 2.5-flash. A
+fase A completa levaria ~17 h. Os dois Gemma ficam nas **6 configurações que mais
+discriminaram**, as mesmas dos locais: padrão, central, top3, literal, central/nenhum,
+literal/nenhum. Ruído: r2 no 26b, r2/r3 no 31b (`matriz_a2.sh`). O 2.5-flash fez as 13.
+**Raciocínio mínimo no Gemma (24/10, 20h45).** A API aceita `thinkingLevel: minimal` no
+Gemma 4 (`low` não). Smoke test com 6 obras: 31b 133 s → **30 s**, 26b 187 s → **28 s**,
+raciocínio 3,6k → 0 tokens, e a mesma saída (16 fatos, 15–16 conceitos, cobertura 0,83).
+A fila do Gemma passou a: padrão com raciocínio NORMAL (comparação) + as 6 configurações
+com raciocínio mínimo, e ruído r2/r3 com mínimo. Falta medir se o mínimo perde qualidade:
+no 3.5-flash, baixar o raciocínio custou 19pp de núcleo na validação.
+
+**Afinação dos modelos que entraram depois** (amostra Q3, autor `acerta`, critério fixado):
+
+| modelo | padrão | vencedor | acerta do vencedor | observação |
+|---|---|---|---|---|
+| 2.5-flash | 0,39 (cob 0,73, inel.) | **central / emb30** | **0,66** | fala muito mas deixa obras vazias com o padrão; o «central» conserta (+27pp) |
+| gemma-4-26b | 0,59 (normal) / 0,58 (mínimo) | **central / nenhum, raciocínio mínimo** | 0,63 | raciocínio mínimo **não perde** (−1pp) e é 5–13× mais rápido |
+| gemma-4-31b | **0,64** (normal) / 0,60 (mínimo) | **padrão, raciocínio normal** | 0,64 | quase não depende do prompt (0,58–0,64), como um modelo forte |
+
+Os dois Gemma abertos, via API, ficam no nível do modelo de produção (0,63–0,67).
+
+**Ruído de todos os modelos da API** (padrão/`emb30`, r1–r3, amostra Q3):
+
+| modelo | acerta r1 / r2 / r3 | jaccard entre repetições |
+|---|---|---|
+| 2.5-flash-lite | 0,63 / 0,64 / 0,63 | 0,60–0,86 |
+| 3.1-flash-lite | 0,34 / 0,34 / 0,34 | 0,93–0,99 |
+| gemma-4-26b (mínimo) | 0,58 / 0,57 / 0,59 | 0,72–0,84 |
+| gemma-4-31b (mínimo) | 0,60 / 0,58 / 0,59 | 0,89–0,93 |
+| 3.5-flash | 0,58 / 0,57 / 0,56 | 0,45–0,51 |
+| **2.5-flash** | **0,39 / 0,59 / 0,56** | 0,36–0,38 |
+| 3.5-flash-lite | 0,61 / 0,42 / 0,58 | 0,37–0,59 |
+
+Releituras:
+- **2.5-flash:** o 0,39 do padrão foi uma rodada ruim (cobertura 0,73), não o nível dele. O
+  «central» (0,66) fica 7pp acima da melhor repetição do padrão (0,59), provável sinal, a
+  validar.
+- **Gemma com raciocínio mínimo é quase determinístico.** O 31b com raciocínio normal (0,64)
+  fica ~4pp acima da faixa do mínimo (0,58–0,60): o raciocínio talvez ajude o 31b, no
+  limite. No 26b não ajudou.
+
+Validação na Q4 e Psicologia para os três: `validar2.sh`, depois da afinação de formato.
+
+**Afinação de FORMATO nos modelos da API** (Q3, autor `acerta`; mesmas 4 células em todos):
+
+| modelo | separado | padrão + idcurto | padrão + lote5 | as 3 juntas | vencedor final (critério) |
+|---|---|---|---|---|---|
+| 2.5-flash-lite | 0,62 | 0,61 | 0,63 | **0,68** | top3 0,67 (empate ≤ 2pp; desempate por custo) |
+| 2.5-flash | 0,63 | 0,61 | **0,67** | 0,67 | **padrão + lote5** |
+| 3.1-flash-lite | 0,44 | 0,34 | 0,50 | 0,53 | central / nenhum 0,70 (o formato não superou) |
+| 3.5-flash-lite | 0,57 | 0,41 | 0,44 | 0,49 | literal / nenhum 0,63 |
+| 3.5-flash | 0,60 | 0,61 | **0,66** | 0,64 | **padrão + lote5** (+8pp; ruído ±1pp) |
+| gemma-4-26b (mín.) | 0,62 | 0,57 | 0,62 | **0,67** | **separado + idcurto + lote5** |
+| gemma-4-31b (mín.) | 0,62 | 0,57 | 0,60 | 0,64 | padrão normal 0,64 (inércia) |
+
+Leitura:
+1. **Menos obras por chamada ajuda até o modelo mais forte**: 3.5-flash +8pp só com `lote5`,
+   fora do ruído dele. A sobrecarga de contexto não é exclusiva dos fracos.
+2. **Os que mais ganham com o formato são os que se perdem no lote**: o Gemma 26b (+5pp, as
+   3 juntas) e os Gemma locais (+35pp no gemma3:4b).
+3. **`idcurto` sozinho não ajuda nenhum modelo da API** e piora alguns (3.1-flash-lite
+   0,34; 3.5-flash-lite 0,41). O erro de copiar uid é raro nos modelos da API; o ganho
+   dele aparece combinado com o lote pequeno.
+4. **Nos lite 3.x, tirar a lista vence qualquer correção de formato** (0,70 e 0,63, contra
+   0,53 e 0,57). O defeito deles é o apego ao contexto, não o formato.
+
+**Validação na Q4 dos que entraram depois** (`validar2.sh`; autor n = 32 / núcleo n = 125):
+
+| modelo | padrão: autor / núcleo / cob | vencedor: autor / núcleo / cob | veredito |
+|---|---|---|---|
+| 2.5-flash | 0,34 / 0,78 / 0,78 | central: **0,88 / 0,93 / 0,98** | **validado** (+54pp autor) |
+| gemma-4-26b (mín.) | 0,88 / 0,90 / 0,99 | central/nenhum: **0,91 / 0,92 / 1,00** | validado (ganho pequeno) |
+| gemma-4-31b normal | **0,91 / 0,91 / 0,99** | — | fica o padrão normal |
+| gemma-4-31b mínimo | 0,69 / 0,77 / 0,95 | central: 0,81 / 0,90 / 0,98 | **o raciocínio mínimo custa ao 31b** |
+
+**O raciocínio mínimo não custa nada ao Gemma 26b, mas custa 14–22pp ao 31b na validação**
+(na Q3 a diferença ficou no limite, ~4pp; com resumo ela aparece). É o padrão do 3.5-flash,
+que perdeu 19pp. A configuração certa muda até entre dois modelos da mesma família, e só a
+validação em outra amostra mostrou isso.
+
+Vencedores que mudaram (3.5-flash, 2.5-flash, Gemma 26b, e o empate do 2.5-flash-lite):
+validação na Q4 e Psicologia em `validar3.sh`.
+
+**Fim a fim com Gemma** (CC inteira, 134 chamadas) fica de fora: levaria dias. Fica como
+limitação: a latência do raciocínio do Gemma via API inviabiliza a extração em lote
+nessa escala.
 
 Fila de escala antiga (`escala.sh`, iniciada às 18h05; encerrada depois da Psicologia, que
 é reaproveitada, porque a fase B a substitui com os 7 modelos): Psicologia (passo 18) → votação (passo 15)
@@ -840,6 +1062,19 @@ pela matriz.
 4. **Com o prompt certo, os três baratos chegam ao forte**: 0,61–0,67 contra 0,68 do
    3.5-flash com o padrão. Em área fora do vocabulário controlado, a configuração de
    prompt importa mais que o modelo.
+**Psicologia, modelos que entraram depois** (autor `acerta`, 57 obras):
+
+| modelo | padrão | vencedor da CC |
+|---|---|---|
+| 2.5-flash | **0,63** | central 0,61 |
+| gemma-4-26b (mín.) | 0,63 | central/nenhum **0,67** |
+| gemma-4-31b | 0,65 (normal) / 0,65 (mín.) | — |
+
+Os três ficam em 0,61–0,67 com qualquer prompt, a faixa do 3.5-flash (0,68): a lista de
+Computação no prompt NÃO os confunde. Confirma que **os fortes ignoram a lista
+inadequada e os lite 3.x não** (0,05–0,21 com o padrão). A calibração de prompt muda muito
+os fracos e quase nada os fortes.
+
 **Hipótese da revisão (24/10, 19h): «os modelos menores vão melhor quando não precisam
 inventar, só usar termos fixos da ontologia»?** Os dados até aqui apontam o contrário.
 Em CC, «fechado» (só termos da lista) foi o PIOR caso em todos os modelos, e pior nos
@@ -854,6 +1089,48 @@ depois da matriz A):
 - fechado e aberto na **Psicologia**, para completar os dois casos lá. Ali se espera que
   o fechado vá mal, porque a ontologia é de Computação, e isso mede o efeito de uma
   ontologia que não cobre a área.
+
+**Resultado do teste justo em CC** (fechado com 30 / 100 / 300 candidatos; autor `acerta`):
+
+| modelo | fechado 30 | fechado 100 | fechado 300 | melhor livre | precisão fechado 300 | cobertura fechado 300 |
+|---|---|---|---|---|---|---|
+| 2.5-flash-lite | 0,48 | 0,41 | 0,58 | **0,67** | 0,39 | 0,92 |
+| 3.1-flash-lite | 0,22 | 0,29 | 0,43 | **0,70** | 0,46 | 0,83 |
+| 3.5-flash-lite | 0,15 | 0,20 | 0,28 | **0,63** | **0,60** | 0,46 |
+| 3.5-flash | 0,18 | 0,28 | 0,48 | **0,65** | 0,43 | 0,79 |
+
+Leitura:
+1. **Parte da derrota do fechado era a lista curta.** Com 300 candidatos ele melhora muito
+   (3.1-flash-lite 0,22 → 0,43; 3.5-flash 0,18 → 0,48): o termo certo muitas vezes não
+   estava entre os 30.
+2. **Mesmo com a lista grande, «só termos fixos» fica abaixo de «extrair livre e mapear
+   depois» em TODOS os modelos** (−9 a −35pp), e mais nos menores. Em CC, onde a ontologia
+   é rica, a hipótese é rejeitada.
+3. **Mas há um ganho real: precisão.** Presos à lista, os pequenos quase não erram o que
+   dizem. O 3.5-flash-lite com 300 candidatos tem **precisão 0,60, a mais alta do estudo**,
+   mas acha pouco (recall 0,11, cobertura 0,46). O fechado troca cobertura por exatidão;
+   serve se o uso pedir «poucos conceitos, mas certos», não para a busca, que precisa
+   achar a obra.
+
+**Psicologia: fechado × aberto × sem lista** (autor `acerta`, 57 obras com gabarito):
+
+| modelo | fechado (só lista) | aberto (ignore a lista, com ela no prompt) | sem lista (central) | padrão |
+|---|---|---|---|---|
+| 2.5-flash-lite | **0,00** (15 conceitos) | **0,68** | — | 0,37 |
+| 3.1-flash-lite | **0,00** (12) | 0,21 | **0,63** | 0,05 |
+| 3.5-flash-lite | **0,00** (9) | 0,18 | **0,67** | 0,21 |
+| 3.5-flash | **0,00** (8) | **0,68** | — | 0,68 |
+
+1. **«Só termos fixos» zera em todos os modelos quando a ontologia não cobre a área.** A
+   lista de Psicologia vem de uma ontologia de Computação: 8–15 conceitos para 200 obras,
+   nenhum que o autor usaria. A hipótese «termos fixos são melhores» pressupõe uma
+   ontologia que cubra a área; em CC, que é coberta, o fechado ainda perdeu.
+2. **Os fortes conseguem IGNORAR a lista quando mandados; os fracos não.** Com «ignore a
+   lista» e a lista no prompt, 2.5-flash-lite e 3.5-flash chegam a 0,68. Os lite 3.x ficam
+   em 0,18–0,21, e só **tirar** a lista resolve (0,63–0,67). Para o modelo fraco, o que
+   está no contexto vence a instrução. Implicação de projeto: com modelo fraco não se
+   manda «material de apoio» que ele não deve usar; o que não deve influenciar não entra
+   no prompt.
 
 5. Consequência para o QuemPUC: em áreas sem ontologia rica, **mandar a lista de
    candidatos atrapalha** os modelos baratos. É um argumento para «extrair livre e mapear

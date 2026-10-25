@@ -1,0 +1,7 @@
+#!/bin/bash
+# Afinação de FORMATO nos modelos LOCAIS (só GPU; 8k; teto de saída 4096). Espera a fase B.
+until grep -q "== FIM" /home/cloud-di/local_b.log 2>/dev/null; do sleep 60; done
+X="docker exec -e OLLAMA_EXPERIMENTO_URL=http://172.22.0.1:11435 -e OLLAMA_NUM_CTX=8192 quempuc-app-1 python scripts/experimentos/cenarios.py"
+echo "== formato: modelos locais (amostra Q3)"
+$X --amostra 3 --max-obras 40 --celulas "qwen2.5:3b-instruct-q8_0;emb30;resumo:1200;separado,qwen2.5:3b-instruct-q8_0;emb30;resumo:1200;padrao+idcurto,qwen2.5:3b-instruct-q8_0;emb30;resumo:1200;padrao+lote5,qwen2.5:3b-instruct-q8_0;emb30;resumo:1200;separado+idcurto+lote5,qwen2.5:0.5b;emb30;resumo:1200;separado,qwen2.5:0.5b;emb30;resumo:1200;padrao+idcurto,qwen2.5:0.5b;emb30;resumo:1200;padrao+lote5,qwen2.5:0.5b;emb30;resumo:1200;separado+idcurto+lote5,gemma3:4b;emb30;resumo:1200;separado,gemma3:4b;emb30;resumo:1200;padrao+idcurto,gemma3:4b;emb30;resumo:1200;padrao+lote5,gemma3:4b;emb30;resumo:1200;separado+idcurto+lote5,gemma4:e4b;emb30;resumo:1200;separado,gemma4:e4b;emb30;resumo:1200;padrao+idcurto,gemma4:e4b;emb30;resumo:1200;padrao+lote5,gemma4:e4b;emb30;resumo:1200;separado+idcurto+lote5,llama3.2:3b;emb30;resumo:1200;separado,llama3.2:3b;emb30;resumo:1200;padrao+idcurto,llama3.2:3b;emb30;resumo:1200;padrao+lote5,llama3.2:3b;emb30;resumo:1200;separado+idcurto+lote5" --saida /tmp/cen_local.json --retomar
+echo "== FIM"

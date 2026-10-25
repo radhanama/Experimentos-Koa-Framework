@@ -16,7 +16,8 @@ import modelos_extracao as mx  # noqa: E402  (só stdlib no topo do módulo)
 from modelos_extracao import VARIANTES  # noqa: E402
 
 MODELOS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash",
-           "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+           "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-26b-a4b-it", "gemma-4-31b-it",
+           "gemma4:e4b", "gemma3:4b", "llama3.2:3b", "qwen2.5:3b-instruct-q8_0", "qwen2.5:0.5b"]
 # US$ por 1M tokens (entrada, saída), ai.google.dev/gemini-api/docs/pricing, out/2026.
 # Tokens de raciocínio são cobrados como saída.
 PRECOS = {
@@ -45,6 +46,10 @@ EXPERIMENTOS = [
     ("cen_afinar.json", "Passo 17 — afinação do prompt por modelo (v1, isolada)"),
     ("cen_ruido_modelos.json", "Passo 17 — piso de ruído por modelo (r2, r3)"),
     ("cen_validar.json", "Passo 17 — validação dos vencedores (amostra Q4)"),
+    ("cen_local.json", "Passo 19 — modelos LOCAIS (Ollama, só GPU): afinação e formato"),
+    ("cen_validar_local.json", "Passo 19 — modelos locais: validação (amostra Q4)"),
+    ("cen_psicologia_local.json", "Passo 19 — modelos locais: Psicologia"),
+    ("cen_votacao.json", "Passo 15 — votação (r2, r3 dos vencedores)"),
     ("cen_prompts.json", "Passos 15/17 — prompt por modelo e votação"),
     ("cen_psicologia.json", "Passo 18 — outra área (Psicologia)"),
     ("e2e_kb_25lite_padrao.json", "Passo 11 — KB fim a fim, controle"),

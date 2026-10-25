@@ -1,0 +1,794 @@
+{
+ "criterio": {
+  "cobertura_min": 0.9,
+  "ruido": 0.02,
+  "limiar_autor": 0.75
+ },
+ "escolha": {
+  "qwen2.5:3b-instruct-q8_0": {
+   "vencedor": {
+    "prompt": "literal",
+    "vocab": "emb30",
+    "cobertura": 0.956,
+    "acerta": 0.347,
+    "rec": 0.163,
+    "prec": 0.298,
+    "f1": 0.211,
+    "saida": 5721,
+    "elegivel": true
+   },
+   "motivo": "maior acerta (desempate entre 3 por F1/custo)",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.675,
+    "acerta": 0.265,
+    "rec": 0.1,
+    "prec": 0.342,
+    "f1": 0.155,
+    "saida": 5185,
+    "elegivel": false
+   },
+   "celulas": [
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.956,
+     "acerta": 0.347,
+     "rec": 0.163,
+     "prec": 0.298,
+     "f1": 0.211,
+     "saida": 5721,
+     "elegivel": true
+    },
+    {
+     "prompt": "separado",
+     "vocab": "emb30",
+     "cobertura": 0.982,
+     "acerta": 0.337,
+     "rec": 0.159,
+     "prec": 0.289,
+     "f1": 0.205,
+     "saida": 5828,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+idcurto",
+     "vocab": "emb30",
+     "cobertura": 0.728,
+     "acerta": 0.337,
+     "rec": 0.137,
+     "prec": 0.314,
+     "f1": 0.191,
+     "saida": 3471,
+     "elegivel": false
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.327,
+     "rec": 0.141,
+     "prec": 0.272,
+     "f1": 0.186,
+     "saida": 5197,
+     "elegivel": true
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 0.921,
+     "acerta": 0.316,
+     "rec": 0.141,
+     "prec": 0.237,
+     "f1": 0.177,
+     "saida": 5903,
+     "elegivel": true
+    },
+    {
+     "prompt": "separado+idcurto+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.86,
+     "acerta": 0.296,
+     "rec": 0.115,
+     "prec": 0.297,
+     "f1": 0.166,
+     "saida": 3423,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.886,
+     "acerta": 0.286,
+     "rec": 0.111,
+     "prec": 0.309,
+     "f1": 0.163,
+     "saida": 4648,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.702,
+     "acerta": 0.286,
+     "rec": 0.126,
+     "prec": 0.302,
+     "f1": 0.178,
+     "saida": 5370,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.675,
+     "acerta": 0.265,
+     "rec": 0.1,
+     "prec": 0.342,
+     "f1": 0.155,
+     "saida": 5185,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "nenhum",
+     "cobertura": 0.86,
+     "acerta": 0.265,
+     "rec": 0.144,
+     "prec": 0.259,
+     "f1": 0.185,
+     "saida": 5898,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.798,
+     "acerta": 0.173,
+     "rec": 0.07,
+     "prec": 0.191,
+     "f1": 0.102,
+     "saida": 5230,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "nenhum",
+     "cobertura": 0.36,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 5661,
+     "elegivel": false
+    }
+   ]
+  },
+  "qwen2.5:0.5b": {
+   "vencedor": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.009,
+    "acerta": 0.0,
+    "rec": 0.0,
+    "prec": 0.0,
+    "f1": 0.0,
+    "saida": 4607,
+    "elegivel": false
+   },
+   "motivo": "nenhuma célula elegível — fica o padrão",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.009,
+    "acerta": 0.0,
+    "rec": 0.0,
+    "prec": 0.0,
+    "f1": 0.0,
+    "saida": 4607,
+    "elegivel": false
+   },
+   "celulas": [
+    {
+     "prompt": "padrao+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.167,
+     "acerta": 0.071,
+     "rec": 0.026,
+     "prec": 0.167,
+     "f1": 0.045,
+     "saida": 24560,
+     "elegivel": false
+    },
+    {
+     "prompt": "separado+idcurto+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.158,
+     "acerta": 0.071,
+     "rec": 0.026,
+     "prec": 0.259,
+     "f1": 0.047,
+     "saida": 26341,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 0.018,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 13500,
+     "elegivel": false
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.009,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 5039,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.0,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 8408,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "nenhum",
+     "cobertura": 0.0,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 12288,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "nenhum",
+     "cobertura": 0.0,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 9237,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.009,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 4607,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.009,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 4645,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.009,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 8352,
+     "elegivel": false
+    },
+    {
+     "prompt": "separado",
+     "vocab": "emb30",
+     "cobertura": 0.009,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 8378,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+idcurto",
+     "vocab": "emb30",
+     "cobertura": 0.0,
+     "acerta": 0.0,
+     "rec": 0.0,
+     "prec": 0.0,
+     "f1": 0.0,
+     "saida": 5459,
+     "elegivel": false
+    }
+   ]
+  },
+  "llama3.2:3b": {
+   "vencedor": {
+    "prompt": "padrao+lote5",
+    "vocab": "emb30",
+    "cobertura": 0.982,
+    "acerta": 0.602,
+    "rec": 0.307,
+    "prec": 0.23,
+    "f1": 0.263,
+    "saida": 15506,
+    "elegivel": true
+   },
+   "motivo": "maior acerta (desempate entre 2 por F1/custo)",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.974,
+    "acerta": 0.469,
+    "rec": 0.2,
+    "prec": 0.224,
+    "f1": 0.211,
+    "saida": 9842,
+    "elegivel": true
+   },
+   "celulas": [
+    {
+     "prompt": "padrao+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.982,
+     "acerta": 0.602,
+     "rec": 0.307,
+     "prec": 0.23,
+     "f1": 0.263,
+     "saida": 15506,
+     "elegivel": true
+    },
+    {
+     "prompt": "separado+idcurto+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.602,
+     "rec": 0.293,
+     "prec": 0.236,
+     "f1": 0.261,
+     "saida": 13531,
+     "elegivel": true
+    },
+    {
+     "prompt": "literal",
+     "vocab": "nenhum",
+     "cobertura": 0.956,
+     "acerta": 0.582,
+     "rec": 0.311,
+     "prec": 0.267,
+     "f1": 0.287,
+     "saida": 12141,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+idcurto",
+     "vocab": "emb30",
+     "cobertura": 0.711,
+     "acerta": 0.49,
+     "rec": 0.211,
+     "prec": 0.333,
+     "f1": 0.258,
+     "saida": 5113,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "nenhum",
+     "cobertura": 0.702,
+     "acerta": 0.48,
+     "rec": 0.233,
+     "prec": 0.258,
+     "f1": 0.245,
+     "saida": 12161,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.974,
+     "acerta": 0.469,
+     "rec": 0.2,
+     "prec": 0.224,
+     "f1": 0.211,
+     "saida": 9842,
+     "elegivel": true
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.728,
+     "acerta": 0.418,
+     "rec": 0.215,
+     "prec": 0.242,
+     "f1": 0.228,
+     "saida": 10485,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 0.702,
+     "acerta": 0.398,
+     "rec": 0.2,
+     "prec": 0.269,
+     "f1": 0.229,
+     "saida": 11941,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.974,
+     "acerta": 0.378,
+     "rec": 0.174,
+     "prec": 0.246,
+     "f1": 0.204,
+     "saida": 8571,
+     "elegivel": true
+    },
+    {
+     "prompt": "separado",
+     "vocab": "emb30",
+     "cobertura": 0.702,
+     "acerta": 0.357,
+     "rec": 0.152,
+     "prec": 0.222,
+     "f1": 0.18,
+     "saida": 10088,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.702,
+     "acerta": 0.337,
+     "rec": 0.167,
+     "prec": 0.244,
+     "f1": 0.198,
+     "saida": 10640,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.702,
+     "acerta": 0.306,
+     "rec": 0.144,
+     "prec": 0.239,
+     "f1": 0.18,
+     "saida": 10388,
+     "elegivel": false
+    }
+   ]
+  },
+  "gemma3:4b": {
+   "vencedor": {
+    "prompt": "separado+idcurto+lote5",
+    "vocab": "emb30",
+    "cobertura": 1.0,
+    "acerta": 0.684,
+    "rec": 0.367,
+    "prec": 0.3,
+    "f1": 0.33,
+    "saida": 10580,
+    "elegivel": true
+   },
+   "motivo": "maior acerta",
+   "padrao": {
+    "prompt": "padrao",
+    "vocab": "emb30",
+    "cobertura": 0.342,
+    "acerta": 0.255,
+    "rec": 0.122,
+    "prec": 0.352,
+    "f1": 0.181,
+    "saida": 11599,
+    "elegivel": false
+   },
+   "celulas": [
+    {
+     "prompt": "separado+idcurto+lote5",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.684,
+     "rec": 0.367,
+     "prec": 0.3,
+     "f1": 0.33,
+     "saida": 10580,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+lote5",
+     "vocab": "emb30",
+     "cobertura": 0.912,
+     "acerta": 0.622,
+     "rec": 0.319,
+     "prec": 0.281,
+     "f1": 0.299,
+     "saida": 11606,
+     "elegivel": true
+    },
+    {
+     "prompt": "central",
+     "vocab": "nenhum",
+     "cobertura": 0.965,
+     "acerta": 0.582,
+     "rec": 0.278,
+     "prec": 0.31,
+     "f1": 0.293,
+     "saida": 12165,
+     "elegivel": true
+    },
+    {
+     "prompt": "top3",
+     "vocab": "emb30",
+     "cobertura": 0.614,
+     "acerta": 0.449,
+     "rec": 0.211,
+     "prec": 0.42,
+     "f1": 0.281,
+     "saida": 12710,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao+idcurto",
+     "vocab": "emb30",
+     "cobertura": 0.649,
+     "acerta": 0.449,
+     "rec": 0.211,
+     "prec": 0.438,
+     "f1": 0.285,
+     "saida": 8135,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "nenhum",
+     "cobertura": 0.64,
+     "acerta": 0.439,
+     "rec": 0.215,
+     "prec": 0.39,
+     "f1": 0.277,
+     "saida": 11669,
+     "elegivel": false
+    },
+    {
+     "prompt": "separado",
+     "vocab": "emb30",
+     "cobertura": 0.623,
+     "acerta": 0.398,
+     "rec": 0.2,
+     "prec": 0.406,
+     "f1": 0.268,
+     "saida": 12393,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.675,
+     "acerta": 0.357,
+     "rec": 0.178,
+     "prec": 0.258,
+     "f1": 0.211,
+     "saida": 11004,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.342,
+     "acerta": 0.276,
+     "rec": 0.144,
+     "prec": 0.407,
+     "f1": 0.213,
+     "saida": 12401,
+     "elegivel": false
+    },
+    {
+     "prompt": "padrao",
+     "vocab": "emb30",
+     "cobertura": 0.342,
+     "acerta": 0.255,
+     "rec": 0.122,
+     "prec": 0.352,
+     "f1": 0.181,
+     "saida": 11599,
+     "elegivel": false
+    },
+    {
+     "prompt": "central",
+     "vocab": "emb30",
+     "cobertura": 0.342,
+     "acerta": 0.255,
+     "rec": 0.13,
+     "prec": 0.375,
+     "f1": 0.193,
+     "saida": 11657,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal",
+     "vocab": "emb30",
+     "cobertura": 0.342,
+     "acerta": 0.255,
+     "rec": 0.13,
+     "prec": 0.367,
+     "f1": 0.192,
+     "saida": 11185,
+     "elegivel": false
+    }
+   ]
+  },
+  "gemma4:e4b": {
+   "vencedor": {
+    "prompt": "padrao+idcurto+pensar:minimal",
+    "vocab": "emb30",
+    "cobertura": 0.965,
+    "acerta": 0.653,
+    "rec": 0.3,
+    "prec": 0.432,
+    "f1": 0.354,
+    "saida": 5928,
+    "elegivel": true
+   },
+   "motivo": "maior acerta (desempate entre 3 por F1/custo)",
+   "padrao": null,
+   "celulas": [
+    {
+     "prompt": "padrao+idcurto+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.653,
+     "rec": 0.3,
+     "prec": 0.432,
+     "f1": 0.354,
+     "saida": 5928,
+     "elegivel": true
+    },
+    {
+     "prompt": "top3+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 1.0,
+     "acerta": 0.643,
+     "rec": 0.285,
+     "prec": 0.38,
+     "f1": 0.326,
+     "saida": 7673,
+     "elegivel": true
+    },
+    {
+     "prompt": "separado+idcurto+lote5+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.991,
+     "acerta": 0.643,
+     "rec": 0.311,
+     "prec": 0.374,
+     "f1": 0.34,
+     "saida": 7891,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.93,
+     "acerta": 0.622,
+     "rec": 0.281,
+     "prec": 0.407,
+     "f1": 0.332,
+     "saida": 7368,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.921,
+     "acerta": 0.622,
+     "rec": 0.278,
+     "prec": 0.406,
+     "f1": 0.33,
+     "saida": 7299,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+lote5+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.947,
+     "acerta": 0.622,
+     "rec": 0.293,
+     "prec": 0.421,
+     "f1": 0.346,
+     "saida": 8035,
+     "elegivel": true
+    },
+    {
+     "prompt": "padrao+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.965,
+     "acerta": 0.612,
+     "rec": 0.289,
+     "prec": 0.412,
+     "f1": 0.34,
+     "saida": 7545,
+     "elegivel": true
+    },
+    {
+     "prompt": "separado+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.939,
+     "acerta": 0.52,
+     "rec": 0.252,
+     "prec": 0.348,
+     "f1": 0.292,
+     "saida": 8127,
+     "elegivel": true
+    },
+    {
+     "prompt": "literal+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.368,
+     "acerta": 0.316,
+     "rec": 0.163,
+     "prec": 0.471,
+     "f1": 0.242,
+     "saida": 3305,
+     "elegivel": false
+    },
+    {
+     "prompt": "central+pensar:minimal",
+     "vocab": "emb30",
+     "cobertura": 0.368,
+     "acerta": 0.306,
+     "rec": 0.163,
+     "prec": 0.461,
+     "f1": 0.241,
+     "saida": 3462,
+     "elegivel": false
+    },
+    {
+     "prompt": "central+pensar:minimal",
+     "vocab": "nenhum",
+     "cobertura": 0.368,
+     "acerta": 0.153,
+     "rec": 0.067,
+     "prec": 0.159,
+     "f1": 0.094,
+     "saida": 3780,
+     "elegivel": false
+    },
+    {
+     "prompt": "literal+pensar:minimal",
+     "vocab": "nenhum",
+     "cobertura": 0.026,
+     "acerta": 0.031,
+     "rec": 0.019,
+     "prec": 0.5,
+     "f1": 0.037,
+     "saida": 547,
+     "elegivel": false
+    }
+   ]
+  }
+ }
+}

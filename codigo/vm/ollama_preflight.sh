@@ -5,7 +5,7 @@
 OUT=~/preflight_artigo.tsv; : > $OUT
 for m in "$@"; do
   escolhido=""
-  for ctx in 16384 12288 8192 4096; do
+  for ctx in ${CTXS:-16384 12288 8192 4096}; do
     resp=$(curl -s --max-time 300 http://localhost:11434/api/generate -d "{\"model\":\"$m\",\"prompt\":\"ok\",\"stream\":false,\"keep_alive\":\"60s\",\"options\":{\"num_ctx\":$ctx,\"num_gpu\":999,\"num_predict\":4}}")
     proc=$(ollama ps | awk -v m="$m" 'NR>1 && $1==m {for(i=1;i<=NF;i++) if ($i ~ /GPU|CPU/) {print $(i-1), $i; exit}}')
     ollama stop "$m" >/dev/null 2>&1

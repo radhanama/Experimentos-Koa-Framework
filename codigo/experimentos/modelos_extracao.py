@@ -140,7 +140,10 @@ def _cobertura_vocabulario(driver, conceitos: set[str]) -> tuple[int, int]:
 
 def provedor_de(modelo: str) -> tuple[str, bool]:
     """(provedor, precisa_de_chave) a partir do nome do modelo."""
-    # Gemma (pesos abertos) também é servido pela API Gemini; o resto é local (Ollama).
+    # Nome com etiqueta do Ollama («gemma3:4b», «qwen2.5:3b») é LOCAL; sem ela, Gemini e
+    # Gemma («gemma-4-31b-it») vão para a API do Gemini.
+    if ":" in modelo:
+        return ("ollama", False)
     return ("gemini", True) if modelo.startswith(("gemini", "gemma")) else ("ollama", False)
 
 
@@ -175,7 +178,13 @@ _FECHADO = ("Use SOMENTE conceitos da lista 'conceitos_da_ontologia', com a graf
             "crie conceito fora da lista. Se nenhum item servir, devolva o uid com lista vazia []. ")
 _ABERTO = ("Ignore qualquer lista: crie os conceitos com os termos técnicos do próprio "
            "trabalho (em inglês); eles serão mapeados ao vocabulário depois. ")
+# «separado»: contra o defeito do modelo pequeno que joga os conceitos de todas as obras
+# na PRIMEIRA (qwen2.5:0.5b) ou repete a mesma lista em todas (qwen2.5:3b sem lista).
+_SEPARADO = ("Cada trabalho é DIFERENTE: dê a CADA um os conceitos do SEU PRÓPRIO título/resumo; "
+             "o primeiro item é o tema central DAQUELE trabalho. Nunca ponha num trabalho "
+             "conceitos de outro, nunca repita a mesma lista em trabalhos diferentes. ")
 VARIANTES = {
+    "separado": [(_SO_POUCO, _SEPARADO)],
     "central": [(_SO_POUCO, _CENTRAL)],
     "top3": [(_SO_POUCO, _TOP3)],
     "literal": [(_SO_POUCO, _CENTRAL), (_ONTOLOGIA, _LITERAL)],
@@ -200,6 +209,12 @@ def ler_prompt(prompt: str) -> tuple[str, dict]:
             mods["completar"] = True
         elif re.fullmatch(r"t\d+(\.\d+)?", e):
             mods["temperatura"] = float(e[1:])
+        elif e == "idcurto":
+            # obras viram t1, t2… no prompt (o uid de 16 caracteres é difícil de copiar para
+            # modelo pequeno; até o 2.5-flash-lite errou um caractere); traduzido de volta.
+            mods["idcurto"] = True
+        elif re.fullmatch(r"lote\d+", e):
+            mods["lote"] = int(e[4:])         # obras por chamada, só nesta célula
         elif e.startswith("pensar:"):
             v = e.split(":", 1)[1]
             mods["pensar"] = {"thinkingBudget": int(v)} if v.isdigit() else {"thinkingLevel": v}
@@ -232,6 +247,27 @@ def lacunas(papeis: list[tuple[str, str]], resumo: int) -> list[str]:
     if not any(p == "usa_metodo" for p, _ in papeis):
         return [FALTA_METODO]
     return []
+
+
+def _traduzir_ids(texto: str, mapa: dict[str, str]) -> str | None:
+    """Troca as chaves curtas (t1, t2…) da resposta pelo uid real. Chave fora do mapa fica
+    como veio (vira uid inventado nas métricas). None = resposta sem JSON legível."""
+    t = (texto or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z]*\n?", "", t)
+        t = re.sub(r"\n?```\s*$", "", t).strip()
+    ini = t.find("{")
+    if ini == -1:
+        return None
+    try:
+        corpo, _ = json.JSONDecoder().raw_decode(t[ini:])
+    except Exception:
+        return None
+    obras = corpo.get("trabalhos") if isinstance(corpo, dict) else None
+    if not isinstance(obras, dict):
+        return None
+    corpo["trabalhos"] = {mapa.get(str(k).strip(), k): v for k, v in obras.items()}
+    return json.dumps(corpo, ensure_ascii=False)
 
 
 def _variar_prompt(texto_prompt: str, variante: str) -> str:
@@ -310,6 +346,9 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     from app.instances import academic_role_extractor as ex
     from ontologies import growth
 
+    # «central+completar+t0.7» = variante + modificadores (ver ler_prompt).
+    variante, mods = ler_prompt(prompt)
+    lote = mods.get("lote", lote)
     os.environ["KOA_ENRICH_BATCH"] = str(lote)
     # Etiqueta por rodada; o cache de processo do crescimento é zerado para que uma
     # célula não herde o mapeamento da anterior (mesma condição de partida para todas).
@@ -329,10 +368,9 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
     # O extrator corta o resumo em 1.200 caracteres; para medir texto MAIOR (ou
     # menor) o corte é refeito aqui, sobre os trabalhos que vão para o prompt.
     corte = None if not texto.startswith("resumo:") else texto.split(":")[1]
-    # «central+completar+t0.7» = variante + modificadores (ver ler_prompt).
-    variante, mods = ler_prompt(prompt)
     complemento: dict[str, dict] = {}       # uid → {ja_extraido, falta}; vazio na 1ª passagem
     integrais = {o["uid"]: o.get("abstract") or "" for d in dados for o in d["obras"]}
+    mapa_ids: dict[str, str] = {}           # «t1» → uid real, da chamada em curso (idcurto)
 
     def _espiao(*a, **k):
         if corte is not None:
@@ -347,6 +385,13 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
             for t in corpo["trabalhos"]:
                 t.update(complemento.get(t["uid"], {}))
             corpo["instrucao"] = _COMPLETAR + corpo["instrucao"]
+            texto_prompt = json.dumps(corpo, ensure_ascii=False)
+        if mods.get("idcurto"):
+            corpo = json.loads(texto_prompt)
+            mapa_ids.clear()
+            for i, t in enumerate(corpo["trabalhos"], 1):
+                mapa_ids["t%d" % i] = t["uid"]
+                t["uid"] = "t%d" % i
             texto_prompt = json.dumps(corpo, ensure_ascii=False)
         tamanhos.append(len(texto_prompt))
         if not exemplos or (complemento and len(exemplos) == 1):
@@ -378,8 +423,18 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
             # descer para a CPU (trava a máquina; regra da autora). O pré-voo
             # (ollama_preflight.sh) já descarta o modelo/contexto que não cabe.
             opcoes["num_gpu"] = 999
+            # O koa chama o Ollama sem tempo limite; uma GPU travada seguraria a fila para
+            # sempre (aconteceu: GTX 980 Ti, 24/10). 10 min por chamada, depois desiste.
+            k["timeout"] = float(os.environ.get("OLLAMA_TIMEOUT", "600"))
+            # Modelo minúsculo (qwen2.5:0.5b) entra em repetição e escreve até estourar o
+            # contexto/tempo. Teto de saída: a resposta de um lote de 40 obras cabe folgada.
+            opcoes.setdefault("num_predict", int(os.environ.get("OLLAMA_NUM_PREDICT", "4096")))
             if "temperatura" in mods:
                 opcoes["temperature"] = mods["temperatura"]
+            # Modelo local que raciocina (gemma4:e4b) gasta o teto de saída pensando e devolve
+            # a resposta VAZIA; «pensar:minimal» desliga o raciocínio no Ollama (think=false).
+            if mods.get("pensar") in ({"thinkingLevel": "minimal"}, {"thinkingBudget": 0}):
+                k["json"]["think"] = False
         cfg = (k.get("json") or {}).get("generationConfig")
         if cfg is not None:             # só a chamada do Gemini; o resto passa intocado
             if "temperatura" in mods:
@@ -405,6 +460,17 @@ def rodar(modelo: str, dados: list[dict], driver, *, vocab: str, texto: str,
             resposta = "".join(p.get("text", "") for p in partes if not p.get("thought"))
             corpo["candidates"][0]["content"]["parts"] = [{"text": resposta}]
             resp = svc.httpx.Response(resp.status_code, json=corpo, request=resp.request)
+        if mapa_ids:                    # idcurto: t1, t2… de volta para o uid real
+            gemini = bool(corpo.get("candidates"))
+            texto_resp = (corpo["candidates"][0]["content"]["parts"][0].get("text", "")
+                          if gemini else corpo.get("response", ""))
+            novo = _traduzir_ids(texto_resp, mapa_ids)
+            if novo is not None:
+                if gemini:
+                    corpo["candidates"][0]["content"]["parts"][0]["text"] = novo
+                else:
+                    corpo["response"] = novo
+                resp = svc.httpx.Response(resp.status_code, json=corpo, request=resp.request)
         try:
             if "prompt_eval_count" in corpo:     # Ollama
                 uso["entrada"] += int(corpo.get("prompt_eval_count") or 0)
