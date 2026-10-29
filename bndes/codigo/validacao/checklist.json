@@ -1,0 +1,28 @@
+{
+  "fixado_em": "2026-10-26 00:02:56",
+  "fonte": "KOA_user_information_needs_gseg.txt (perguntas de SI 1-9 e LGPD 1-2, matriz de decisao), KOA_semantic_requirements_extracted.json (question_frames, decision_rules) e KOA_ontology_bootstrap.pl (allowed_metadata_key, allowed_fact_type)",
+  "itens": {
+    "partes": "Contratante e contratado (razao social) e seus CNPJ.",
+    "numero": "Identificacao do contrato: numero OCS e, se houver, numero SAP / processo / procedimento licitatorio de origem.",
+    "objeto": "O que e contratado (servico/bem), em uma frase do proprio contrato.",
+    "valor": "Valor global/maximo do contrato (e valores unitarios relevantes, se o valor global vier por item).",
+    "vigencia": "Prazo de vigencia (duracao e/ou datas de inicio e fim) e regra de prorrogacao.",
+    "pagamento": "Forma e prazo de pagamento.",
+    "reajuste": "Indice e periodicidade de reajuste (ou vedacao).",
+    "garantia_contratual": "Garantia de execucao: exigida? tipo, valor/percentual.",
+    "penalidades": "Multas e sancoes (mora, inexecucao parcial/total, suspensao, percentuais).",
+    "rescisao": "Hipoteses/formas de extincao ou rescisao.",
+    "niveis_servico": "Niveis de servico/SLA: prazos de atendimento/solucao, disponibilidade, janela de suporte (24x7, horario comercial) e consequencia de descumprimento.",
+    "sigilo": "Obrigacao de sigilo/confidencialidade sobre informacoes do BNDES (inclui termo de confidencialidade).",
+    "dados_pessoais_lgpd": "Clausula sobre dados pessoais / LGPD (tratamento, compartilhamento, papel de operador) — pergunta LGPD 1.",
+    "acesso_logico": "Acesso do contratado a sistemas, dados, rede ou ativos de TI do BNDES, incluindo acesso remoto (VPN/links) e acesso privilegiado/administrativo — perguntas SI 1-4.",
+    "acesso_fisico": "Presenca/acesso de pessoal do contratado as instalacoes do BNDES (inclusive areas de CPD/salas tecnicas) — pergunta SI 5.",
+    "subcontratacao": "Permissao, vedacao ou condicoes de subcontratacao — perguntas SI 6 e LGPD 2.",
+    "auditoria_fiscalizacao": "Direito do BNDES de auditar/fiscalizar o contratado (inclui gestor/fiscal do contrato) — pergunta SI 7.",
+    "desligamento_dados": "Processo de encerramento/transicao e devolucao ou eliminacao segura de dados ao fim do contrato — pergunta SI 8.",
+    "seguro": "Apolice de seguro (responsabilidade civil ou outra) exigida do contratado — pergunta SI 9.",
+    "seguranca_info": "Requisitos de seguranca da informacao: cumprimento de politica de SI/PCSI do BNDES, normas tecnicas de seguranca, notificacao de incidentes, codigo de etica/integridade com teor de SI.",
+    "foro_lei": "Foro de eleicao e legislacao/regulamento aplicavel (Lei 13.303/2016, Regulamento de Licitacoes e Contratos do BNDES)."
+  },
+  "regras": "Para cada contrato e item: lista de {value, clause, quote<=30 palavras}; lista vazia + absent=true se o contrato nao trata do item. Varios registros permitidos."
+}

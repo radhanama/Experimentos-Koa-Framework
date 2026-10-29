@@ -4,7 +4,7 @@ Material do artigo sobre o uso de LLMs mais baratos na metodologia KOA (Seabra, 
 aplicada ao QuemPUC: onde a qualidade cai, por quê, e como a instrução precisa mudar
 de um modelo para outro.
 
-> A. Seabra de Medeiros, *Constructing and Exploring Knowledge for Decision Support*,
+> A. Seabra, *Constructing and Exploring Knowledge for Decision Support*,
 > tese de doutorado, PUC-Rio, 2026. Orientador: Sérgio Lifschitz; coorientador: Daniel Schwabe.
 
 ## O que tem aqui
@@ -22,6 +22,7 @@ de um modelo para outro.
 | `codigo/experimentos/` | Os scripts dos experimentos |
 | `codigo/quempuc/` | O extrator do QuemPUC que os scripts instrumentam, e o commit de onde veio (`COMMIT`) |
 | `codigo/vm/` | Os scripts que encadearam as rodadas na VM, com todas as células |
+| `bndes/` | **Caso BNDES** (contratos): prompts, protocolo, código, avaliação e resultados — sem os contratos, que são documentos do BNDES (ver `bndes/README.md`) |
 | `notas/artigo-modelos.md` | O caderno do experimento: método, resultados, leitura de cada passo, estado da arte |
 
 ## Como reproduzir

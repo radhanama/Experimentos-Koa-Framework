@@ -1,0 +1,20 @@
+# api_padrao: modelo gemini-2.5-flash-lite, configuração `default`
+# modificadores: notebook; raciocínio: minimal; temperatura: padrão do modelo
+# chamadas por contrato neste exemplo: 2; tamanho do 1º prompt: 137632 caracteres
+
+You are continuing the generation of a Prolog model that was truncated due to output limits.
+
+        You MUST:
+        - Continue from where you stopped.
+        - Output ONLY the remaining Prolog code (new facts/rules).
+        - DO NOT repeat any fact or rule already produced.
+        - DO NOT include markdown fences, explanations, or headings.
+        - Keep the same naming conventions and style.
+        - Ensure each new fact ends with a period.
+
+        Already generated Prolog (DO NOT REPEAT):
+        ---
+        
+        ---
+
+        Continue the Prolog model (NEXT PART):

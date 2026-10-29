@@ -1,0 +1,113 @@
+# exploratorio_excompact+tboxcut: modelo gemma-4-26b-a4b-it, configuração `excompact+tboxcut`
+# modificadores: chunk_chars=8000,candidate_list=only,example=compact,max_parts=1; raciocínio: minimal; temperatura: padrão do modelo
+# chamadas por contrato neste exemplo: 7; tamanho do 1º prompt: 26032 caracteres
+
+You are a knowledge representation and Prolog expert.
+        Based on the following ontology definition and the contract text, generate a formal Prolog model using the output example.
+        The output must be ONLY Prolog code (no explanations, no markdown fences).
+        Use only Portuguese identifiers/labels when applicable.
+
+        CRITICAL OUTPUT RULES:
+        - Output ONLY Prolog code.
+        - Prefer one fact per line ending with a period.
+        - Do NOT include comments unless they are already present in the example style.
+        - Ensure the output is syntactically valid Prolog.
+
+        Ontology Definition:
+        ---
+        allowed_metadata_key(centro_custo).
+allowed_metadata_key(cnpj_contratado).
+allowed_metadata_key(cnpj_contratante).
+allowed_metadata_key(contratado).
+allowed_metadata_key(contratante).
+allowed_metadata_key(data_autorizacao).
+allowed_metadata_key(data_ip_ati_degat).
+allowed_metadata_key(ip_ati_degat).
+allowed_metadata_key(lei_aplicavel).
+allowed_metadata_key(numero_ocs).
+allowed_metadata_key(numero_sap).
+allowed_metadata_key(objeto).
+allowed_metadata_key(partes).
+allowed_metadata_key(procedimento_licitatorio).
+allowed_metadata_key(regulamento).
+allowed_metadata_key(rubrica_orcamentaria).
+allowed_metadata_key(tipo_contrato).
+allowed_fact_type(anexo_matriz_riscos).
+allowed_fact_type(atribuicoes_gestor).
+allowed_fact_type(condicao_prorrogacao_nao_concluida).
+allowed_fact_type(consequencia_apresentacao_fora_prazo).
+allowed_fact_type(consequencia_descumprimento_niveis).
+allowed_fact_type(consequencia_execucao_parcial).
+allowed_fact_type(consequencia_nao_apresentacao).
+allowed_fact_type(consequencia_nao_demanda_total).
+allowed_fact_type(consequencia_nao_solicitacao).
+allowed_fact_type(consequencia_recusa_prorrogacao).
+allowed_fact_type(consequencia_rescisao).
+allowed_fact_type(consequencias_rescisao).
+allowed_fact_type(data_inicial_reajuste).
+allowed_fact_type(direito_bndes_deduzir).
+allowed_fact_type(direito_equilibrio).
+allowed_fact_type(documento_fiscal).
+allowed_fact_type(documentos_revisao).
+allowed_fact_type(forma_cobranca_multas).
+allowed_fact_type(forma_pagamento).
+allowed_fact_type(forma_prorrogacao).
+allowed_fact_type(formas_rescisao).
+allowed_fact_type(foro).
+allowed_fact_type(hipoteses_execucao_garantia).
+allowed_fact_type(indice_reajuste).
+allowed_fact_type(informacoes_documento).
+allowed_fact_type(juros_mora).
+allowed_fact_type(legislacao_rescisao).
+allowed_fact_type(liberacao_garantia).
+allowed_fact_type(motivos_revisao).
+allowed_fact_type(multa_inexecucao_parcial).
+allowed_fact_type(multa_inexecucao_total).
+allowed_fact_type(multa_mora).
+allowed_fact_type(objeto).
+allowed_fact_type(obrigacoes).
+allowed_fact_type(padroes_servico).
+allowed_fact_type(penalidades).
+allowed_fact_type(periodicidade_reajuste).
+allowed_fact_type(prazo_analise_bndes).
+allowed_fact_type(prazo_apresentacao_documento).
+allowed_fact_type(prazo_complementacao_garantia).
+allowed_fact_type(prazo_comunicacao_interesse_prorrogacao).
+allowed_fact_type(prazo_manifestacao_prorrogacao).
+allowed_fact_type(prazo_maximo_prorrogacao).
+allowed_fact_type(prazo_pagamento).
+allowed_fact_type(prazo_pagamento_apos_recebimento).
+allowed_fact_type(prazo_solicitacao_reajuste_revisao).
+allowed_fact_type(prazo_substituicao).
+allowed_fact_type(prazo_suspensao).
+allowed_fact_type(prazo_validade_garantia).
+allowed_fact_type(prazo_vigencia).
+allowed_fact_type(reajuste_matriz).
+allowed_fact_type(referencia_execucao).
+allowed_fact_type(referencia_recebimento).
+allowed_fact_type(responsabilidade_contratado).
+allowed_fact_type(responsavel_recebimento).
+allowed_fact_type(retencoes_tributarias).
+allowed_fact_type(tipo_garantia).
+allowed_fact_type(valor_garantia).
+allowed_fact_type(valor_incluso).
+allowed_fact_type(valor_maximo).
+allowed_fact_type(vedacao_aditivos).
+allowed_fact_type(vigencia_minima_garantia).
+% Fallback (quando não encaixar no vocabulário congelado):
+%   contract_metadata_raw(ContractId, KeyText, Value, Evidence).
+%   contract_clause_fact_raw(ContractId, ClauseId, FactTypeText, Data, Evidence).
+
+        ---
+
+        Output Example:
+        ---
+        <<EXEMPLO: ABox Prolog de outro contrato do conjunto, 13799 caracteres; predicados: contract, contract_clause, contract_clause_fact, contract_metadata, contract_metadata_raw>>
+        ---
+
+        Text to analyze:
+        ---
+        <<TEXTO DO CONTRATO (ou do pedaço): 8000 caracteres>>
+        ---
+
+        Prolog Model (PART 1):
