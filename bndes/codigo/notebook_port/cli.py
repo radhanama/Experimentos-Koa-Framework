@@ -88,6 +88,8 @@ CONTRACT_SETS["validation10"] = [
     "Contrato OCS 259_2020 - Mundivox (links Internet)",
 ]
 CONTRACT_SETS["pilot1"] = ["Contrato OCS 043_2021 - Rational"]   # timing pilot only (outside both sets)
+CONTRACT_SETS["dev3"] = CONTRACT_SETS["tuning10"][:3]   # phase 3 prompt tuning (inside the tuning set)
+CONTRACT_SETS["dev1"] = CONTRACT_SETS["tuning10"][:1]
 
 # US$ per 1M tokens (input, output incl. thinking) — same table as the QuemPUC study (Anexo E, out/2026).
 # Gemma via API and local Ollama: 0 (API Gemma price not verified; local = own hardware).

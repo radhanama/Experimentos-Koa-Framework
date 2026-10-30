@@ -25,6 +25,7 @@ from koa.notebook_port.modifiers import (
     only_candidate_lists,
     split_paragraph_chunks,
 )
+from koa.notebook_port.prompt_guides import CONTINUATION_WITH_SOURCE, GUIDES
 
 # ----------------------------------------------------------------------------------------
 # Notebook 3 — Onboarding from Bootstrap: contract .txt + frozen TBox + example → ABox (.pl)
@@ -45,20 +46,29 @@ def run_nb3_contract(client: LlmClient, txt_path: Path, bootstrap: str, example:
     ex = apply_example(example, mods.example)
     agent = Agent(file_path=str(txt_path), bootstrap=tbox, example=ex, max_parts=mods.max_parts)
 
-    if mods.independent_items or mods.example == "drop":
+    if mods.independent_items or mods.example == "drop" or mods.guide != "none":
         original = agent._build_initial_prompt
 
         def _patched() -> str:
             p = original()
+            anchor = "- Ensure the output is syntactically valid Prolog."
             if mods.independent_items:
-                anchor = "- Ensure the output is syntactically valid Prolog."
                 p = p.replace(anchor, anchor + "\n        " + INDEPENDENT_NB3, 1)
+            if mods.guide != "none":
+                p = p.replace(anchor, anchor + "\n" + GUIDES[mods.guide].strip("\n"), 1)
             if mods.example == "drop":
                 p = re.sub(r"Output Example:\n\s*---\n\s*\n\s*---\n\n\s*", "", p, count=1)
                 p = p.replace(" using the output example", "", 1)
             return p
 
         agent._build_initial_prompt = _patched
+
+    if mods.cont == "source":
+        def _continuation(partial_prolog: str) -> str:
+            return CONTINUATION_WITH_SOURCE.format(bootstrap=agent.bootstrap, content=agent.content,
+                                                   partial=partial_prolog).strip()
+
+        agent._build_continuation_prompt = _continuation
 
     if mods.chunk_chars:
         full = agent.content

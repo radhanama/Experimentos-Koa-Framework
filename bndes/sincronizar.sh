@@ -19,9 +19,11 @@ cp "$K/validacao_manual/checklist.json" "$AQUI/codigo/validacao/"
 
 limpa < "$K/PROTOCOLO_fase2.md" > "$AQUI/PROTOCOLO.md"
 limpa < "$K/RESULTADOS_fase2.md" > "$AQUI/RESULTADOS.md"
+limpa < "$K/RESULTADOS_fase3.md" > "$AQUI/RESULTADOS_fase3.md"
 limpa < "$K/validacao_manual/referencia_resumo.md" > "$AQUI/VALIDACAO_REFERENCIA.md"
 limpa < "$K/resultados/fase2/tabelas_fase2.md" > "$AQUI/dados/tabelas_fase2.md"
 cp "$K"/resultados/fase2/{analise_fase2.json,analise_v1_antes_v2.json,selecao_v1_v2_final.txt} "$AQUI/dados/"
+cp "$K/resultados/fase3/placar_fase3.txt" "$AQUI/dados/"
 
 # Prompts do nb3 de cada configuração escolhida, montados sobre um contrato e mascarados.
 ( cd "$K/framework" && PYTHONPATH=. python3 "$AQUI/codigo/renderizar_prompts.py" \

@@ -40,6 +40,8 @@ class PromptModifiers:
     candidate_list: str = "keep"      # keep | drop | only (only the allowed_* lists: exploratory)
     example: str = "keep"             # keep | drop | trim:N
     max_parts: int = 2                # nb3 ModelGenerationAgent default
+    guide: str = "none"               # phase 3: extraction guidance version (prompt_guides.GUIDES)
+    cont: str = "notebook"            # phase 3: notebook | source (continuation resends TBox + contract)
 
     @property
     def is_default(self) -> bool:

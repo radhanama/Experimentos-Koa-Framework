@@ -10,6 +10,7 @@ resumed (only failed items are redone), so a job can simply be relaunched after 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import sys
 
 from koa.notebook_port import cli
@@ -39,6 +40,10 @@ LOCAL_CONFIGS = {
     "excompact": {"mods": ["example=compact"]},                    # exploratory (post-hoc, 28/10)
     "tboxcut": {"mods": ["candidate_list=only"]},                  # exploratory (post-hoc, 28/10)
 }
+# phase 3 (prompt tuning, 30/10): g<N> = extraction guidance version vN; contsrc = continuation with the source
+for _t in (API_CONFIGS, LOCAL_CONFIGS):
+    _t.update({f"g{n}": {"mods": [f"guide=v{n}"]} for n in range(1, 10)})
+    _t["contsrc"] = {"mods": ["cont=source"]}
 NB5_CONFIGS = {"default": {"mods": [], "thinking": "minimal", "max_output": 0}}
 NB6_CONFIGS = {"default": {"mods": [], "thinking": "minimal", "max_output": 0}}
 
@@ -90,12 +95,23 @@ def run_one(step: str, model: str, config: str, set_name: str | None, rep: int) 
         args += ["--num-ctx", "16384,12288,8192", "--max-output-tokens", str(mo)]
     elif r["max_output"] is not None:
         args += ["--max-output-tokens", str(r["max_output"])]
+    # one process per run: parallel jobs (e.g. reruns of failed items) skip a run another job holds
+    cli.RESULTS.mkdir(parents=True, exist_ok=True)
+    lock = open(cli.RESULTS / f".{name}.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(f"--- {name}: held by another job, skipped", flush=True)
+        lock.close()
+        return 0
     print(f"=== {name}: {' '.join(args)}", flush=True)
     try:
         return cli.main(args)
     except SystemExit as exc:   # e.g. model does not fit the GPU -> skipped, recorded in the log
         print(f"!!! {name}: {exc}", flush=True)
         return 1
+    finally:
+        lock.close()
 
 
 def vars_from(model: str, k: int = 3, exclude: tuple = ("think",)) -> list[str]:
