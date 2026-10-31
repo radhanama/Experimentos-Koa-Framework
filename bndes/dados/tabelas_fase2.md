@@ -8,7 +8,7 @@
 | 3.5-flash-lite | chunk12k+temp02 | 0,25 (0,24–0,26) | 0,38 | 0,25 | 0,37 (0,33 / 0,47) | chunk12k 0,36 | 0,99 | 0,00 | 1,00 | 0,0616 |
 | 3.5-flash | chunk12k | 0,21 (0,18–0,24) | 0,33 | 0,21 | 0,30 (0,22 / 0,54) | chunk12k+think 0,32 | 0,98 | 0,00 | 1,00 | 0,3058 |
 | 3.6-flash | chunk12k | 0,23 (0,21–0,25) | 0,31 | 0,23 | 0,31 (0,22 / 0,57) | chunk12k+think 0,30 | 0,98 | 0,00 | 1,00 | n/v |
-| gemma-4-31b (API) | base (inércia) | 0,17 (0,15–0,18) | 0,17 | 0,17 | 0,17 (0,11 / 0,43) | — | 0,99 | 0,00 | 1,00 | 0,0000 |
+| gemma-4-31b (API) | base (inércia) | 0,17 (0,15–0,18) | 0,17 | 0,17 | 0,17 (0,11 / 0,43) | temp02 0,16 | 0,99 | 0,00 | 1,00 | 0,0000 |
 | gemma-4-26b-a4b (API) | base | 0,15 (0,15–0,15) | 0,15 | 0,12 | 0,12 (0,09 / 0,38) | temp02 0,12 | 0,99 | 0,00 | 0,80 | 0,0000 |
 | gemma4:e4b (local) | think | 0,10 (0,09–0,11) | 0,13 | 0,10 | 0,13 (0,09 / 0,32) | chunk6k+think 0,11 | 0,98 | 0,00 | 1,00 | 0,0000 |
 | qwen2.5:3b (local) | indep | 0,08 (0,06–0,09) | 0,13 | 0,08 | 0,10 (0,12 / 0,14) | chunk6k 0,05 | 0,84 | 0,10 | 0,90 | 0,0000 |
@@ -131,8 +131,9 @@
 | 3.6-flash | temp02 | 1 | 0,24 | 1,00 | 0,98 | 11085 |
 | 3.6-flash | indep | 1 | 0,22 | 1,00 | 0,99 | 10660 |
 | 3.6-flash | extrim15k | 1 | 0,15 | 1,00 | 0,94 | 6994 |
+| gemma-4-31b (API) | temp02+think (vice) | 1 | 0,13 | 1,00 | 1,00 | 30356 |
 | gemma-4-31b (API) | think **←** | 1 | 0,13 | 1,00 | 1,00 | 29561 |
-| gemma-4-31b (API) | base (vice) | 3 | 0,13 | 1,00 | 1,00 | 12175 |
+| gemma-4-31b (API) | base | 3 | 0,13 | 1,00 | 1,00 | 12175 |
 | gemma-4-31b (API) | temp02 | 1 | 0,12 | 1,00 | 1,00 | 14425 |
 | gemma-4-31b (API) | chunk6k | 1 | 0,11 | 1,00 | 1,00 | 14762 |
 | gemma-4-31b (API) | indep | 1 | 0,11 | 1,00 | 1,00 | 18020 |
@@ -212,8 +213,8 @@
 
 ## Gasto
 
-Chamadas registradas: 6737. Gasto com preço conhecido: **US$ 42.29**.
+Chamadas registradas: 6785. Gasto com preço conhecido: **US$ 42.29**.
 Sem preço na tabela: gemma-4-26b-a4b-it — 5.74 M tokens de entrada, 2.33 M de saída (US$ não verificado).
 Sem preço na tabela: gemini-3.6-flash — 8.30 M tokens de entrada, 1.57 M de saída (US$ não verificado).
-Sem preço na tabela: gemma-4-31b-it — 3.57 M tokens de entrada, 1.57 M de saída (US$ não verificado).
+Sem preço na tabela: gemma-4-31b-it — 3.92 M tokens de entrada, 1.80 M de saída (US$ não verificado).
 

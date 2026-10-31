@@ -86,7 +86,7 @@ ou a referência veio de uma versão do notebook sem essa chamada — não dá p
 | 3.5-flash-lite | `chunk12k+temp02` | 0,25 (0,24–0,26) | 0,38 | 0,25 | **0,37** (0,33 / 0,47) | `chunk12k` 0,36 | 0,99 | 0,00 | 1,00 | 0,062 |
 | 3.5-flash | `chunk12k` | 0,21 (0,18–0,24) | 0,33 | 0,21 | 0,30 (0,22 / 0,54) | `chunk12k+think` 0,32 | 0,98 | 0,00 | 1,00 | 0,306 |
 | 3.6-flash | `chunk12k` | 0,23 (0,21–0,25) | 0,31 | 0,23 | 0,31 (0,22 / 0,57) | `chunk12k+think` 0,30 | 0,98 | 0,00 | 1,00 | n/v |
-| gemma-4-31b (API) | base (inércia) | 0,17 (0,15–0,18) | 0,17 | 0,17 | 0,17 (0,11 / 0,43) | —² | 0,99 | 0,00 | 1,00² | 0 |
+| gemma-4-31b (API) | base (inércia) | 0,17 (0,15–0,18) | 0,17 | 0,17 | 0,17 (0,11 / 0,43) | `temp02` 0,16² | 0,99 | 0,00 | 1,00² | 0 |
 | gemma-4-26b-a4b (API) | base | 0,15 (0,15–0,15) | 0,15 | 0,12 | 0,12 (0,09 / 0,38) | `temp02` 0,12 | 0,99 | 0,00 | 0,80 | 0 |
 | gemma4:e4b (local) | `think` | 0,10 (0,09–0,11) | 0,13 | 0,10 | **0,13** (0,09 / 0,32) | `chunk6k+think` 0,11 | 0,98 | 0,00 | 1,00 | 0 (GPU) |
 | qwen2.5:3b (local) | `indep` | 0,08 (0,06–0,09) | 0,13 | 0,08 | 0,10 (0,12 / 0,14) | `chunk6k` 0,05 | 0,84 | 0,10 | 0,90³ | 0 (GPU) |
@@ -96,8 +96,10 @@ ou a referência veio de uma versão do notebook sem essa chamada — não dá p
 
 Piso v2 = 0,033. "Padrão" dos locais e Gemma = base (pedaços de 8000 car. + exemplo cortado em 6000; o verbatim não
 cabe). ² Cobertura 1,00 só depois de reexecuções: na rodada do protocolo, 26 de 91 itens tinham falhado por HTTP 500/503 do
-servidor gratuito. O vice (`temp02`) e a combinação `temp02+think` não completaram a validação/afinação (4/10 e
-1/10 contratos após 6 tentativas em 30/10): ficam sem número. ³ Dois contratos do qwen2.5:3b terminaram com HTTP 500
+servidor gratuito. O vice (`temp02`) e a combinação `temp02+think` só terminaram em 31/10, depois de mais 6 passadas de
+reexecução: a combinação fez 0,19 na afinação (10/10), acima do teto do ruído, mas empata dentro da largura do
+ruído com `temp02` (0,17) e perde no desempate por tokens de saída (30 mil contra 14 mil); a escolha continua base,
+por inércia. O vice `temp02` fez 0,16 na validação (9/10 contratos; o que faltou conta 0). ³ Dois contratos do qwen2.5:3b terminaram com HTTP 500
 "token repeat limit" (laço do modelo): não cobertos.
 
 ## 1c. Exploratório: exemplo compacto (pós-hoc, fora da seleção)
@@ -246,7 +248,8 @@ conceitos; o gemma4:e4b é o melhor equilíbrio; o qwen2.5:3b inventa evidência
 * **Gemma 4 via API** é só de nível gratuito (16k tokens de entrada/min): o padrão verbatim é impossível; ritmo
   proativo; gemma-4-31b com 26/91 itens perdidos por HTTP 500/503 na rodada do protocolo; completados depois em 5 passadas
   de reexecução (29–30/10), sem mudar a escolha v2 (base, por inércia). Em 30/10 a API passou o dia em 503 "high
-  demand": a validação do vice `temp02` (4/10) e a combinação `temp02+think` (1/10) ficaram incompletas.
+  demand"; a validação do vice `temp02` e a combinação `temp02+think` só terminaram em 31/10 (9/10 e 10/10),
+  sem mudar a escolha.
 * **gemini-3.6-flash**: 503 "high demand" em série em 26/10 (~11:53 → ~14:15) e depois o **limite mensal de gasto**
   do projeto (125 chamadas com 429 até a autora pôr crédito, ~17:45). Itens afetados (9 contratos em 2 execuções)
   reexecutados inteiros antes da seleção; com isso a escolha do 3.6 mudou de `think` para `chunk12k`.
