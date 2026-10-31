@@ -15,7 +15,8 @@ datadas: `PROTOCOLO_fase2.md` (§10). Dados brutos: `resultados/fase2/` (200 exe
    0,98–0,99, como a referência do Antony (0,996). Cortar o contrato em pedaços (`chunk12k`) leva a linha de base a 0,97.
 3. **API: a calibração funciona e os "mais fracos" vencem a linha de base.** 3.5-flash-lite `chunk12k+temp02` 0,37 na
    validação (US$ 0,06/contrato), 3.1-flash-lite no padrão 0,33 (US$ 0,013), 2.5-flash / 3.5-flash / 3.6-flash
-   calibrados 0,30–0,31; os Gemma via API ficam em 0,12–0,14 (a 31b perde 30% dos contratos por erro de servidor).
+   calibrados 0,30–0,31; os Gemma via API ficam em 0,12–0,17 (a 31b só completou os contratos depois de várias reexecuções, por erro de
+   servidor; ver §6).
 4. **Exemplo compacto (exploratório)** — mostrar o esquema inteiro em ~14 mil caracteres ajuda quem tem contexto: Gemma
    26b na API 0,12 → 0,16–0,18 na validação, gemma4:e4b 0,10 → 0,12 (sem passar o `think`, 0,13); atrapalha o qwen2.5:3b
    (0,04, 2× mais lento) e, no 2.5-flash-lite, fica abaixo do `chunk12k+temp02`.
@@ -40,7 +41,7 @@ do Antony: **0,996**. Todas as execuções reavaliadas offline; mesma regra de s
 | 3.5-flash-lite | 0,30 | 0,25 | 0,88 | 0,01 | `chunk12k+temp02` | `chunk12k+temp02` |
 | 3.5-flash | 0,24 | 0,21 | 0,81 | 0,03 | `chunk12k` | `chunk12k` |
 | 3.6-flash | 0,25 | 0,23 | 0,82 | 0,02 | `chunk12k` | `chunk12k` (vice muda: `think` → `chunk12k+think`) |
-| gemma-4-31b (API) | 0,12 | 0,15 | 0,99 | 0,00 | base | base |
+| gemma-4-31b (API) | 0,13 | 0,17 | 0,99 | 0,00 | `think`⁵ | base (inércia) |
 | gemma-4-26b-a4b (API) | 0,12 | 0,15 | 1,00 | 0,00 | base | base |
 | gemma4:e4b (local) | 0,07 | 0,10 | 0,99 | 0,00 | `think` | `think` |
 | qwen2.5:3b (local) | 0,06 | 0,08 | 0,81 | 0,15 | base | **`indep`** |
@@ -85,7 +86,7 @@ ou a referência veio de uma versão do notebook sem essa chamada — não dá p
 | 3.5-flash-lite | `chunk12k+temp02` | 0,25 (0,24–0,26) | 0,38 | 0,25 | **0,37** (0,33 / 0,47) | `chunk12k` 0,36 | 0,99 | 0,00 | 1,00 | 0,062 |
 | 3.5-flash | `chunk12k` | 0,21 (0,18–0,24) | 0,33 | 0,21 | 0,30 (0,22 / 0,54) | `chunk12k+think` 0,32 | 0,98 | 0,00 | 1,00 | 0,306 |
 | 3.6-flash | `chunk12k` | 0,23 (0,21–0,25) | 0,31 | 0,23 | 0,31 (0,22 / 0,57) | `chunk12k+think` 0,30 | 0,98 | 0,00 | 1,00 | n/v |
-| gemma-4-31b (API) | base | 0,15 (0,13–0,18) | 0,15 | 0,14 | 0,14 (0,13 / 0,29) | — | 0,99 | 0,00 | 0,70² | 0 |
+| gemma-4-31b (API) | base (inércia) | 0,17 (0,15–0,18) | 0,17 | 0,17 | 0,17 (0,11 / 0,43) | —² | 0,99 | 0,00 | 1,00² | 0 |
 | gemma-4-26b-a4b (API) | base | 0,15 (0,15–0,15) | 0,15 | 0,12 | 0,12 (0,09 / 0,38) | `temp02` 0,12 | 0,99 | 0,00 | 0,80 | 0 |
 | gemma4:e4b (local) | `think` | 0,10 (0,09–0,11) | 0,13 | 0,10 | **0,13** (0,09 / 0,32) | `chunk6k+think` 0,11 | 0,98 | 0,00 | 1,00 | 0 (GPU) |
 | qwen2.5:3b (local) | `indep` | 0,08 (0,06–0,09) | 0,13 | 0,08 | 0,10 (0,12 / 0,14) | `chunk6k` 0,05 | 0,84 | 0,10 | 0,90³ | 0 (GPU) |
@@ -94,7 +95,9 @@ ou a referência veio de uma versão do notebook sem essa chamada — não dá p
 | qwen2.5:0.5b (local) | nenhuma (cob. < 0,90) | 0,00 (0,00–0,01) | — | 0,00 | — | — | 0,39 | 0,50 | 0,80 | 0 (GPU) |
 
 Piso v2 = 0,033. "Padrão" dos locais e Gemma = base (pedaços de 8000 car. + exemplo cortado em 6000; o verbatim não
-cabe). ² 26 de 91 itens perdidos por HTTP 500/503 do servidor. ³ Dois contratos do qwen2.5:3b terminaram com HTTP 500
+cabe). ² Cobertura 1,00 só depois de reexecuções: na rodada do protocolo, 26 de 91 itens tinham falhado por HTTP 500/503 do
+servidor gratuito. O vice (`temp02`) e a combinação `temp02+think` não completaram a validação/afinação (4/10 e
+1/10 contratos após 6 tentativas em 30/10): ficam sem número. ³ Dois contratos do qwen2.5:3b terminaram com HTTP 500
 "token repeat limit" (laço do modelo): não cobertos.
 
 ## 1c. Exploratório: exemplo compacto (pós-hoc, fora da seleção)
@@ -139,7 +142,7 @@ os três ficam favorecidos nessa coluna porque a própria saída r1 entra no nú
 | 3.5-flash-lite | `chunk12k+temp02` | 0,30 (0,29–0,31) | 0,36 | 0,31 | **0,39** | `chunk12k` 0,39 | 0,75 → 0,62 | 1,00 | 0,98 | 0,86 | 0,062 | 30 |
 | 3.5-flash | `chunk12k` | 0,24 (0,22–0,26) | 0,33 | 0,25 | 0,36 | `chunk12k+think` 0,39 | 0,59 → 0,57 | 1,00 | 0,98 | 0,83 | 0,306 | 61 |
 | 3.6-flash | `chunk12k` | 0,25 (0,24–0,26) | 0,33 | 0,30 | 0,34 | `think` 0,32 | 0,59 → 0,58 | 1,00 | 0,98 | 0,80 | n/v¹ | 67 |
-| gemma-4-31b (API) | base² | 0,12 (0,10–0,13) | 0,12 | 0,10 | 0,10 | — | 0,20 | 0,70³ | 1,00 | 0,57 | 0 | 1185 |
+| gemma-4-31b (API) | `think`⁵ | 0,13 (0,13–0,13) | 0,13 | 0,14 | — | — | 0,27 | 1,00³ | 1,00 | 0,80 | 0 | 1317 |
 | gemma-4-26b-a4b (API) | base² | 0,12 (0,11–0,13) | 0,12 | 0,09 | 0,09 | `temp02` 0,08 | 0,15 | 0,80 | 1,00 | 0,63 | 0 | 378 |
 | gemma4:e4b (local) | `think` | 0,07 (0,06–0,07) | 0,08 | 0,04 | 0,06 | `chunk6k+think` 0,08 | 0,08 → 0,09 | 1,00 | 0,90 | 0,73 | 0 | 637 |
 | qwen2.5:3b (local) | base² | 0,06 (0,04–0,09) | 0,06 | 0,05 | 0,05 | `chunk6k` 0,04 | 0,08 | 1,00 | 0,97 | 0,39 | 0 | 545 |
@@ -150,11 +153,11 @@ os três ficam favorecidos nessa coluna porque a própria saída r1 entra no nú
 ¹ Preço do 3.6-flash não está na tabela do estudo QuemPUC (não verificado). ² Locais e Gemma via API não comportam o
 prompt verbatim (~40k tokens; GPU de 6 GB → 16k de contexto; API de Gemma 4 = nível gratuito, 16k tokens de entrada
 por minuto): o "padrão" deles é a **base** = contrato em pedaços de 8000 car. + exemplo cortado em 6000 car. + 1 parte
-(cobertura do verbatim = 0, não executado). ³ 26 de 91 itens do gemma-4-31b falharam com HTTP 500/503 do servidor
-mesmo após a reexecução prevista; nos contratos cobertos ele faz 0,13–0,15 (núcleo 0,21–0,29) — a cobertura dele é
-efeito de infraestrutura. ⁴ Nenhuma configuração atingiu cobertura ≥ 0,90 na afinação (critério pré-registrado);
+(cobertura do verbatim = 0, não executado). ³ Na rodada do protocolo, 26 de 91 itens do gemma-4-31b falharam com HTTP 500/503 do
+servidor gratuito; a cobertura 1,00 veio de reexecuções posteriores (5 passadas). ⁴ Nenhuma configuração atingiu cobertura ≥ 0,90 na afinação (critério pré-registrado);
 linha = base. Para o qwen2.5:0.5b, a configuração escolhida do gemma4:e4b (`think`) não existe (o modelo não pensa;
-HTTP 400), então ele ficou só com a base.
+HTTP 400), então ele ficou só com a base. ⁵ Com a 31b completa, a v1 escolheria `think` (0,13 contra ruído
+0,13–0,13); a validação de `think` não foi executada porque a seleção que vale é a da v2.
 
 **Grade completa na afinação** (primária, cobertura, predicados da TBox, tokens de saída por contrato) para os 13
 modelos: `resultados/fase2/tabelas_fase2.md`, seção "todas as configurações". Padrões que se repetem:
@@ -241,7 +244,9 @@ conceitos; o gemma4:e4b é o melhor equilíbrio; o qwen2.5:3b inventa evidência
 ## 6. Incidentes e o que eles afetam
 
 * **Gemma 4 via API** é só de nível gratuito (16k tokens de entrada/min): o padrão verbatim é impossível; ritmo
-  proativo; gemma-4-31b com 26/91 itens perdidos por HTTP 500/503 (cobertura 0,70–0,90 por infraestrutura).
+  proativo; gemma-4-31b com 26/91 itens perdidos por HTTP 500/503 na rodada do protocolo; completados depois em 5 passadas
+  de reexecução (29–30/10), sem mudar a escolha v2 (base, por inércia). Em 30/10 a API passou o dia em 503 "high
+  demand": a validação do vice `temp02` (4/10) e a combinação `temp02+think` (1/10) ficaram incompletas.
 * **gemini-3.6-flash**: 503 "high demand" em série em 26/10 (~11:53 → ~14:15) e depois o **limite mensal de gasto**
   do projeto (125 chamadas com 429 até a autora pôr crédito, ~17:45). Itens afetados (9 contratos em 2 execuções)
   reexecutados inteiros antes da seleção; com isso a escolha do 3.6 mudou de `think` para `chunk12k`.
@@ -265,7 +270,7 @@ conceitos; o gemma4:e4b é o melhor equilíbrio; o qwen2.5:3b inventa evidência
 | Chamadas registradas | 6 557 (200 execuções) |
 | Gasto com preço conhecido (Gemini 2.5/3.1/3.5) | **US$ 42,29** (US$ 40,89 até 28/10 + US$ 1,40 da v2/exploratório) |
 | gemini-3.6-flash (preço não verificado) | 8,30 M tokens de entrada, 1,57 M de saída |
-| Gemma 4 via API | gratuito (26b: 5,7 M de entrada / 2,3 M de saída; 31b: 2,6 M / 1,1 M) |
+| Gemma 4 via API | gratuito (26b: 5,7 M de entrada / 2,3 M de saída; 31b: 3,6 M / 1,6 M) |
 | GPU local (GTX 980 Ti, 100% VRAM) | 72,8 h (53,7 h na grade + 19,1 h no exploratório e na validação v2) |
 | Custo por contrato, config. escolhida v2 (validação) | 3.1-flash-lite 0,013; 2.5-flash-lite 0,020; 3.5-flash-lite 0,062; 2.5-flash 0,082; 3.5-flash 0,306 US$ |
 

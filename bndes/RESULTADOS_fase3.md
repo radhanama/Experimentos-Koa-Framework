@@ -33,13 +33,13 @@ extração? Métrica primária v2 (F1 de itens por contrato, média macro), a me
 | gemini-3.5-flash (chunk12k) | **0,31** | g3 0,33; g4 0,29 | empate |
 | gemini-3.6-flash (chunk12k) | **0,34** | g3 0,31; g4 0,28 | piora |
 | gemma-4-26b (base) | **0,19** | g2 / g4 0,14 | piora |
-| gemma-4-31b (base) | **0,14** | g2 0,06*; g4 sem saída* | indeterminado (servidor) |
+| gemma-4-31b (base) | 0,14 / 0,19 / 0,16 → **0,16** | g4 0,16; g1 0,02* / g2 0,06* | dentro do ruído (g4); g1/g2 incompletos* |
 | gemma4:e4b local (think) | **0,17** | g1 / g2 0,13 | piora |
 | qwen2.5:3b local (indep) | **0,18** | g2 0,16 | piora |
 | llama3.2:3b / gemma3:4b / qwen2.5:0.5b (dev1) | 0,12 / 0,00 / 0,00 | 0,08 / 0,00 / 0,00 | formato inválido, a guia não muda |
 
-\* gemma-4-31b: 2 dos 3 contratos de g1/g2 e os 3 de g4 falharam por HTTP 500/503 e timeouts da API gratuita
-(contam como 0); as reexecuções ficaram para quando o servidor permitir.
+\* gemma-4-31b: g4 completou os 3 contratos depois de reexecuções; g1 e g2 ficaram com 1 de 3 contratos após 6
+tentativas (30/10, HTTP 500/503 da API gratuita; os faltantes contam como 0) e não entram na leitura.
 
 **Ruído.** A mesma configuração varia até 0,16 entre réplicas em 3 contratos (3.1-flash-lite g4+contsrc:
 0,39 → 0,23). Nenhuma diferença entre guia e sem guia passa disso.

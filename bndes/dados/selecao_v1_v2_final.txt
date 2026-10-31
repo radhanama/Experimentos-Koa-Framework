@@ -24,3 +24,7 @@ v1 gemma4-e4b noise [0.0589, 0.0723] winner think inertia False runner chunk6k+t
 v1 llama32-3b noise [0.0, 0.017] winner None inertia False runner None combo None
 v1 qwen25-05b noise [0.0, 0.0125] winner None inertia False runner None combo None
 v1 qwen25-3b-instruct-q8_0 noise [0.0444, 0.0895] winner base inertia False runner chunk6k combo chunk6k+indep
+
+# 30/10, depois de completar a gemma-4-31b (reexecuções):
+v2 gemma-4-31b-it noise [0.1538, 0.1774] winner base inertia True runner temp02 combo temp02+think (incompleta: 1/10)
+v1 gemma-4-31b-it noise [0.1253, 0.1292] winner think (validação não executada; vale a v2)

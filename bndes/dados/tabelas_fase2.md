@@ -8,7 +8,7 @@
 | 3.5-flash-lite | chunk12k+temp02 | 0,25 (0,24–0,26) | 0,38 | 0,25 | 0,37 (0,33 / 0,47) | chunk12k 0,36 | 0,99 | 0,00 | 1,00 | 0,0616 |
 | 3.5-flash | chunk12k | 0,21 (0,18–0,24) | 0,33 | 0,21 | 0,30 (0,22 / 0,54) | chunk12k+think 0,32 | 0,98 | 0,00 | 1,00 | 0,3058 |
 | 3.6-flash | chunk12k | 0,23 (0,21–0,25) | 0,31 | 0,23 | 0,31 (0,22 / 0,57) | chunk12k+think 0,30 | 0,98 | 0,00 | 1,00 | n/v |
-| gemma-4-31b (API) | base | 0,15 (0,13–0,18) | 0,15 | 0,14 | 0,14 (0,13 / 0,29) | — | 0,99 | 0,00 | 0,70 | 0,0000 |
+| gemma-4-31b (API) | base (inércia) | 0,17 (0,15–0,18) | 0,17 | 0,17 | 0,17 (0,11 / 0,43) | — | 0,99 | 0,00 | 1,00 | 0,0000 |
 | gemma-4-26b-a4b (API) | base | 0,15 (0,15–0,15) | 0,15 | 0,12 | 0,12 (0,09 / 0,38) | temp02 0,12 | 0,99 | 0,00 | 0,80 | 0,0000 |
 | gemma4:e4b (local) | think | 0,10 (0,09–0,11) | 0,13 | 0,10 | 0,13 (0,09 / 0,32) | chunk6k+think 0,11 | 0,98 | 0,00 | 1,00 | 0,0000 |
 | qwen2.5:3b (local) | indep | 0,08 (0,06–0,09) | 0,13 | 0,08 | 0,10 (0,12 / 0,14) | chunk6k 0,05 | 0,84 | 0,10 | 0,90 | 0,0000 |
@@ -26,7 +26,7 @@
 | 3.5-flash-lite | 0,30 | 0,25 | 0,88 | 0,01 | chunk12k+temp02 | chunk12k+temp02 |
 | 3.5-flash | 0,24 | 0,21 | 0,81 | 0,03 | chunk12k | chunk12k |
 | 3.6-flash | 0,25 | 0,23 | 0,82 | 0,02 | chunk12k | chunk12k |
-| gemma-4-31b (API) | 0,12 | 0,15 | 0,99 | 0,00 | base | base |
+| gemma-4-31b (API) | 0,13 | 0,17 | 0,99 | 0,00 | think | base |
 | gemma-4-26b-a4b (API) | 0,12 | 0,15 | 1,00 | 0,00 | base | base |
 | gemma4:e4b (local) | 0,07 | 0,10 | 0,99 | 0,00 | think | think |
 | qwen2.5:3b (local) | 0,06 | 0,08 | 0,81 | 0,15 | base | indep |
@@ -74,15 +74,15 @@
 | modelo | config. escolhida | afinação: padrão (faixa de ruído) | afinação: escolhida | validação: padrão | validação: escolhida | núcleo fortes (val.) padrão → escolhida | cobertura (val.) | predicados da TBox (val.) | metadados F1 (val.) | US$/contrato | s/contrato |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2.5-flash-lite (linha de base) | chunk12k+temp02 | 0,16 (0,13–0,19) | 0,23 | 0,15 | 0,23 | 0,34 → 0,37 | 0,90 | 0,96 | 0,73 | 0,0198 | 47 |
-| 2.5-flash | chunk12k+temp02 | 0,16 (0,14–0,18) | 0,33 | 0,16 | 0,33 | 0,43 → 0,46 | 0,90 | 0,98 | 0,75 | 0,0816 | 172 |
-| 3.1-flash-lite | default (inércia) | 0,35 (0,31–0,40) | 0,35 | 0,32 | 0,32 | 0,35 → 0,35 | 1,00 | 0,84 | 0,84 | 0,0130 | 16 |
-| 3.5-flash-lite | chunk12k+temp02 | 0,30 (0,29–0,31) | 0,36 | 0,31 | 0,39 | 0,75 → 0,62 | 1,00 | 0,98 | 0,86 | 0,0616 | 30 |
-| 3.5-flash | chunk12k | 0,24 (0,22–0,26) | 0,33 | 0,25 | 0,36 | 0,58 → 0,57 | 1,00 | 0,98 | 0,83 | 0,3058 | 61 |
-| 3.6-flash | chunk12k | 0,25 (0,24–0,26) | 0,33 | 0,30 | 0,34 | 0,59 → 0,58 | 1,00 | 0,98 | 0,80 | n/v | 67 |
-| gemma-4-31b (API) | base | 0,12 (0,10–0,13) | 0,12 | 0,10 | 0,10 | 0,20 → 0,20 | 0,70 | 1,00 | 0,57 | 0,0000 | 1185 |
+| 2.5-flash | chunk12k+temp02 | 0,16 (0,14–0,18) | 0,33 | 0,16 | 0,33 | 0,44 → 0,48 | 0,90 | 0,98 | 0,75 | 0,0816 | 172 |
+| 3.1-flash-lite | default (inércia) | 0,35 (0,31–0,40) | 0,35 | 0,32 | 0,32 | 0,33 → 0,33 | 1,00 | 0,84 | 0,84 | 0,0130 | 16 |
+| 3.5-flash-lite | chunk12k+temp02 | 0,30 (0,29–0,31) | 0,36 | 0,31 | 0,39 | 0,74 → 0,61 | 1,00 | 0,98 | 0,86 | 0,0616 | 30 |
+| 3.5-flash | chunk12k | 0,24 (0,22–0,26) | 0,33 | 0,25 | 0,36 | 0,60 → 0,57 | 1,00 | 0,98 | 0,83 | 0,3058 | 61 |
+| 3.6-flash | chunk12k | 0,25 (0,24–0,26) | 0,33 | 0,30 | 0,34 | 0,60 → 0,59 | 1,00 | 0,98 | 0,80 | n/v | 67 |
+| gemma-4-31b (API) | think | 0,13 (0,13–0,13) | 0,13 | 0,14 | 0,14 | 0,27 → 0,27 | 1,00 | 1,00 | 0,80 | 0,0000 | 1317 |
 | gemma-4-26b-a4b (API) | base | 0,12 (0,11–0,13) | 0,12 | 0,09 | 0,09 | 0,15 → 0,15 | 0,80 | 1,00 | 0,63 | 0,0000 | 378 |
 | gemma4:e4b (local) | think | 0,07 (0,06–0,07) | 0,08 | 0,04 | 0,06 | 0,08 → 0,09 | 1,00 | 0,90 | 0,73 | 0,0000 | 637 |
-| qwen2.5:3b (local) | base | 0,06 (0,04–0,09) | 0,06 | 0,05 | 0,05 | 0,08 → 0,08 | 1,00 | 0,97 | 0,39 | 0,0000 | 545 |
+| qwen2.5:3b (local) | base | 0,06 (0,04–0,09) | 0,06 | 0,05 | 0,05 | 0,09 → 0,09 | 1,00 | 0,97 | 0,39 | 0,0000 | 545 |
 
 ## nb3 — todas as configurações na afinação
 
@@ -131,12 +131,12 @@
 | 3.6-flash | temp02 | 1 | 0,24 | 1,00 | 0,98 | 11085 |
 | 3.6-flash | indep | 1 | 0,22 | 1,00 | 0,99 | 10660 |
 | 3.6-flash | extrim15k | 1 | 0,15 | 1,00 | 0,94 | 6994 |
-| gemma-4-31b (API) | base **←** | 3 | 0,12 | 0,90 | 1,00 | 11351 |
-| gemma-4-31b (API) | think | 1 | 0,12 | 0,80 | 1,00 | 24814 |
-| gemma-4-31b (API) | temp02 | 1 | 0,09 | 0,80 | 1,00 | 12466 |
-| gemma-4-31b (API) | indep | 1 | 0,07 | 0,60 | 1,00 | 14689 |
-| gemma-4-31b (API) | chunk6k | 1 | 0,06 | 0,40 | 1,00 | 9053 |
-| gemma-4-31b (API) | exdrop | 1 | 0,03 | 0,40 | 0,93 | 4482 |
+| gemma-4-31b (API) | think **←** | 1 | 0,13 | 1,00 | 1,00 | 29561 |
+| gemma-4-31b (API) | base (vice) | 3 | 0,13 | 1,00 | 1,00 | 12175 |
+| gemma-4-31b (API) | temp02 | 1 | 0,12 | 1,00 | 1,00 | 14425 |
+| gemma-4-31b (API) | chunk6k | 1 | 0,11 | 1,00 | 1,00 | 14762 |
+| gemma-4-31b (API) | indep | 1 | 0,11 | 1,00 | 1,00 | 18020 |
+| gemma-4-31b (API) | exdrop | 1 | 0,06 | 1,00 | 0,88 | 7520 |
 | gemma-4-26b-a4b (API) | base **←** | 3 | 0,12 | 1,00 | 1,00 | 15384 |
 | gemma-4-26b-a4b (API) | temp02 (vice) | 1 | 0,11 | 1,00 | 1,00 | 15694 |
 | gemma-4-26b-a4b (API) | chunk6k | 1 | 0,10 | 1,00 | 1,00 | 17626 |
@@ -147,8 +147,8 @@
 | gemma4:e4b (local) | chunk6k+think (vice) | 1 | 0,07 | 1,00 | 0,93 | 27236 |
 | gemma4:e4b (local) | chunk6k | 1 | 0,07 | 1,00 | 0,89 | 18764 |
 | gemma4:e4b (local) | base | 3 | 0,07 | 1,00 | 0,85 | 17626 |
+| gemma4:e4b (local) | temp02 | 1 | 0,06 | 1,00 | 0,89 | 20025 |
 | gemma4:e4b (local) | indep | 1 | 0,05 | 1,00 | 0,81 | 20508 |
-| gemma4:e4b (local) | temp02 | 1 | 0,05 | 0,80 | 0,91 | 16327 |
 | gemma4:e4b (local) | exdrop | 1 | 0,01 | 0,90 | 0,32 | 9679 |
 | qwen2.5:3b (local) | chunk6k+indep | 1 | 0,10 | 0,80 | 0,96 | 6554 |
 | qwen2.5:3b (local) | indep | 1 | 0,09 | 1,00 | 0,95 | 9763 |
@@ -212,8 +212,8 @@
 
 ## Gasto
 
-Chamadas registradas: 6557. Gasto com preço conhecido: **US$ 42.29**.
+Chamadas registradas: 6737. Gasto com preço conhecido: **US$ 42.29**.
 Sem preço na tabela: gemma-4-26b-a4b-it — 5.74 M tokens de entrada, 2.33 M de saída (US$ não verificado).
 Sem preço na tabela: gemini-3.6-flash — 8.30 M tokens de entrada, 1.57 M de saída (US$ não verificado).
-Sem preço na tabela: gemma-4-31b-it — 2.59 M tokens de entrada, 1.13 M de saída (US$ não verificado).
+Sem preço na tabela: gemma-4-31b-it — 3.57 M tokens de entrada, 1.57 M de saída (US$ não verificado).
 
