@@ -114,6 +114,20 @@ Configuração única: `separado+idcurto+lote5+emb30` (nos Gemma, com o raciocí
 | llama3.2:3b | 0.60 | 0.60 | +0.00 [-0.09, 0.09] |
 | qwen2.5:3b-instruct-q8_0 | 0.30 | 0.35 | +0.05 [-0.04, 0.14] |
 
+## Validação maior (CC, 300 obras com palavra-chave, 15 docentes fora do ajuste e da validação)
+
+Só os três modelos Gemini lite; quase todas as obras só têm título.
+
+| modelo | padrão [IC] | única [IC] | própria [IC] | única − padrão [IC] | própria − padrão [IC] | própria − única [IC] |
+|---|---|---|---|---|---|---|
+| 2.5-flash-lite | 0.51 [0.46, 0.57] | 0.54 [0.48, 0.60] | 0.54 [0.48, 0.60] | +0.03 [-0.01, 0.06] | +0.03 [-0.01, 0.06] | — |
+| 3.1-flash-lite | 0.35 [0.30, 0.41] | 0.44 [0.39, 0.50] | 0.55 [0.49, 0.60] | +0.09 [0.05, 0.14] | +0.20 [0.14, 0.25] | +0.10 [0.06, 0.15] |
+| 3.5-flash-lite | 0.33 [0.28, 0.39] | 0.39 [0.34, 0.45] | 0.45 [0.40, 0.51] | +0.06 [0.01, 0.10] | +0.12 [0.07, 0.17] | +0.06 [0.01, 0.11] |
+
+Calibrado de cada modelo − calibrado da produção (2.5-flash-lite):
+- 3.1-flash-lite: +0.01 [-0.03, 0.04]
+- 3.5-flash-lite: -0.09 [-0.13, -0.05]
+
 ## Busca de ponta a ponta (34 perguntas; concordância com a busca sobre a KB de produção)
 
 | KB | intenção [IC] | conceitos ancorados [IC] | 3 primeiros [IC] | dif. para o controle: conceitos [IC] | dif. para o controle: 3 primeiros [IC] |

@@ -1052,6 +1052,68 @@
    ]
   }
  },
+ "validacao_grande": {
+  "obras": 300,
+  "2.5-flash-lite": {
+   "padrao": 0.5133333333333333,
+   "unica": 0.54,
+   "propria": 0.54,
+   "propria_menos_unica_ic": [
+    0.0,
+    0.0
+   ],
+   "propria_menos_padrao_ic": [
+    -0.006666666666666667,
+    0.06
+   ],
+   "unica_menos_padrao_ic": [
+    -0.006666666666666667,
+    0.06
+   ]
+  },
+  "3.1-flash-lite": {
+   "padrao": 0.35,
+   "unica": 0.44333333333333336,
+   "propria": 0.5466666666666666,
+   "propria_menos_unica_ic": [
+    0.06,
+    0.15
+   ],
+   "propria_menos_padrao_ic": [
+    0.14,
+    0.25333333333333335
+   ],
+   "unica_menos_padrao_ic": [
+    0.04666666666666667,
+    0.14
+   ],
+   "menos_producao_ic": [
+    -0.02666666666666667,
+    0.04
+   ]
+  },
+  "3.5-flash-lite": {
+   "padrao": 0.3333333333333333,
+   "unica": 0.39,
+   "propria": 0.4533333333333333,
+   "propria_menos_unica_ic": [
+    0.013333333333333334,
+    0.11333333333333333
+   ],
+   "propria_menos_padrao_ic": [
+    0.07,
+    0.17
+   ],
+   "unica_menos_padrao_ic": [
+    0.013333333333333334,
+    0.10333333333333333
+   ],
+   "menos_producao_ic": [
+    -0.12666666666666668,
+    -0.05
+   ]
+  }
+ },
  "busca": {
   "production x production (search noise)": {
    "intent": {

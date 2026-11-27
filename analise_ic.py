@@ -349,6 +349,45 @@ def bndes(rng: random.Random, saida: dict, linhas: list[str]) -> None:
     linhas.append("")
 
 
+def validacao_grande(saida: dict, linhas: list[str]) -> None:
+    """Validação maior (27/11/2026): 300 obras com palavra-chave, de 15 docentes de CC fora do ajuste e da validação.
+
+    Só os três modelos Gemini lite foram rodados (a rodada parou por falta de rede na VM). Cada comparação usa
+    um gerador novo com a mesma semente, para não depender da ordem das linhas.
+    """
+    caminho = os.path.join(AQUI, "dados", "por_obra", "po_cen_validar_grande.json")
+    if not os.path.exists(caminho):
+        return
+    cel = {(c["modelo"].replace("gemini-", ""), c["prompt"], c["vocab"]): c["obras"] for c in json.load(open(caminho))}
+    uids = sorted(next(iter(cel.values())))
+    h = lambda k: [float(cel[k][u][0]) for u in uids]
+    unica = ("separado+idcurto+lote5", "emb30")
+    propria = {"2.5-flash-lite": unica, "3.1-flash-lite": ("central", "nenhum"), "3.5-flash-lite": ("literal", "nenhum")}
+    reg = saida.setdefault("validacao_grande", {"obras": len(uids)})
+    linhas += [f"\n## Validação maior (CC, {len(uids)} obras com palavra-chave, 15 docentes fora do ajuste e da validação)\n",
+               "Só os três modelos Gemini lite; quase todas as obras só têm título.\n",
+               "| modelo | padrão [IC] | única [IC] | própria [IC] | única − padrão [IC] | própria − padrão [IC] | própria − única [IC] |",
+               "|---|---|---|---|---|---|---|"]
+    def taxa(x):
+        return f"{f2(sum(x) / len(x))} {ic(wilson(int(sum(x)), len(x)))}"
+    def dif(a, b):
+        return f"{sinal(sum(a) / len(a) - sum(b) / len(b))} {ic(boot_dif(a, b, random.Random(SEMENTE)))}"
+    for m, cfg in propria.items():
+        p, u, o = h((m, "padrao", "emb30")), h((m,) + unica), h((m,) + cfg)
+        reg[m] = {"padrao": sum(p) / len(p), "unica": sum(u) / len(u), "propria": sum(o) / len(o),
+                  "propria_menos_unica_ic": boot_dif(o, u, random.Random(SEMENTE)),
+                  "propria_menos_padrao_ic": boot_dif(o, p, random.Random(SEMENTE)),
+                  "unica_menos_padrao_ic": boot_dif(u, p, random.Random(SEMENTE))}
+        linhas.append(f"| {m} | {taxa(p)} | {taxa(u)} | {taxa(o)} | {dif(u, p)} | {dif(o, p)} | "
+                      f"{'—' if cfg == unica else dif(o, u)} |")
+    ref = h(("2.5-flash-lite",) + unica)
+    linhas.append("\nCalibrado de cada modelo − calibrado da produção (2.5-flash-lite):")
+    for m in ("3.1-flash-lite", "3.5-flash-lite"):
+        o = h((m,) + propria[m])
+        reg[m]["menos_producao_ic"] = boot_dif(o, ref, random.Random(SEMENTE))
+        linhas.append(f"- {m}: {dif(o, ref)}")
+
+
 def main() -> int:
     # uma semente por bloco: o resultado de um bloco não depende dos outros
     novo = lambda: random.Random(SEMENTE)
@@ -369,6 +408,7 @@ def main() -> int:
         quempuc_amostra("Ajuste (CC, 98 obras com palavra-chave)", afi, novo(), saida, linhas)
         prompt_unico(afi, val, saida, linhas)
         unica_por_modelo(afi, novo(), saida, linhas)
+    validacao_grande(saida, linhas)
     busca(novo(), saida, linhas)
     bndes(novo(), saida, linhas)
     open(os.path.join(AQUI, "ICS.md"), "w", encoding="utf-8").write("\n".join(linhas) + "\n")
