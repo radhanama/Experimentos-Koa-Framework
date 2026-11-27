@@ -1,0 +1,41 @@
+\section{Results on QuemPUC}
+\label{sec:resultados}
+
+The central result on QuemPUC is that, once calibrated, almost all models reach a similar level of agreement with the authors, regardless of price. On the validation sample, all models except the two Qwen models match the keywords in 81\% to 91\% of the works (Table~\ref{tab:quempuc}). This section seeks to explain why this happens and what this level means for search.
+
+\input{tabelas/quempuc}
+
+\subsection{Calibration matters more than the model}
+
+With the default prompt, the models lie far apart from one another, especially in Psychology. In that area, the candidate list comes from an ontology designed for Computer Science, and the hit rate ranges from 0.05 to 0.68 depending on the model. When each model receives the configuration chosen for it on Computer Science, without any readjustment for the new area, the results converge to the range of 0.54 to 0.70 (Figure~\ref{fig:psicologia}). The largest gains are those of the models that suffered most, with 3.1-flash-lite rising by 58 points and llama3.2:3b by 49.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/psicologia}
+  \caption{Calibration lifts mainly the weakest models in Psychology: hit rate against the authors' keywords (57 works), with the default prompt and with the configuration chosen on Computer Science.}
+  \label{fig:psicologia}
+\end{figure}
+
+The strongest models barely benefit from calibration because they already ignore an unsuitable candidate list on their own. The weaker ones, by contrast, tend to follow it even when it does not correspond to the work. An example illustrates this difference. For the work ``Optimization of Reservoir Development Plan Using the System OCTOPUS'', 2.5-flash returns \emph{oil well placement} and \emph{reservoir optimization}, whereas 3.1-flash-lite returns only \emph{intelligent computing}, which is the faculty member's area, copied from the prompt header.
+
+Besides the wording of the instruction, three dimensions of the configuration proved decisive, and in each of them the same adjustment can help one model and hurt another. The first is the candidate list. In Psychology, asking the 3.x lite models to ignore the list was not enough, and they stayed between 0.18 and 0.21, whereas removing the list from the prompt brought them to 0.63--0.67. The second is the format of the call. Batches of 5 works helped even 3.5-flash, which gained 8 points, and were what made the local models usable, raising the coverage of gemma3:4b from 0.34 to 0.91--1.00. Short identifiers kept the models from copying wrong identifiers, and the \cod{separado} variant prevented the small models from piling all concepts onto the first work of the batch. The third dimension is reasoning. Reducing it to the minimum cost nothing for Gemma 26b and made it 4 to 13 times faster, but cost Gemma 31b 14 to 22 points. In the local Gemma, reasoning used up the output budget before the answer was produced, and it was therefore turned off.
+
+\subsection{Closed vocabulary and context size}
+
+Restricting the model to the terms of the ontology, which at first sight would seem the safest way to guarantee valid concepts, was the worst case for every model. On Computer Science, this restriction came in 9 to 35 points below free extraction followed by mapping, and in Psychology, which the ontology does not cover, the hit rate dropped to zero. The order that works is the reverse, that is, extracting freely and mapping afterwards, as the DNB system does in SemEval-2025 \cite{kluge2025}.
+
+The useful context limit, in turn, is a characteristic of each model. With 300 works in a single call, 3.5-flash-lite loses half of its hit rate, while 2.5-flash-lite loses nothing. In the test with the whole thesis in a single call, 3.5-flash-lite returns no result at all, although the thesis is fully covered by every model when split into 38 chunks.
+
+\subsection{Voting, a knowledge base without an LLM, and cost}
+
+Combining several runs of the same model is a cheap way to compensate for noise. The union of the concepts from three runs added 4 to 8 points, bringing 2.5-flash-lite and 3.1-flash-lite to 0.74, above a single run of 3.5-flash, at about one thirteenth of the cost. Majority voting, by contrast, hardly helped. As a reference without an LLM, the CSO Classifier ties with the 3.x lite models on the default prompt.
+
+It is important to note that a weaker model is not necessarily cheaper. 2.5-flash-lite is the cheapest of all, and extracting the entire Computer Science knowledge base with it cost US\$~0.38. The local Gemma, although free per token, took 3 hours and 20 minutes for the same knowledge base, against 68 to 98 minutes through the API.
+
+\subsection{Effect on search}
+
+The end-to-end comparison begins with a finding that is surprising at first sight, namely that rebuilding the knowledge base with the same production model and prompt already changes search. Grounded concepts agree at 0.70 and the top three people at 0.80, a noise floor much wider than that of repeating the same search (0.91). Against this floor, every calibrated knowledge base, including the one built by the local model, stays within the expected range (Table~\ref{tab:pontaaponta}). The local knowledge base has the lowest coverage (0.81), because the model leaves more works without concepts, but it does not invent identifiers.
+
+\input{tabelas/pontaaponta}
+
+Swapping the model in each of the seven search steps, one at a time, further showed that only the step that links the topic of the question to the concepts in the knowledge base is sensitive to the model. The others can be served by a weaker model without noticeable loss.

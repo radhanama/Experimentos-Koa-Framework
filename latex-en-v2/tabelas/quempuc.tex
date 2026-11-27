@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Each model with its calibrated configuration. Author = hit rate against the author's keywords; core = hit rate on the strong-model core; default = production prompt; noise = range over three runs of the default; cost per thousand works, with billed tokens.}
+  \label{tab:quempuc}
+  \resizebox{\textwidth}{!}{%
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.6cm}cccccc@{}}
+    \toprule
+    Model & Calibrated configuration & \makecell{Tuning,\\author} & \makecell{Validation,\\author / core} & \makecell{Psychology,\\author} & \makecell{Default (tuning\\/ Psychology)} & Noise & \makecell{US\$ per thousand\\works} \\
+    \midrule
+    \textbf{2.5-flash-lite} (production) & \cod{separado} + \cod{idcurto} + \cod{lote5} & 0.68 & \textbf{0.88 / 0.96} & \textbf{0.70} & 0.63 / 0.37 & ±1 & \textbf{0.07--0.11} \\
+    2.5-flash & \cod{padrao} + \cod{lote5} & 0.67 & 0.88 / 0.93 & 0.67 & 0.39--0.59 / 0.63 & ±10 & 2.0--2.9 \\
+    3.5-flash & \cod{padrao} + \cod{lote5} & 0.66 & 0.88 / 0.94 & \textbf{0.70} & 0.56--0.58 / 0.68 & ±1 & 3.7--4.5 \\
+    3.1-flash-lite & \cod{central}, no list & \textbf{0.70} & 0.81 / 0.84 & 0.63 & 0.34 / \textbf{0.05} & ±0 & 0.14--0.22 \\
+    3.5-flash-lite & \cod{literal}, no list & 0.63 & \makecell{0.84 / 0.68\\(coverage 0.74)} & 0.60--0.67 & 0.42--0.61 / 0.21 & \textbf{±10} & 0.27--0.33 \\
+    gemma-4-26b (API) & \cod{separado} + \cod{idcurto} + \cod{lote5}, minimal reasoning & 0.67 & 0.88 / 0.91 & 0.67 & 0.57--0.59 / 0.63 & ±1 & not verified \\
+    gemma-4-31b (API) & \cod{padrao} & 0.64 & \textbf{0.91 / 0.91} & 0.65 & 0.58--0.60 / --- & ±1 & not verified \\
+    \textbf{gemma4:e4b} (local) & \cod{padrao} + \cod{idcurto}, no reasoning & 0.65 & \textbf{0.88 / 0.95} & 0.61 & 0.61--0.62 / 0.30 & ±1 & 0 \\
+    \textbf{gemma3:4b} (local) & \cod{separado} + \cod{idcurto} + \cod{lote5} & \textbf{0.68} & 0.88 / 0.86 & \textbf{0.67} & 0.26--0.36 / 0.35 & ±5 & 0 \\
+    llama3.2:3b (local) & \cod{padrao} + \cod{lote5} & 0.60 & 0.81 / 0.68 & 0.54 & 0.31--0.47 / 0.05 & ±8 & 0 \\
+    qwen2.5:3b (local) & \cod{literal} & 0.35 & 0.38 / 0.06 & 0.18 & 0.27--0.29 / 0.00 & ±1 & 0 \\
+    qwen2.5:0.5b (local) & none eligible & 0.07 & --- & --- & 0.00 & --- & 0 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

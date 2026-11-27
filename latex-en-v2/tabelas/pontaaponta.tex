@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Agreement between search over each rebuilt knowledge base and search over the production knowledge base (34 questions).}
+  \label{tab:pontaaponta}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Lcccc@{}}
+    \toprule
+    Knowledge base & Coverage & Intent & \makecell{Grounded\\concepts} & \makecell{Top 3\\people} \\
+    \midrule
+    Production × production (search noise) & --- & 0.94 & 0.91 & 0.90 \\
+    Control: 2.5-flash-lite, default & 0.89 & 0.97 & 0.70 & 0.80 \\
+    2.5-flash-lite, \cod{top3} & 0.95 & \textbf{1.00} & \textbf{0.80} & \textbf{0.86} \\
+    3.1-flash-lite, \cod{central}, no list & \textbf{0.99} & 0.94 & 0.75 & 0.76 \\
+    gemma4:e4b local, default + \cod{idcurto} & 0.81 & 0.94 & 0.77 & 0.79 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

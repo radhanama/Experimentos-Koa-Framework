@@ -1,0 +1,17 @@
+\section{Discussion}
+\label{sec:discussao}
+
+The two instances point in the same direction. The separation that KOA establishes between language and reasoning does make it possible to replace the extraction model with a cheaper or locally run one, provided that the configuration is calibrated for each model, which compensates challenges C1, C2, C4 and C5 and, when the input can be split, C3 and C6. Once this condition is met, the choice of model ceases to be a matter of quality and becomes a matter of cost and infrastructure. The BNDES instance, however, marks the limit of this conclusion, since when documents are long the model also needs enough context to see the output schema, and it is in this respect that the local models fall behind the others.
+
+Returning to the research questions, quality drops with the default prompt (Q1), but, after calibration, only below a capability floor, represented here by qwen2.5:3b (0.35) and qwen2.5:0.5b (0.07). The useful context limit is specific to each model, and 16,000 tokens cannot hold the schema of a contract (Q2). Narrowing the ontology hurts weak models, and it is preferable to extract freely and map afterwards (Q3). Many works per call get in the way, and long documents work when split into chunks (Q4). In search, only linking the topic of the question to the concepts requires a strong model (Q5). Extracting less does not mean extracting worse, since a model bound to the list is precise (0.60), although it finds little (0.11) (Q6). The right prompt depends on the model, and not only on the wording (Q7). Finally, the findings hold in Psychology and, for the API models, also at BNDES (Q8).
+
+From these observations follow some practical recommendations for those who intend to use smaller models in a KOA instance:
+\begin{enumerate}
+  \item calibrate each new model on a small sample, which costs cents, with the selection criterion fixed beforehand, and validate the choice on another sample before scaling up;
+  \item measure the noise of each model before interpreting differences between configurations;
+  \item prefer free extraction followed by deterministic mapping, removing from a weak model's prompt everything that should not influence the answer;
+  \item use small batches and short identifiers, split long documents and never ask for a continuation without resending the source;
+  \item do not depend on free tiers for production or measurement, and report coverage alongside any score.
+\end{enumerate}
+
+For QuemPUC in particular, the recommendation is to keep the calibrated 2.5-flash-lite, with a local 4B model as a viable alternative. The largest remaining gain depends on the data rather than on the model, since 93\% of the works have no abstract and obtaining more text is where the greatest margin for improvement lies.

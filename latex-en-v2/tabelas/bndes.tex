@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Semantic Embedding, item-level F1 against the reference. Tuning: default run three times (noise range) → calibrated. Validation: 10 other contracts. Precision, recall and grounding: calibrated configuration on validation.}
+  \label{tab:bndes}
+  \resizebox{\textwidth}{!}{%
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{2.6cm}ccccc@{}}
+    \toprule
+    Model & Calibrated configuration & \makecell{Tuning: default\\(noise) → calibrated} & \makecell{Validation:\\default → calibrated} & \makecell{Precision /\\recall} & Grounded & \makecell{US\$ per\\contract} \\
+    \midrule
+    \textbf{2.5-flash-lite} (baseline) & \cod{chunk12k} + \cod{temp02} & 0.13 (0.11--0.15) → 0.22 & 0.12 → \textbf{0.19} & 0.15 / 0.39 & 0.97 & 0.020 \\
+    2.5-flash & \cod{chunk12k} + \cod{temp02} & 0.12 (0.12--0.13) → 0.32 & 0.13 → 0.30 & 0.25 / 0.53 & 1.00 & 0.082 \\
+    3.1-flash-lite & default & 0.31 (0.29--0.35) & 0.33 & 0.57 / 0.26 & 0.90 & \textbf{0.013} \\
+    \textbf{3.5-flash-lite} & \cod{chunk12k} + \cod{temp02} & 0.25 (0.24--0.26) → 0.38 & 0.25 → \textbf{0.37} & 0.33 / 0.47 & 0.99 & 0.062 \\
+    3.5-flash & \cod{chunk12k} & 0.21 (0.18--0.24) → 0.33 & 0.21 → 0.30 & 0.22 / 0.54 & 0.98 & 0.306 \\
+    3.6-flash & \cod{chunk12k} & 0.23 (0.21--0.25) → 0.31 & 0.23 → 0.31 & 0.22 / 0.57 & 0.98 & not verified \\
+    gemma-4-31b (API) & \cod{base} & 0.17 (0.15--0.18) & 0.17 & 0.11 / 0.43 & 0.99 & free tier \\
+    gemma-4-26b (API) & \cod{base} & 0.15 (0.15--0.15) & 0.12 & 0.09 / 0.38 & 0.99 & free tier \\
+    \textbf{gemma4:e4b} (local) & \cod{base} + \cod{think} & 0.10 (0.09--0.11) → 0.13 & 0.10 → \textbf{0.13} & 0.09 / 0.32 & 0.98 & 0 \\
+    qwen2.5:3b (local) & \cod{base} + \cod{indep} & 0.08 (0.06--0.09) → 0.13 & 0.08 → 0.10 & 0.12 / 0.14 & 0.84 & 0 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

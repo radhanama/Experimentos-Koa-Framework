@@ -1,0 +1,27 @@
+\section{KOA and its two instances}
+\label{sec:instancias}
+
+KOA \cite{seabra2026} builds a knowledge base for a decision in four pillars. \emph{Ontological Unpacking} decomposes the decision objective into concepts, criteria and rules; \emph{Semantic Onboarding} turns documents into facts grounded in the ontology, with the help of a language model; \emph{Semantic Bridging} links the criteria to the facts that support them; and \emph{Knowledge Exploration} answers questions by symbolic reasoning. The language model acts as a translator rather than as a reasoner, and the methodology is independent of the domain: an instance is defined by its documents, its ontology and its decision. This study uses two instances, summarized in Table~\ref{tab:casos}.
+
+\paragrafo{QuemPUC.} The first instance identifies the expertise of PUC-Rio faculty from their Lattes CVs, an application that the KOA thesis itself mentions as ongoing \cite[§8.5]{seabra2026}. Onboarding is the most expensive step of the system, since every published work goes through the language model, and Computer Science alone accounts for 7,276 works. A locally run model would also keep the CV data within the institution.
+
+\paragrafo{BNDES contracts.} The second instance is the one in which KOA was defined: IT service contracts of the Brazilian Development Bank (BNDES), assessed for their cybersecurity criticality. Here the language model must read a whole contract and write facts according to a service-contract ontology based on UFO.
+
+The two instances stress a small model in opposite ways. QuemPUC sends many short texts per call and offers a long list of candidate labels; BNDES sends one long document together with a schema and an output example. A challenge that appears in both is likely to belong to the model; one that appears in only one is likely to belong to the input.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The two KOA instances and how they put pressure on a small model.}
+  \label{tab:casos}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+     & \textbf{QuemPUC} & \textbf{BNDES} \\
+    \midrule
+    LLM input & many short texts: titles and abstracts of 7,276 works & few long documents: 68 contracts, from 26,000 to 117,000 characters \\
+    Vocabulary & broad and shallow: CoReO competence ontology and 15,070 CSO/VIVO labels & narrow and deep: UFO-based service contract ontology \\
+    Pressure on a small model & many works per call, many labels & one long document, a rich schema \\
+    Reference & keywords declared by the authors & outputs of the KOA thesis author \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

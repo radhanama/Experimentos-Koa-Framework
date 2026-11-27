@@ -1,0 +1,20 @@
+\section{Evaluation}
+\label{sec:avaliacao}
+
+Evaluating expertise extraction runs into the well-known difficulty that there is no gold standard that says, for each work, which concepts are correct. For this reason, the evaluation combines a main metric, based on what the authors themselves declared, with auxiliary metrics that help interpret it. All of them are computed by rule from the stored outputs of each run, so they can be recomputed at any time.
+
+\subsection{Agreement with the author}
+
+Lattes allows authors to attach up to six keywords to each work. These keywords are never shown to the extractor, and they act as a reference independent of the model. Since they are in Portuguese and the extracted concepts are in English, the two lists are compared by embedding: a concept matches a keyword when their cosine similarity is at least 0.75. This threshold was fixed before the comparisons, and the ranking of the models holds when it is moved to 0.70 or 0.80.
+
+The main metric is the \textbf{hit rate}, defined as the fraction of works with keywords for which the model found at least one of them. The choice reflects how the system is used, since to answer ``who works on X'' what matters is that the main topic of each work is captured. A work for which the model returns nothing counts as an error. Precision is also recorded, but it should be read as a lower bound, since authors usually list few keywords and a correct concept may not have been declared.
+
+\subsection{Auxiliary metrics}
+
+When the author's reference is small, a second measure is used, the \emph{strong-model core}: the fraction of works for which the model found some concept extracted by at least two of three strong models. This measure indicates agreement with strong models, not truth, and is therefore used only to confirm the direction indicated by the author metric.
+
+Two other quantities accompany every comparison. The first is noise. When the same prompt was repeated three times, the variation between runs turned out to be a property of each model, ranging from none to 10 points. For this reason, a difference between configurations is only considered when it exceeds the model's own noise range. The second is coverage, defined as the fraction of the submitted works that received at least one concept.
+
+\subsection{End-to-end evaluation}
+
+Good extraction only matters insofar as it improves the answers of the search. To verify this effect, the whole of Computer Science is re-extracted with one model and one configuration, and a set of 34 questions is run over each resulting knowledge base, always with the same strong model in the search step. The answers are compared with those obtained on the production knowledge base in three respects: the intent assigned to the question, the grounded concepts (by the Jaccard index) and the top three people in the answer. Re-extracting the knowledge base with the production model itself provides the reconstruction noise, which serves as a floor for the other comparisons. The agreement measured in this way reflects the stability of the answers and not their correctness.

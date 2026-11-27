@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Threats to validity and how they were mitigated.}
+  \label{tab:ameacas}
+  \small
+  \begin{tabularx}{\textwidth}{@{}LL@{}}
+    \toprule
+    Threat & Mitigation \\
+    \midrule
+    Predominance of one family (Gemini) & open Gemma, Llama and Qwen models, via API and locally \\
+    Rich ontology only for Computer Science & Psychology as a control area \\
+    Tuning and evaluating on the same sample & validation on an independent sample \\
+    BNDES metric changed after the runs & flaw found by reading outputs, not the ranking; same rule; both versions published \\
+    Reference check and error reading by an LLM agent & checklist fixed beforehand, quotations verified by script; followed and reviewed by the first author \\
+    Search agreement is not correctness & reported as stability; correctness left for future work \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

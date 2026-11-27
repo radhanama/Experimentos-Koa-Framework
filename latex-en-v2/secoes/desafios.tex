@@ -1,0 +1,40 @@
+\section{Challenges for small language models}
+\label{sec:desafios}
+
+Reading the two instances together, the failures of the smaller models fall into seven recurring challenges. Table~\ref{tab:desafios} summarizes them; the paragraphs below give the evidence and the mitigation that worked. Five of the seven can be compensated by calibration. The context budget can be compensated only when the input can be split, and the capability floor cannot be compensated at all.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Challenges that small language models face in ontology-grounded extraction, with the evidence from each instance and the mitigation that worked.}
+  \label{tab:desafios}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}LLL@{}}
+    \toprule
+    Challenge & QuemPUC & BNDES & Mitigation \\
+    \midrule
+    C1. Distraction by prompt content & weak models follow an unsuitable candidate list and copy the header; closed vocabulary 9--35 points below free extraction & local models copy 36--58\% of the items of the example contract & remove from the prompt what should not shape the answer; extract freely, map afterwards \\
+    C2. Output structure under batching & wrong identifiers, concepts piled onto the first work; coverage of gemma3:4b 0.34 & clauses treated as independent items helped qwen2.5:3b & batches of 5, short identifiers, one work at a time in the instruction \\
+    C3. Context budget & 300 works in one call halve the hit rate of 3.5-flash-lite; a whole thesis in one call returns nothing & a 40,000-token prompt does not fit 16,000 tokens; the cut example shows 4 of 22 clauses & split the input; for local models, an open problem \\
+    C4. Reasoning budget & minimal reasoning free for Gemma 26b, but $-$14 to $-$22 points for Gemma 31b; local Gemma exhausts its output & reasoning on is part of the best local configuration & set reasoning per model, never globally \\
+    C5. Model-specific noise & from $\pm$0 to $\pm$10 points over three runs & 0.00--0.06 F1 between default replicates & measure noise first; union of runs \\
+    C6. Ungrounded continuation & --- (short inputs) & continuation 61--69\% grounded, first part 98--100\% & resend the source, or split so no continuation is needed \\
+    C7. Capability floor & qwen2.5:3b 0.35, qwen2.5:0.5b 0.07 & three local models without a usable ABox (F1 0.00--0.05) & none by calibration; screen on a small sample \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragrafo{C1. Distraction by prompt content.} The strongest models ignore parts of the prompt that do not fit the input; the weaker ones follow them. In QuemPUC, the candidate list built by embedding similarity is useful in Computer Science but misleading in Psychology, and the 3.x lite models stayed between 0.18 and 0.21 when asked to ignore it, rising to 0.63--0.67 only when the list was removed. For the work ``Optimization of Reservoir Development Plan Using the System OCTOPUS'', 3.1-flash-lite returned only the faculty member's area, copied from the prompt header. Restricting the output to the ontology's terms, which seems the safest way to obtain valid concepts, was the worst configuration for every model. At BNDES, the same tendency appears as copying: gemma3:4b, llama3.2:3b and qwen2.5:0.5b repeat the TBox and reproduce 36\% to 58\% of the items of the example contract. The mitigation is to keep in the prompt only what should shape the answer, and to move the alignment with the ontology to a deterministic mapping step after a free extraction.
+
+\paragrafo{C2. Output structure under batching.} Asking for many items in one structured answer is where small models lose track. In QuemPUC, with batches of 80 works, the local models copied wrong identifiers, piled all concepts onto the first work of the batch or skipped works, and gemma3:4b covered only 34\% of them. Batches of 5 works raised that coverage to 0.91--1.00 and also helped 3.5-flash by 8 points; short identifiers removed the copying; and the \cod{separado} instruction kept the concepts of each work apart. At BNDES, treating each clause as an independent item was part of the best configuration of qwen2.5:3b.
+
+\paragrafo{C3. Context budget.} The useful context is a property of each model and is reached well before the advertised limit \cite{liu2024,modarressi2025}. With 300 works in one call, 3.5-flash-lite loses half of its hit rate while 2.5-flash-lite loses nothing, and with a 643,000-character thesis in one call, 3.5-flash-lite returns nothing, although every model covers it when it is split into 38 chunks. At BNDES the budget is not a tuning choice but a hard limit. The notebook prompt has about 40,000 tokens: instruction, schema, an output example and the contract. The local models hold 16,000 tokens on a 6~GB GPU, so the example had to be cut, and the cut example shows only 4 of the 22 clauses and 9 of the 51 fact types. The model is left with no way to learn the rest of the schema, which is why the local models only match the baseline. Splitting the contract solves the part that depends on the document, but not the part that depends on the schema; a compact schema description is the open problem.
+
+\paragrafo{C4. Reasoning budget.} Reasoning helps some models and hurts others, and its cost is paid from the same output budget as the answer. Minimal reasoning cost Gemma 26b nothing and made it 4 to 13 times faster, but cost Gemma 31b 14 to 22 points. In the local Gemma, reasoning used up the output budget before the answer was written in QuemPUC, while at BNDES turning it on was part of that model's best configuration. Reasoning is therefore a per-model and per-instance setting.
+
+\paragrafo{C5. Model-specific noise.} Outputs vary even at low temperature \cite{atil2024}, and the variation is a property of the model: from none to 10 points over three runs of the same prompt in QuemPUC, and from 0.00 to 0.06 F1 at BNDES, reaching 0.16 between replicates in the error-driven tuning. A difference between configurations smaller than this range is not a difference. Noise can also be turned into an advantage: the union of the concepts of three runs added 4 to 8 points and brought 2.5-flash-lite and 3.1-flash-lite to 0.74, above a single run of 3.5-flash, at about one thirteenth of the cost.
+
+\paragrafo{C6. Ungrounded continuation.} When the output of a long document does not fit one answer, the BNDES notebook asks for a continuation based only on the Prolog already generated. Every model tested writes the first part of the output with 98\% to 100\% of its items grounded in the contract, but the continuation drops to 61\%--69\%, and a quarter of the baseline's items are not in the contract at all. The problem is not specific to small models, but it weighs more on them, because resending the source costs exactly the context they lack. Processing the contract in chunks, so that no continuation is needed, raises grounding to 0.97--1.00.
+
+\paragrafo{C7. Capability floor.} Below a certain capability, no configuration helps. In QuemPUC, qwen2.5:3b reaches 0.35 and qwen2.5:0.5b 0.07, with no eligible configuration. At BNDES, three local models never produce a usable ABox. The floor depends on the step, however: in Ontological Unpacking, with short input, only llama3.2:3b and qwen2.5:0.5b failed, and the semantic ground worked in 7 of the 13 models, including the local gemma4:e4b. A cheap calibration sample is enough to detect a model below the floor before it is used at scale.
+
+\paragrafo{Operational challenges.} Two practical issues complete the picture. A smaller model is not necessarily a cheaper one: 2.5-flash-lite, the cheapest of all, extracted the whole Computer Science knowledge base for US\$~0.38, while the local Gemma, free per token, took 3 hours and 20 minutes against 68 to 98 minutes through the API. Free API tiers, in turn, proved unreliable for measurement: 9\% of the calls to gemma-4-31b failed, against 0.2\% for the paid models.

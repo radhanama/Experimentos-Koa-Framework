@@ -1,0 +1,137 @@
+%% -*- coding: utf-8; -*-
+%% Article: Small models, explicit knowledge: per-model prompt calibration for ontology-grounded extraction
+%% (English). Built on the official PUC-Rio template (thesispuc.cls, the one
+%% shared on Overleaf), with abntex2cite + abnt-alf.bst for references, and
+%% without the front matter: the text starts at the title, as an article.
+%% Compile: pdfLaTeX + BibTeX (Overleaf default), or: latexmk -pdf main.tex
+% thesispuc.cls redefines the TeX primitives \day, \month and \year as
+% metadata setters; TikZ needs the primitives. Keep them, give the class's
+% setters other names (\pucday, \pucmonth, \pucyear) and restore them.
+\let\primday\day \let\primmonth\month \let\primyear\year
+\documentclass[msc,american]{thesispuc}
+\let\pucday\day \let\pucmonth\month \let\pucyear\year
+\let\day\primday \let\month\primmonth \let\year\primyear
+
+%%%
+%%% Additional packages (the template's, plus what the article uses)
+%%%
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage[%
+    dvipsnames,
+    svgnames,
+    x11names,
+    fixpdftex,
+    table
+]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+% ABNT references, alphabetical (the template's choice)
+\usepackage[alf,bibjustif,abnt-emphasize=bf]{abntex2cite}
+
+% characters inputenc does not know
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+
+\usecolour{true}
+
+%%%
+%%% Metadata (the class writes them into the PDF)
+%%%
+\author{Radhanama Mesiano}
+\authorR{Mesiano, Radhanama}
+\advisor{Sérgio Lifschitz}{Prof.}
+\advisorR{Lifschitz, Sérgio}
+\title{Modelos pequenos, conhecimento explícito: calibração do prompt por modelo para extração ancorada em ontologias}
+\titleuk{Small models, explicit knowledge: per-model prompt calibration for ontology-grounded extraction}
+\pucday{26}
+\pucmonth{November}
+\pucyear{2026}
+\city{Rio de Janeiro}
+\department{Informática}
+\program{Informática}
+\school{Pós-Graduação em Informática}
+\university{Pontifícia Universidade Católica do Rio de Janeiro}
+\uni{PUC-Rio}
+\keywords{%
+  \key{small language models}
+  \key{knowledge extraction}
+  \key{ontologies}
+  \key{neurosymbolic systems}
+  \key{prompt calibration}
+}
+
+%%%
+%%% Article instead of dissertation
+%%%
+\makeatletter
+% no cover, title page, jury, catalog card, abstracts or table of contents
+\renewcommand{\puc@showfrontmatter}{%
+  \selectlanguage{american}%
+  \puc@setmargins@text%
+  \normalfont%
+  \puc@setpagestyle%
+}
+\makeatother
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\setlist{nosep,leftmargin=*}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\paragrafo}[1]{\textbf{#1}}
+
+\begin{document}
+\renewcommand{\bibname}{References}
+
+%---------- Title ----------%
+\begin{center}
+  {\arial\bfseries\Large Small models, explicit knowledge:\\per-model prompt calibration for\\ontology-grounded extraction\par}
+  \vspace{1em}
+  % Co-authors: Sérgio (advisor) confirmed on 23/11. Antony Seabra (author of
+  % KOA) was suggested by Sérgio and Daniel Schwabe was invited on 20/11;
+  % uncomment once each one accepts.
+  {\large Radhanama Mesiano \quad Sérgio Lifschitz%
+   % \quad Antony Seabra%
+   % \quad Daniel Schwabe%
+   \par}
+  \vspace{0.3em}
+  {\small Department of Informatics, Pontifical Catholic University of Rio de Janeiro (PUC-Rio)\\
+   \texttt{radha@puc-rio.br}, \texttt{sergio@inf.puc-rio.br}\par}
+  \vspace{0.3em}
+  {\small Rio de Janeiro, November 2026\par}
+\end{center}
+\vspace{1em}
+
+\input{secoes/resumo}
+\input{secoes/introducao}
+\input{secoes/relacionados}
+\input{secoes/instancias}
+\input{secoes/pipeline}
+\input{secoes/avaliacao}
+\input{secoes/resultados}
+\input{secoes/bndes}
+\input{secoes/desafios}
+\input{secoes/discussao}
+\input{secoes/ameacas}
+\input{secoes/conclusao}
+
+% references as an unnumbered section, not a chapter on a new page
+\bibliographystyle{abnt-alf}
+\begingroup
+\renewcommand{\chapter}{\section}
+\bibliography{referencias}
+\endgroup
+
+\end{document}
