@@ -1,7 +1,7 @@
 # Small Models, Explicit Knowledge — reproduction material
 
-Artifacts of the paper *Small Models, Explicit Knowledge: Per-Model Prompt Calibration for
-Ontology-Grounded Extraction* (Mesiano, Seabra, Schwabe, Lifschitz). The paper is in
+Artifacts of the paper *Small Models, Explicit Knowledge: Prompt Calibration for Ontology-Grounded
+Extraction* (Mesiano, Seabra, Schwabe, Lifschitz). The paper is in
 `latex-edbt/` (PDF: `artigo-slm-koa-edbt.pdf`). The rest of this README and the notes are in
 Portuguese; the table at the end maps the Portuguese identifiers to the English names used in
 the paper.
