@@ -1,0 +1,35 @@
+% Figure 1: the KOA pipeline in QuemPUC. The LLM only translates; reasoning is symbolic.
+\definecolor{destaque}{HTML}{2A6FDB}
+\begin{tikzpicture}[
+    font=\small,
+    caixa/.style={draw=black!60, rounded corners=3pt, minimum width=3.2cm,
+                  minimum height=1.45cm, align=center, inner sep=3pt},
+    trocada/.style={caixa, draw=destaque, line width=1.1pt, fill=destaque!10},
+    sub/.style={font=\footnotesize\color{black!65}},
+    seta/.style={-{Stealth[length=2.2mm]}, draw=black!60, line width=0.7pt},
+    etapa/.style={font=\scriptsize\bfseries\arial\color{black!60}, anchor=west},
+    node distance=0.55cm
+  ]
+  % knowledge base construction
+  \node[caixa] (lattes) {\textbf{Lattes CVs}\\[-1pt]{\footnotesize\color{black!65}faculty, works}\\[-2pt]{\footnotesize\color{black!65}title + abstract}};
+  \node[trocada, right=of lattes] (extr) {\textbf{LLM extraction}\\[-1pt]{\footnotesize concepts + 6 roles}\\[-2pt]{\footnotesize batches of works}};
+  \node[caixa, right=of extr] (map) {\textbf{Mapping}\\[-1pt]{\footnotesize\color{black!65}match by embedding}\\[-2pt]{\footnotesize\color{black!65}or new concept}};
+  \node[caixa, right=of map] (kb) {\textbf{Prolog KB}\\[-1pt]{\footnotesize\color{black!65}\texttt{role(w, concept)}}\\[-2pt]{\footnotesize\color{black!65}+ CoReO, CSO, VIVO}};
+  \node[font=\footnotesize\bfseries, below=2pt of extr] (nota) {model swapped in this study};
+  % search
+  \node[caixa, below=1.9cm of lattes] (perg) {\textbf{Question}\\[-1pt]{\footnotesize\color{black!65}who does what?}};
+  \node[caixa, right=of perg] (busca) {\textbf{Search steps}\\[-1pt]{\footnotesize\color{black!65}LLM: intent, topic,}\\[-2pt]{\footnotesize\color{black!65}query, explanation}};
+  \node[caixa, right=of busca] (motor) {\textbf{Prolog engine}\\[-1pt]{\footnotesize\color{black!65}runs the query}\\[-2pt]{\footnotesize\color{black!65}over the KB}};
+  \node[caixa, right=of motor] (resp) {\textbf{Answer}\\[-1pt]{\footnotesize\color{black!65}people + evidence}};
+  % stage labels
+  \node[etapa] at ([yshift=4mm]lattes.north west) {KNOWLEDGE BASE CONSTRUCTION};
+  \node[etapa] at ([yshift=4mm]perg.north west) {SEARCH};
+  % arrows
+  \draw[seta] (lattes) -- (extr);
+  \draw[seta] (extr) -- (map);
+  \draw[seta] (map) -- (kb);
+  \draw[seta] (perg) -- (busca);
+  \draw[seta] (busca) -- (motor);
+  \draw[seta] (motor) -- (resp);
+  \draw[seta] (kb.south) -- ++(0,-0.75) -| (motor.north);
+\end{tikzpicture}

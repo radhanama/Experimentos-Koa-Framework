@@ -1,0 +1,25 @@
+\begin{table*}[t]
+  \centering
+  \caption{Calibration on the tuning sample (98 works with author keywords). Default = production prompt, range over three runs; noise = half-range of those runs; calibrated = configuration chosen for the model; single = the best configuration shared by all models (\cod{separate} + \cod{short-ids} + \cod{batch5}); $\Delta$ = calibrated $-$ single, with the 95\% interval of the paired difference (bold when it excludes zero). Cost per thousand works, with billed tokens.}
+  \label{tab:calibracao}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    Model & Calibrated configuration & Default & Noise & Calibrated & Single & $\Delta$ [95\% CI] & \makecell{US\$ per\\thousand works} \\
+    \midrule
+    2.5-flash-lite (production) & \cod{separate} + \cod{short-ids} + \cod{batch5} & 0.63 & ±1 & 0.68 & 0.68 & 0.00 & 0.07--0.11 \\
+    2.5-flash & \cod{default} + \cod{batch5} & 0.39--0.59 & ±10 & 0.67 & 0.67 & 0.00 \ic{-0.06}{0.06} & 2.0--2.9 \\
+    3.5-flash & \cod{default} + \cod{batch5} & 0.56--0.58 & ±1 & 0.66 & 0.64 & +0.02 \ic{-0.03}{0.07} & 3.7--4.5 \\
+    3.1-flash-lite & \cod{central}, no list & 0.34 & ±0 & 0.70 & 0.53 & \textbf{+0.17 \ic{0.07}{0.28}} & 0.14--0.22 \\
+    3.5-flash-lite & \cod{literal}, no list & 0.42--0.61 & ±10 & 0.63 & 0.49 & \textbf{+0.14 \ic{0.03}{0.26}} & 0.27--0.33 \\
+    gemma-4-26b (API) & \cod{separate} + \cod{short-ids} + \cod{batch5}, min. reasoning & 0.57--0.59 & ±1 & 0.67 & 0.67 & 0.00 & not verified \\
+    gemma-4-31b (API) & \cod{default} & 0.58--0.60 & ±1 & 0.64 & 0.64 & 0.00 \ic{-0.07}{0.07} & not verified \\
+    gemma4:e4b (local) & \cod{default} + \cod{short-ids}, no reasoning & 0.61--0.62 & ±1 & 0.65 & 0.64 & +0.01 \ic{-0.08}{0.10} & 0 \\
+    gemma3:4b (local) & \cod{separate} + \cod{short-ids} + \cod{batch5} & 0.26--0.36 & ±5 & 0.68 & 0.68 & 0.00 & 0 \\
+    llama3.2:3b (local) & \cod{default} + \cod{batch5} & 0.31--0.47 & ±8 & 0.60 & 0.60 & 0.00 \ic{-0.09}{0.09} & 0 \\
+    qwen2.5:3b (local) & \cod{literal} & 0.27--0.29 & ±1 & 0.35 & 0.30 & +0.05 \ic{-0.04}{0.14} & 0 \\
+    qwen2.5:0.5b (local) & none eligible & 0.00 & --- & 0.07 & --- & --- & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

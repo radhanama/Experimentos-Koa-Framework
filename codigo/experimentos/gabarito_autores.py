@@ -121,7 +121,7 @@ def avaliar(a) -> None:
                 cache[t] = v / (np.linalg.norm(v) or 1.0)
         return [cache[t] for t in textos]
 
-    linhas_json = []
+    linhas_json, por_obra = [], []
     print("%-34s %-11s %-16s %5s %6s %7s %7s %7s %7s" % (
         "modelo/prompt", "vocab", "texto", "obras", "c/obra", "rec_emb", "prec_emb", "rec_eq", "acerta"))
     for f in a.arquivos:
@@ -137,6 +137,7 @@ def avaliar(a) -> None:
             if not obras:
                 continue
             rec_n = rec_d = prec_n = prec_d = eq = acerta = n_conc = 0
+            obra_a_obra = {}
             for u in obras:
                 kws = gab[u]["kw"]
                 conc = sorted(por.get(u, ()))
@@ -144,6 +145,7 @@ def avaliar(a) -> None:
                 rec_d += len(kws)
                 eq += sum(1 for k in kws if norm(k) in {norm(x) for x in conc})
                 if not conc:
+                    obra_a_obra[u] = [0, 0, 0]
                     continue
                 vk, vc = np.array(vetores(kws)), np.array(vetores(conc))
                 sim = vk @ vc.T
@@ -151,6 +153,9 @@ def avaliar(a) -> None:
                 prec_n += int((sim.max(axis=0) >= a.limiar).sum())
                 prec_d += len(conc)
                 acerta += bool((sim >= a.limiar).any())
+                # [acertou, nº de conceitos, nº de conceitos que batem com alguma palavra]
+                obra_a_obra[u] = [int(bool((sim >= a.limiar).any())), len(conc),
+                                  int((sim.max(axis=0) >= a.limiar).sum())]
             print("%-34s %-11s %-16s %5d %6.2f %7.3f %7.3f %7.3f %7.3f" % (
                 "%s/%s" % (c["modelo"], c.get("prompt", "padrao")), c.get("vocab"), c.get("texto"),
                 len(obras), n_conc / len(obras), rec_n / max(1, rec_d), prec_n / max(1, prec_d),
@@ -163,6 +168,10 @@ def avaliar(a) -> None:
                 "c_obra": round(n_conc / len(obras), 3),
                 "rec": round(rec_n / max(1, rec_d), 3), "prec": round(prec_n / max(1, prec_d), 3),
                 "rec_eq": round(eq / max(1, rec_d), 3), "acerta": round(acerta / len(obras), 3)})
+            por_obra.append({**linhas_json[-1], "obras": obra_a_obra})
+    if a.por_obra:
+        # o acerto obra a obra, para intervalos de confiança pareados (bootstrap)
+        json.dump(por_obra, open(a.por_obra, "w"), ensure_ascii=False)
     if a.json:
         # Acumula: a mesma (arquivo, célula, limiar) avaliada de novo substitui a anterior.
         chave = lambda r: (r["arquivo"], r["modelo"], r["prompt"], r["vocab"], r["texto"],
@@ -207,6 +216,7 @@ def main() -> None:
     ap.add_argument("--gabarito", default="/tmp/gabarito_autores.json")
     ap.add_argument("--limiar", type=float, default=0.8)
     ap.add_argument("--uids", help="JSON [uid] da amostra, para células sem _tam")
+    ap.add_argument("--por-obra", help="grava [acertou, conceitos, conceitos que batem] por obra de cada célula")
     ap.add_argument("--json", help="acumula as métricas por célula neste JSON (tabela de resultados)")
     a = ap.parse_args()
     {"construir": construir, "avaliar": avaliar, "calibrar": calibrar}[a.acao](a)

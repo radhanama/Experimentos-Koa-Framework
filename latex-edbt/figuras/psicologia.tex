@@ -1,0 +1,33 @@
+% Figure 2: Psychology, hit rate against the authors' keywords
+% (57 works), default prompt vs. configuration chosen on Computer Science.
+\definecolor{destaque}{HTML}{2A6FDB}
+\begin{tikzpicture}[x=8.2cm, y=-0.62cm, font=\small]
+  % x axis from 0 to 0.8
+  \foreach \t/\r in {0/0,0.2/0.2,0.4/0.4,0.6/0.6,0.8/0.8} {
+    \draw[black!15] (\t,0.4) -- (\t,10.6);
+    \node[font=\footnotesize, black!60] at (\t,11.1) {\r};
+  }
+  % model / default / calibrated / label
+  \foreach [count=\i] \m/\d/\c/\txt in {
+      3.1-flash-lite/0.05/0.63/{0.63 (+58 pp)},
+      llama3.2:3b (local)/0.05/0.54/{0.54 (+49 pp)},
+      3.5-flash-lite/0.21/0.67/{0.67 (+46 pp)},
+      2.5-flash-lite/0.37/0.70/{0.70 (+33 pp)},
+      gemma3:4b (local)/0.35/0.67/{0.67 (+32 pp)},
+      gemma4:e4b (local)/0.30/0.61/{0.61 (+31 pp)},
+      qwen2.5:3b (local)/0.00/0.18/{0.18 (+18 pp)},
+      2.5-flash/0.63/0.67/{0.67 (+4 pp)},
+      gemma-4-26b (API)/0.63/0.67/{0.67 (+4 pp)},
+      3.5-flash/0.68/0.70/{0.70 (+2 pp)}} {
+    \node[anchor=east] at (-0.02,\i) {\m};
+    \draw[black!40, line width=1.2pt] (\d,\i) -- (\c,\i);
+    \fill[black!40] (\d,\i) circle (2.4pt);
+    \fill[destaque] (\c,\i) circle (2.7pt);
+    \node[anchor=west, font=\footnotesize, black!70, fill=white, inner sep=1pt] at ([xshift=5pt]\c,\i) {\txt};
+  }
+  % legend
+  \fill[black!40] (0.0,-0.6) circle (2.4pt);
+  \node[anchor=west, font=\footnotesize] at (0.015,-0.6) {default prompt};
+  \fill[destaque] (0.42,-0.6) circle (2.7pt);
+  \node[anchor=west, font=\footnotesize] at (0.435,-0.6) {calibrated configuration};
+\end{tikzpicture}

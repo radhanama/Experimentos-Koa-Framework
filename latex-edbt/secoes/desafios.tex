@@ -1,0 +1,40 @@
+\section{Challenges for small language models}
+\label{sec:desafios}
+
+Reading the two instances together, the failures of the smaller models fall into seven recurring challenges. Table~\ref{tab:desafios} gives the evidence from each instance and the mitigation that worked; the paragraphs below add only what the table cannot carry, namely why each failure happens and where its mitigation stops. Five of the seven can be compensated by calibration. The context budget can be compensated only when the input can be split, and the capability floor cannot be compensated at all.
+
+\begin{table*}[t]
+  \centering
+  \caption{Challenges that small language models face in ontology-grounded extraction, with the evidence from each instance and the mitigation that worked.}
+  \label{tab:desafios}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}LLL@{}}
+    \toprule
+    Challenge & QuemPUC & BNDES & Mitigation \\
+    \midrule
+    C1. Distraction by prompt content & weak models follow an unsuitable candidate list and copy the header; closed vocabulary 9--35 points below free extraction & local models copy 36--58\% of the items of the example contract & remove from the prompt what should not shape the answer; extract freely, map afterwards \\
+    C2. Output structure under batching & wrong identifiers, concepts piled onto the first work; coverage of gemma3:4b 0.34 & clauses treated as independent items helped qwen2.5:3b & batches of 5, short identifiers, one work at a time in the instruction \\
+    C3. Context budget & 300 works in one call halve the hit rate of 3.5-flash-lite; a whole thesis in one call returns nothing & a 40,000-token prompt does not fit 16,000 tokens; the cut example shows 4 of 22 clauses & split the input; for local models, an open problem \\
+    C4. Reasoning budget & minimal reasoning free for gemma-4-26b, but $-$14 to $-$22 points for gemma-4-31b; local Gemma exhausts its output & reasoning on is part of the best local configuration & set reasoning per model, never globally \\
+    C5. Model-specific noise & from $\pm$0 to $\pm$10 points over three runs & 0.00--0.06 F1 between default replicates on ten contracts & measure noise first; union of runs \\
+    C6. Ungrounded continuation & --- (short inputs) & continuation 61--69\% grounded, first part 98--100\% & resend the source, or split so no continuation is needed \\
+    C7. Capability floor & qwen2.5:3b 0.35, qwen2.5:0.5b 0.07 & three local models without a usable ABox (F1 0.00--0.05) & none by calibration; screen on a small sample \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragrafo{C1. Distraction by prompt content.} The strongest models ignore parts of the prompt that do not fit the input; the weaker ones follow them, whether the part is a candidate list (QuemPUC), a header or an output example (BNDES). Asking the model to ignore the distracting part is not enough; it has to leave the prompt (Section~\ref{sec:resultados}). The mitigation is to keep in the prompt only what should shape the answer, and to move the alignment with the ontology to a deterministic mapping step after a free extraction. It is also where a choice per model pays off: the two models that over-follow the list are the only ones for which a configuration of their own beats the shared one on the tuning sample (Section~\ref{sec:unica}).
+
+\paragrafo{C2. Output structure under batching.} Asking for many items in one structured answer is where small models lose track of which output belongs to which input. The corrections are structural and suit almost every model, including the strongest ones: fewer items per call, identifiers short enough to copy, and an instruction that keeps the items apart.
+
+\paragrafo{C3. Context budget.} The useful context is a property of each model and is reached well before the advertised limit \cite{liu2024,modarressi2025}. In QuemPUC it is a tuning choice, since the works of a call can be split at will. At BNDES it is a hard limit: instruction, schema, output example and contract must share the call, the local models hold 16,000 tokens on a 6~GB GPU, and the example that fits no longer shows the schema. Splitting the contract solves the part that depends on the document, but not the part that depends on the schema; a compact schema description is the open problem.
+
+\paragrafo{C4. Reasoning budget.} Reasoning helps some models and hurts others, and its cost is paid from the same output budget as the answer. The same setting was free for one Gemma model and costly for another of the same family, and the local Gemma needed it off in one instance and on in the other. Reasoning is therefore a per-model and per-instance setting.
+
+\paragrafo{C5. Model-specific noise.} Outputs vary even at low temperature \cite{atil2024}, and the variation is a property of the model. A difference between configurations smaller than this range is not a difference, and the range itself grows as the sample shrinks, as the three-contract tuning at BNDES showed. Noise can also be turned into an advantage, since the union of the concepts of three runs of a cheap model outperformed a single run of an expensive one.
+
+\paragrafo{C6. Ungrounded continuation.} When the output of a long document does not fit one answer, the BNDES notebook asks for a continuation based only on the Prolog already generated, and that is where the invented facts come from. The problem is not specific to small models, but it weighs more on them, because resending the source costs exactly the context they lack. Processing the contract in chunks, so that no continuation is needed, removes it.
+
+\paragrafo{C7. Capability floor.} Below a certain capability, no configuration helps. The floor depends on the step, however: with short input, in Ontological Unpacking and in the semantic ground, models that fail at Onboarding still work. A cheap calibration sample is enough to detect a model below the floor before it is used at scale.
+
+\paragrafo{Operational challenges.} Two practical issues complete the picture: a smaller model is not necessarily a cheaper or faster one, and free API tiers proved unreliable for measurement (Sections~\ref{sec:resultados} and~\ref{sec:bndes}).

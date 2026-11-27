@@ -1,0 +1,20 @@
+\begin{table*}[t]
+  \centering
+  \caption{Agreement between search over each rebuilt knowledge base and search over the production knowledge base (34 questions), with 95\% bootstrap intervals over the questions. The last two columns give the paired difference from the control, that is, from the knowledge base rebuilt with the production model and prompt (bold when the interval excludes zero).}
+  \label{tab:pontaaponta}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+     & & & & & \multicolumn{2}{c}{Difference from the control [95\% CI]} \\
+    \cmidrule(l){6-7}
+    Knowledge base & Coverage & Intent & Grounded concepts & Top 3 people & Grounded concepts & Top 3 people \\
+    \midrule
+    Production × production (search noise) & --- & 0.94 \ic{0.85}{1.00} & 0.91 \ic{0.84}{0.97} & 0.90 \ic{0.79}{0.97} & --- & --- \\
+    Control: 2.5-flash-lite, \cod{default} & 0.89 & 0.97 \ic{0.91}{1.00} & 0.70 \ic{0.62}{0.78} & 0.80 \ic{0.68}{0.91} & --- & --- \\
+    2.5-flash-lite, \cod{top3} & 0.95 & 1.00 & 0.80 \ic{0.73}{0.87} & 0.86 \ic{0.76}{0.94} & \textbf{+0.10 \ic{0.04}{0.18}} & +0.06 \ic{-0.01}{0.14} \\
+    3.1-flash-lite, \cod{central}, no list & 0.99 & 0.94 \ic{0.85}{1.00} & 0.75 \ic{0.66}{0.84} & 0.76 \ic{0.64}{0.86} & +0.05 \ic{-0.04}{0.12} & $-$0.04 \ic{-0.13}{0.04} \\
+    gemma4:e4b local, \cod{default} + \cod{short-ids} & 0.81 & 0.94 \ic{0.85}{1.00} & 0.77 \ic{0.68}{0.85} & 0.79 \ic{0.67}{0.90} & \textbf{+0.07 \ic{0.01}{0.13}} & $-$0.01 \ic{-0.07}{0.05} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

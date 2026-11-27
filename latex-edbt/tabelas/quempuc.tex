@@ -1,0 +1,26 @@
+\begin{table*}[t]
+  \centering
+  \caption{Each calibrated model on the independent validation sample (Computer Science, 32 works with author keywords) and on Psychology (57 works), without readjustment. Hit = hit rate against the author's keywords, with its 95\% Wilson interval; core = hit rate on the strong-model core; prec. = precision against the keywords (a lower bound); gain = calibrated $-$ default on the same works, with the 95\% interval of the paired difference (bold when it excludes zero). The default of gemma-4-31b is its calibrated configuration.}
+  \label{tab:quempuc}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+     & \multicolumn{5}{c}{Validation ($n=32$)} & \multicolumn{2}{c}{Psychology ($n=57$)} \\
+    \cmidrule(lr){2-6}\cmidrule(l){7-8}
+    Model & Hit [95\% CI] & Core & Prec. & \makecell{Concepts\\per work} & Gain over default [95\% CI] & Hit [95\% CI] & Gain over default [95\% CI] \\
+    \midrule
+    2.5-flash-lite (production) & 0.88 \ic{0.72}{0.95} & 0.96 & 0.44 & 3.8 & \textbf{+0.16 \ic{0.03}{0.28}} & 0.70 \ic{0.57}{0.80} & \textbf{+0.33 \ic{0.18}{0.49}} \\
+    2.5-flash & 0.88 \ic{0.72}{0.95} & 0.93 & 0.37 & 4.6 & \textbf{+0.53 \ic{0.34}{0.72}} & 0.67 \ic{0.54}{0.78} & +0.04 \ic{-0.07}{0.14} \\
+    3.5-flash & 0.88 \ic{0.72}{0.95} & 0.94 & 0.45 & 3.1 & +0.03 \ic{-0.06}{0.12} & 0.70 \ic{0.57}{0.80} & +0.02 \ic{-0.05}{0.09} \\
+    3.1-flash-lite & 0.81 \ic{0.65}{0.91} & 0.84 & 0.47 & 3.1 & \textbf{+0.28 \ic{0.09}{0.47}} & 0.63 \ic{0.50}{0.74} & \textbf{+0.58 \ic{0.44}{0.72}} \\
+    3.5-flash-lite & 0.84 \ic{0.68}{0.93} & 0.68 & 0.51 & 2.3 & +0.16 \ic{0.00}{0.31} & 0.60 \ic{0.47}{0.71} & \textbf{+0.39 \ic{0.23}{0.54}} \\
+    gemma-4-26b (API) & 0.88 \ic{0.72}{0.95} & 0.91 & 0.41 & 4.0 & 0.00 \ic{-0.09}{0.09} & 0.67 \ic{0.54}{0.78} & +0.04 \ic{-0.05}{0.12} \\
+    gemma-4-31b (API) & 0.91 \ic{0.76}{0.97} & 0.91 & 0.52 & 2.8 & --- & 0.65 \ic{0.52}{0.76} & --- \\
+    gemma4:e4b (local) & 0.88 \ic{0.72}{0.95} & 0.95 & 0.45 & 3.2 & 0.00 \ic{-0.12}{0.12} & 0.61 \ic{0.48}{0.73} & \textbf{+0.32 \ic{0.19}{0.44}} \\
+    gemma3:4b (local) & 0.88 \ic{0.72}{0.95} & 0.86 & 0.36 & 4.2 & \textbf{+0.41 \ic{0.19}{0.62}} & 0.67 \ic{0.54}{0.78} & \textbf{+0.32 \ic{0.18}{0.46}} \\
+    llama3.2:3b (local) & 0.81 \ic{0.65}{0.91} & 0.68 & 0.30 & 4.9 & \textbf{+0.81 \ic{0.66}{0.94}} & 0.54 \ic{0.42}{0.67} & \textbf{+0.49 \ic{0.35}{0.63}} \\
+    qwen2.5:3b (local) & 0.38 \ic{0.23}{0.55} & 0.06 & 0.54 & 0.8 & \textbf{+0.38 \ic{0.22}{0.56}} & 0.18 \ic{0.10}{0.29} & \textbf{+0.18 \ic{0.09}{0.28}} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

@@ -1,0 +1,19 @@
+\section{Discussion}
+\label{sec:discussao}
+
+\paragrafo{RQ1: what fails.} The failures are the seven challenges of Section~\ref{sec:desafios}. Four of them (C1, C2, C4 and C5) appear in both instances and belong to the model. The context budget (C3) and the ungrounded continuation (C6) belong to the shape of the input: they are a tuning choice when the input is a set of short texts and a hard limit when it is one long document with a rich schema. Below a capability floor (C7), represented here by the two Qwen models, nothing helps.
+
+\paragrafo{RQ2: what calibration recovers.} With the default prompt, quality drops sharply as smaller models are adopted. After calibration, no model above the floor can be distinguished from the calibrated production model on the validation sample, although the sample is too small to show that they are equivalent. Most of the recovery comes from a format correction shared by all models, and the choice per model adds to it only for the models that over-follow the prompt. The practical consequence is that calibrating is worth its cost, which is a few cents and a small sample, but that the search space can be narrow: a default with small batches and short identifiers, and, per model, the decisions on the candidate list and on reasoning.
+
+\paragrafo{RQ3: what carries over.} The effect carries over to search, in the sense that no calibrated knowledge base moves the answers farther from production than rebuilding with the production model does, and to Psychology, where the vocabulary does not cover the field and the gains are larger. It carries over to the BNDES instance only for the API models. There the local models stop at the original configuration, because a long document, its schema and an example do not fit their context. Once the configuration is calibrated, the choice of model is thus a matter of cost and infrastructure for short inputs, and still a matter of capability for long ones.
+
+From these observations follow some practical recommendations for those who intend to use smaller models in a KOA instance:
+\begin{enumerate}
+  \item calibrate each new model on a small sample, with the selection criterion fixed beforehand, and validate the choice on another sample before scaling up;
+  \item measure the noise of each model before interpreting differences between configurations, and report intervals with every score;
+  \item prefer free extraction followed by deterministic mapping, removing from a weak model's prompt everything that should not influence the answer;
+  \item use small batches and short identifiers, split long documents and never ask for a continuation without resending the source;
+  \item do not depend on free tiers for production or measurement, and report coverage alongside any score.
+\end{enumerate}
+
+For QuemPUC in particular, the recommendation is to keep the calibrated 2.5-flash-lite, with a local 4B model as a viable alternative. The largest remaining gain depends on the data rather than on the model, since 93\% of the works have no abstract and obtaining more text is where the greatest margin for improvement lies.

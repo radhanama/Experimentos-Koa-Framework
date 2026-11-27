@@ -1,0 +1,22 @@
+\begin{table}[t]
+  \centering
+  \caption{Threats to validity and how they were mitigated.}
+  \label{tab:ameacas}
+  \small
+  \begin{tabularx}{\columnwidth}{@{}LL@{}}
+    \toprule
+    Threat & Mitigation \\
+    \midrule
+    No gold standard in either instance & independent references; models compared against the same reference \\
+    Small samples & intervals with every result; no claim of equivalence \\
+    Predominance of one family (Gemini) & open Gemma, Llama and Qwen models, via API and locally \\
+    Rich ontology only for Computer Science & Psychology as a control area \\
+    Tuning and evaluating on the same sample & validation on an independent sample; the comparison with a single configuration is in-sample and says so \\
+    Manual calibration, no automatic optimizer as baseline & fixed grid and rule; comparison with the best single configuration \\
+    BNDES metric changed after the runs & flaw found by reading outputs, not the ranking; same rule; both versions published \\
+    Reference check and error reading by an LLM agent, one human reviewer & checklist fixed beforehand, quotations verified by script; followed and reviewed by the first author \\
+    Search agreement is not correctness & reported as stability; correctness left for future work \\
+    Cost counts tokens and time only & hardware, energy and calibration effort stated as excluded; Gemma API prices not verified \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

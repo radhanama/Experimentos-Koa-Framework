@@ -1,0 +1,23 @@
+\begin{table*}[t]
+  \centering
+  \caption{BNDES, Semantic Onboarding: item-level F1 against the reference. Tuning (10 contracts): default run three times (range) → calibrated. Validation (10 other contracts): default → calibrated, and the gain on the same contracts with the 95\% interval of the paired difference (bold when it excludes zero). Precision, recall and grounding: calibrated configuration on validation.}
+  \label{tab:bndes}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    Model & \makecell[l]{Calibrated\\configuration} & \makecell{Tuning: default\\(range) → calibrated} & \makecell{Validation:\\default → calibrated} & Gain [95\% CI] & \makecell{Precision /\\recall} & Grounded & \makecell{US\$ per\\contract} \\
+    \midrule
+    2.5-flash-lite (baseline) & \cod{chunk12k} + \cod{temp02} & 0.13 (0.11--0.15) → 0.22 & 0.12 → 0.19 & +0.06 \ic{-0.02}{0.15} & 0.15 / 0.39 & 0.97 & 0.020 \\
+    2.5-flash & \cod{chunk12k} + \cod{temp02} & 0.12 (0.12--0.13) → 0.32 & 0.13 → 0.30 & \textbf{+0.18 \ic{0.10}{0.24}} & 0.25 / 0.53 & 1.00 & 0.082 \\
+    3.1-flash-lite & \cod{default} & 0.31 (0.29--0.35) & 0.33 & --- & 0.57 / 0.26 & 0.90 & 0.013 \\
+    3.5-flash-lite & \cod{chunk12k} + \cod{temp02} & 0.25 (0.24--0.26) → 0.38 & 0.25 → \textbf{0.37} & \textbf{+0.12 \ic{0.02}{0.24}} & 0.33 / 0.47 & 0.99 & 0.062 \\
+    3.5-flash & \cod{chunk12k} & 0.21 (0.18--0.24) → 0.33 & 0.21 → 0.30 & \textbf{+0.10 \ic{0.05}{0.15}} & 0.22 / 0.54 & 0.98 & 0.306 \\
+    3.6-flash & \cod{chunk12k} & 0.23 (0.21--0.25) → 0.31 & 0.23 → 0.31 & \textbf{+0.08 \ic{0.02}{0.13}} & 0.22 / 0.57 & 0.98 & not verified \\
+    gemma-4-31b (API) & \cod{base} & 0.17 (0.15--0.18) & 0.17 & --- & 0.11 / 0.43 & 0.99 & free tier \\
+    gemma-4-26b (API) & \cod{base} & 0.15 (0.15--0.15) & 0.12 & --- & 0.09 / 0.38 & 0.99 & free tier \\
+    gemma4:e4b (local) & \cod{base} + \cod{think} & 0.10 (0.09--0.11) → 0.13 & 0.10 → 0.13 & +0.03 \ic{0.00}{0.07} & 0.09 / 0.32 & 0.98 & 0 \\
+    qwen2.5:3b (local) & \cod{base} + \cod{indep} & 0.08 (0.06--0.09) → 0.13 & 0.08 → 0.10 & +0.01 \ic{-0.03}{0.05} & 0.12 / 0.14 & 0.84 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

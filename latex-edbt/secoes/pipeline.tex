@@ -1,0 +1,35 @@
+\section{QuemPUC: pipeline and experimental design}
+\label{sec:pipeline}
+
+In QuemPUC, the LLM appears at two distinct moments. When the knowledge base is built, it turns each work into facts, and at search time it turns each user question into a query. Everything that happens between these two moments is symbolic, as Figure~\ref{fig:pipeline} shows. The study swaps the model used for extraction and observes the effect of this swap at both points: on the quality of the extracted facts and on the answers that search produces from them.
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figuras/pipeline}}
+  \caption{The KOA pipeline in QuemPUC. The LLM only translates, and reasoning is symbolic.}
+  \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Corpus and vocabulary}
+
+The Lattes CVs of PUC-Rio faculty are loaded into a Neo4j graph. The main area of the study is Computer Science, with 58 faculty members and 7,276 works, of which only about 7\% have an abstract. Psychology, with 66 faculty members and 4,997 works, serves as a control area, because the available vocabulary was designed for Computer Science and covers its topics poorly.
+
+This vocabulary combines three sources. The CoReO competence ontology anchors six roles that link a work to a concept: \cod{has\_subject\_area}, \cod{uses\_method}, \cod{applies\_to}, \cod{proposes}, \cod{evaluates} and \cod{extends}. CSO and VIVO together provide 15,070 labels for areas and topics. When none of these labels corresponds to what the work is about, the system creates a new concept from the work itself. Role and configuration names are given in English throughout the paper; the system and the artifacts keep the original Portuguese identifiers, and the artifact documentation maps one to the other.
+
+\subsection{Extraction and search}
+
+Extraction is done one faculty member at a time. For each one, the extractor retrieves up to 30 candidate labels by embedding similarity and sends the works to the LLM in batches of 80, each work represented by its title and abstract, the latter cut at 1,200 characters. The instruction, in JSON format, asks for the concepts of each work and the role each concept plays in it, at temperature 0.2. The returned concepts are then mapped to the vocabulary by embedding and stored as Prolog facts of the form \cod{role(work, concept)}.
+
+Search, in turn, calls on the LLM in seven steps, among them classifying the intent of the question and linking its topic to the concepts in the knowledge base. The resulting query is run in Prolog over the knowledge base.
+
+\subsection{Models and configurations}
+
+Twelve models were evaluated in QuemPUC. Five belong to the Gemini family, accessed through an API: 2.5-flash-lite, used in production, 2.5-flash, 3.1-flash-lite, 3.5-flash-lite and 3.5-flash. Two are open Gemma models, also through an API (gemma-4-26b-a4b and gemma-4-31b). The remaining five are open models run locally via Ollama (gemma4:e4b, gemma3:4b, llama3.2:3b, qwen2.5:3b and qwen2.5:0.5b), entirely on a consumer 6~GB GPU, with contexts between 8,000 and 16,000 tokens. The BNDES instance uses the same twelve and adds 3.6-flash, thirteen in all (Section~\ref{sec:bndes}).
+
+The experiments do not change the production code. Each variant replaces exact passages of the instruction at run time, and the run stops if any passage is not found, which ensures that the variation tested is the intended one. Besides the production prompt (\cod{default}), the variants ask for the central concept first (\cod{central}), only one to three concepts (\cod{top3}), the terms used by the work itself (\cod{literal}), the concepts of each work without copying between neighboring works (\cod{separate}), only terms from the candidate list (\cod{closed}) or the model's own terms, ignoring the list (\cod{open}). These variants are combined with other dimensions: the size of the candidate list (30, none or the whole ontology), batches of 5 works instead of 80 (\cod{batch5}), short identifiers for the works (\cod{short-ids}), temperature and the model's reasoning level.
+
+\subsection{Samples and protocol}
+
+All samples are deterministic and all comparisons are paired, that is, models are compared on the same works. The \emph{tuning} sample gathers 3 faculty members with 40 works each, from Computer Science, of which 98 have keywords. The \emph{validation} sample gathers 4 faculty members with 40 works each, all with an abstract, of which 32 have keywords. The \emph{Psychology} sample gathers 5 faculty members with 40 works each, of which 57 have keywords. There are also specific context tests, a test with a long document (Seabra's thesis, with 643,000 characters) and the reconstruction of the full knowledge base.
+
+Each Gemini model was run with 17 to 19 configurations on the tuning sample, and the Gemma and local models with a subset of 10 to 12 of them. The selection rule was fixed before the runs. Coverage of at least 0.90 is required and, among the configurations that reach it, the one with the highest hit rate against the authors wins. Ties of up to 2 points are broken by F1 and then by the number of output tokens. The production prompt is only replaced if it is beaten by more than 2 points. The winning configuration and the runner-up were then validated on the independent sample and taken to Psychology without any readjustment. For 2.5-flash-lite the two finalists, \cod{top3} and the three format corrections together, were tied on the tuning sample (0.67 and 0.68); the validation sample favored the second, which Table~\ref{tab:calibracao} reports as its calibrated configuration.

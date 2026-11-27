@@ -1,0 +1,44 @@
+\section{Results on the BNDES instance}
+\label{sec:bndes}
+
+The BNDES instance makes it possible to check whether the conclusions from QuemPUC hold when the nature of the input changes. Instead of many short texts, the model must now interpret long contracts and produce facts according to a detailed schema. Broadly speaking, calibration again lifts the API models, but not the local ones. The best configuration of a cheap API model reaches an item-level F1 of 0.37 against the thesis author's reference, three times the value obtained with the original configuration of the notebooks (0.12); the paired difference on the ten validation contracts is +0.25 \ic{0.20}{0.31}. The best local model, on the other hand, only matches that original configuration (0.13, a difference of 0.00 \ic{-0.02}{0.03}).
+
+\subsection{Setup}
+
+The thesis notebooks were run with their prompts and post-processing intact, with only the model swapped. In \emph{Semantic Onboarding}, each contract yields a prompt containing the instruction, a frozen TBox (17 metadata keys and 62 fact types), an output example (the thesis author's ABox for another contract, with 79,000 characters, 22 clauses and 51 fact types) and the contract itself. The model writes Prolog facts clause by clause, and the notebook then asks for a continuation based only on the Prolog already generated. Also tested were \emph{Ontological Unpacking}, which translates the decision requirements into concepts and question frames, and the \emph{semantic ground}, the notebook step that writes the decision criteria in Prolog for Semantic Bridging. The last step, which projects the facts onto the UFO ontology, was left out because its notebook was not published. Thirteen models were run: the twelve of QuemPUC and 3.6-flash, from the model family reported in the thesis. The baseline is 2.5-flash-lite, successor of the gemini-2.0-flash-lite used in the notebooks.
+
+The notebook's Onboarding prompt has about 40,000 tokens. It fits neither the local models, limited to 16,000 tokens on the 6~GB GPU, nor the free tier of the Gemma API, which allows 16,000 input tokens per minute. For these models, the default adopted (\cod{base}) is the smallest change that allows the run: the contract is split into chunks of 8,000 characters and the example is cut to 6,000. From there, each adjustment varies a single dimension, be it chunk size, cutting or removing the example, treating clauses as independent items, reasoning or temperature.
+
+\subsection{Samples, protocol and metric}
+
+Of the 68 contracts, 46 have a reference in valid Prolog and are not the contract used as the example. Ordered by hash, 10 of them form the tuning sample and another 10 the validation sample. The protocol, fixed before the runs, follows that of QuemPUC (Section~\ref{sec:pipeline}): the default is run three times to estimate the noise range, each adjustment once, the best pair of adjustments is combined, the choice follows a fixed rule (the default is replaced only if beaten beyond the noise) and the chosen configuration is validated. In total there were 200 runs, at a cost of US\$~42.29 and 73 GPU hours.
+
+Defining the metric required care. Since the contracts follow a single template, most clause facts repeat from one contract to another, and a naive comparison would reward any model that reproduced this common text. For this reason, only the items specific to each contract are compared. Each fact is broken down into items, one per obligation when there is a list. Items present in 3 or more of the 66 reference files are treated as boilerplate and discarded, and the remaining items are matched one to one, within the same clause, by token overlap. F1 is the average per contract, and a contract that is not covered counts as zero. As a floor, comparing one contract's reference with another's gives 0.03.
+
+A reference run may, however, omit correct facts, and a model would then be penalized for being right. To control for this effect, each item is also checked against the contract text: an item is considered \emph{grounded} when 80\% of its tokens appear in the contract. The reference itself is 99.6\% grounded.
+
+\subsection{Corrections during the study}
+
+Two problems were identified during the runs and explicitly corrected. The first concerned the pre-registered metric, which matched whole facts and thereby scored zero for models that write one fact per obligation. The metric became item-level, the 200 runs were rescored with the same rule and both versions were published; the change altered the choice for two models. The second problem was in the notebook, which counted a contract with a lost call as complete, and such a contract is now redone in full. The free tier proved to be the least reliable part of the study, with 9\% of the calls to gemma-4-31b failing against 0.2\% for the paid Gemini models, so that completing that model's runs took days.
+
+\input{tabelas/bndes}
+
+\subsection{Results}
+
+Among the API models, calibration lifted four of the six Gemini models by 8 to 18 points on the validation contracts, with intervals that exclude zero; five of the six end at 2.5 to 3 times the baseline default (Table~\ref{tab:bndes}). 3.1-flash-lite is a case apart, since it needs no adjustment and produces few facts, with the highest precision (0.57) and the lowest recall (0.26). The baseline model itself gains 6 points, from 0.12 to 0.19, a difference that ten contracts cannot distinguish from zero, although eight of the ten improve. The most relevant result from a practical standpoint is that the cheap 3.5-flash-lite (0.37, at US\$~0.06 per contract) outperforms 3.5-flash (0.30, at US\$~0.31), by 7 points \ic{0.03}{0.11} on the same contracts.
+
+The local models tell a different story. gemma4:e4b and qwen2.5:3b beat the floor and are as grounded as the API models, but only match the baseline default, and their own gain from calibration is at most 3 points. gemma3:4b, llama3.2:3b and qwen2.5:0.5b, in turn, reach neither an eligible configuration nor a usable ABox, with F1 between 0.00 and 0.05, since they repeat the TBox and copy 36\% to 58\% of the items of the example contract. The Gemma models accessed through the API come close to the local ones, which is consistent with the fact that they run the same reduced prompt.
+
+The grounding analysis indicates where the invented facts come from. In the notebook's original configuration, a quarter of the baseline's items are not in the contract, and these items come from the continuation call, which receives neither the contract nor the TBox. In every model tested, the first part of the output is 98\% to 100\% grounded, while the continuation stays between 61\% and 69\%. When the contract is processed in chunks, grounding rises to 0.97--1.00. For the local models, the limit is context, because the cut example shows only 4 of the 22 clauses and 9 of the 51 fact types of the full example, leaving the model no way of learning the rest of the schema.
+
+The steps with short input proved more tolerant. In Unpacking, only llama3.2:3b and qwen2.5:0.5b failed, and the semantic ground worked in 7 of the 13 models, including the local gemma4:e4b.
+
+\subsection{Error-driven tuning and reference quality}
+
+After the protocol was completed, an exploratory tuning was carried out. An LLM agent read each model's errors on three contracts and drafted five alternative versions of the prompt, all scored by the same rule. No model improved beyond its own noise, and the original choice held. On a sample of only three contracts that noise is much larger than on ten: the same configuration varied by up to 0.16 F1 between replicates. The error reading and the variants were followed and checked by the first author throughout the process.
+
+The reference itself was also examined. On the 10 validation contracts, 101 of 116 sampled specific facts are correct (0.87, with a 95\% confidence interval between 0.80 and 0.92), none of them is invented, and the typed facts cover 72\% of a 21-item cybersecurity checklist. The labels for this check were assigned by an LLM agent, with quotations verified by script and the labels reviewed by the first author; there was a single reviewer, so no inter-annotator agreement is available.
+
+\subsection{What carries over from QuemPUC}
+
+The QuemPUC lessons on calibration, chunking and model-specific noise are confirmed at BNDES, where the default varies by 0.00 to 0.06 F1 across three runs on the ten tuning contracts. What is not confirmed is the viability of the local models, because extracting a contract requires, in a single call, the schema, an example and a lot of text. It should also be noted that the results cover only extraction. Evaluating the final answers would require expected answers defined by a domain analyst.

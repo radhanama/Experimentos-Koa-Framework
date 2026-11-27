@@ -1,0 +1,111 @@
+%% -*- coding: utf-8; -*-
+%% Small Models, Explicit Knowledge: Per-Model Prompt Calibration for
+%% Ontology-Grounded Extraction
+%%
+%% EDBT submission format: acmart sigconf on A4, single-anonymous review
+%% (names and affiliations stay in the PDF). acmart.cls, ACM-Reference-Format.bst
+%% and edbt-macros.tex are the files of submission_template_EDBT_2027.zip,
+%% unchanged; the preamble below follows edbt-paper-template.tex.
+%% Compile: latexmk -pdf main.tex   (pdfLaTeX + BibTeX)
+%%
+%% Limits (EDBT 2027 call): Experiments, Analysis & Benchmarks, 12 pages,
+%% references and the Artifacts section not counted.
+\documentclass[sigconf,review]{acmart}
+
+%% copied from acmart.cls, but modified to a4paper (EDBT template)
+\geometry{twoside=true, head=13pt,
+     a4paper, % for EDBT: use A4 paper
+     includeheadfoot, columnsep=2pc,
+     top=57pt, bottom=73pt, inner=54pt, outer=54pt,
+     marginparwidth=2pc,heightrounded
+     }%
+
+\AtBeginMaketitle{%
+  \input{edbt-macros}
+}% \AtBeginMaketitle
+
+%%% Packages the article uses (acmart already loads booktabs, graphicx, xcolor, hyperref, natbib)
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{balance}
+
+% characters inputenc does not know
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+
+\emergencystretch=1.5em   % model names do not hyphenate
+\setlist{nosep,leftmargin=*}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\paragrafo}[1]{\textbf{#1}}
+\newcommand{\arial}{\sffamily}
+\newcommand{\ic}[2]{[$#1$,\,$#2$]}   % interval; math mode so that negatives get a minus sign
+
+%% Address of the reproduction repository. It must be public (or an
+%% unmonitored link) AT SUBMISSION: EA&B papers are required to provide artifacts.
+\newcommand{\artifacturl}{\textcolor{red}{[repository URL: to be filled in before submission]}}
+
+\begin{document}
+
+%% EDBT rule: title case. EA&B submissions start the title with "[EA&B]".
+\title[Small Models, Explicit Knowledge]{[EA\&B] Small Models, Explicit Knowledge: Per-Model Prompt Calibration for Ontology-Grounded Extraction}
+
+%% EDBT rule: at least the corresponding author needs a registered ORCID
+%% (ideally all); the author list in CMT must be identical to this one and
+%% cannot change after submission.
+%% Co-authors: Sérgio (advisor) confirmed on 23/11. Antony Seabra (author of
+%% KOA) was suggested by Sérgio and Daniel Schwabe was invited on 20/11;
+%% add each one once he accepts.
+\author{Radhanama Mesiano}
+\email{radha@puc-rio.br}
+%\orcid{0000-0000-0000-0000}   % TODO: ORCID of the corresponding author
+\affiliation{%
+  \institution{Department of Informatics, Pontifical Catholic University of Rio de Janeiro (PUC-Rio)}
+  \city{Rio de Janeiro}
+  \country{Brazil}
+}
+
+\author{Sérgio Lifschitz}
+\email{sergio@inf.puc-rio.br}
+%\orcid{0000-0000-0000-0000}   % TODO
+\affiliation{%
+  \institution{Department of Informatics, Pontifical Catholic University of Rio de Janeiro (PUC-Rio)}
+  \city{Rio de Janeiro}
+  \country{Brazil}
+}
+
+\renewcommand{\shortauthors}{Mesiano and Lifschitz}
+
+\input{secoes/resumo}
+
+\keywords{small language models, knowledge extraction, ontologies, neurosymbolic systems, prompt calibration}
+
+\maketitle
+
+\input{secoes/introducao}
+\input{secoes/relacionados}
+\input{secoes/instancias}
+\input{secoes/pipeline}
+\input{secoes/avaliacao}
+\input{secoes/resultados}
+\input{secoes/bndes}
+\input{secoes/desafios}
+\input{secoes/discussao}
+\input{secoes/ameacas}
+\input{secoes/conclusao}
+
+\input{secoes/agradecimentos}
+\input{secoes/artefatos}
+
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{referencias}
+
+\end{document}

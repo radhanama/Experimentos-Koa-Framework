@@ -22,8 +22,35 @@ de um modelo para outro.
 | `codigo/experimentos/` | Os scripts dos experimentos |
 | `codigo/quempuc/` | O extrator do QuemPUC que os scripts instrumentam, e o commit de onde veio (`COMMIT`) |
 | `codigo/vm/` | Os scripts que encadearam as rodadas na VM, com todas as células |
+| `latex-edbt/` | **O artigo no formato da EDBT** (acmart sigconf, A4), a versão corrente; `latex-en-v2/` é a anterior, no modelo da PUC |
+| `ICS.md`, `analise_ic.py` | Intervalos de confiança e comparações pareadas de todas as tabelas, e o script que os gera |
 | `bndes/` | **Caso BNDES** (contratos): prompts, protocolo, código, avaliação e resultados — sem os contratos, que são documentos do BNDES (ver `bndes/README.md`) |
 | `notas/artigo-modelos.md` | O caderno do experimento: método, resultados, leitura de cada passo, estado da arte |
+
+## Intervalos de confiança (sem chamada de geração)
+
+`python3 analise_ic.py` recalcula, só a partir das saídas guardadas, todo intervalo que o artigo
+traz: Wilson para cada taxa, bootstrap pareado para cada diferença (semente fixa), McNemar, a
+comparação «uma configuração para todos × uma por modelo», a busca de ponta a ponta e o BNDES.
+Escreve `ICS.md` e `dados/ics.json`. Entradas: `dados/por_obra/` (acerto obra a obra de cada
+célula e o gabarito das palavras-chave dos autores, gerados no contêiner por
+`gabarito_autores.py avaliar --por-obra`), `dados/e2e_*.json` e `bndes/dados/analise_fase2.json`.
+
+## Names used in the paper (English) and identifiers in this repository (Portuguese)
+
+| paper | repository | | paper | repository |
+|---|---|---|---|---|
+| `default` | `padrao` | | `uses_method` | `usa_metodo` |
+| `separate` | `separado` | | `applies_to` | `aplica_em` |
+| `short-ids` | `idcurto` | | `proposes` | `propoe` |
+| `batch5` | `lote5` | | `evaluates` | `avalia` |
+| `closed` | `fechado` | | `extends` | `estende` |
+| `open` | `aberto` | | no list | vocabulário `nenhum` |
+| minimal reasoning | `pensar:minimal` | | list of 30 candidates | vocabulário `emb30` |
+
+`central`, `top3`, `literal` and `has_subject_area` are the same in both. Samples: tuning =
+`cen_afinar` + `cen_local`; validation = `cen_validar` + `cen_validar_local`; Psychology =
+`cen_psicologia` + `cen_psicologia_local`.
 
 ## Como reproduzir
 
