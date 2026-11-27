@@ -1,13 +1,13 @@
 \section{The methodology and its two instances}
 \label{sec:instancias}
 
-KCE \cite{seabra2026,seabra2026iswc} builds a knowledge base for a decision in four pillars (Figure~\ref{fig:koa}). \emph{Ontological Unpacking} decomposes the decision objective into concepts, criteria and rules; \emph{Semantic Onboarding} turns documents into facts grounded in the ontology, with the help of a language model; \emph{Semantic Bridging} links the criteria to the facts that support them; and \emph{Knowledge Exploration} answers questions by symbolic reasoning, with the facts behind each answer as its explanation. The language model acts as a translator rather than as a reasoner, and the methodology is independent of the domain: an instance is defined by its documents, its ontology and its decision.
+The methodology \cite{seabra2026,seabra2026iswc} builds a knowledge base for a decision in four pillars (Figure~\ref{fig:metodologia}). \emph{Ontological Unpacking} decomposes the decision objective into concepts, criteria and rules; \emph{Semantic Onboarding} turns documents into facts grounded in the ontology, with the help of a language model; \emph{Semantic Bridging} links the criteria to the facts that support them; and \emph{Knowledge Exploration} answers questions by symbolic reasoning, with the facts behind each answer as its explanation. The language model acts as a translator rather than as a reasoner, and the methodology is independent of the domain: an instance is defined by its documents, its ontology and its decision.
 
 \begin{figure}[tb]
   \centering
-  \resizebox{0.92\columnwidth}{!}{\input{figuras/koa}}
-  \caption{The KCE methodology, adapted from \cite{seabra2026}. Only Semantic Onboarding (in blue) depends on a language model; it is the step whose model is swapped in this study.}
-  \label{fig:koa}
+  \resizebox{0.92\columnwidth}{!}{\input{figuras/metodologia}}
+  \caption{The methodology for constructing and exploring knowledge, adapted from \cite{seabra2026}. Only Semantic Onboarding (in blue) depends on a language model; it is the step whose model is swapped in this study.}
+  \label{fig:metodologia}
 \end{figure}
 
 \paragrafo{QuemPUC.} The first instance is a system in production at PUC-Rio\footnote{\url{https://quempuc.biobd.inf.puc-rio.br}} that answers ``who works on what'' in the university: a question such as ``who applies machine learning to medicine?'' returns the faculty members whose works support the answer, with those works as evidence. It is built from the faculty's public Lattes CVs, the national curriculum platform, and the thesis mentions it as an ongoing application \cite[§8.5]{seabra2026}. The input is many short texts, the titles and abstracts of 7,276 works in Computer Science alone, and the vocabulary is broad and shallow: the CoReO competence ontology and 15,070 CSO and VIVO labels. Onboarding is the most expensive step, since every work goes through the language model, and a locally run model would keep the CV data within the institution. The reference is the keywords declared by the authors.
