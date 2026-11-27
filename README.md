@@ -1,4 +1,24 @@
-# Modelos mais fracos no KOA — material de reprodução
+# Small Models, Explicit Knowledge — reproduction material
+
+Artifacts of the paper *Small Models, Explicit Knowledge: Per-Model Prompt Calibration for
+Ontology-Grounded Extraction* (Mesiano, Seabra, Schwabe, Lifschitz). The paper is in
+`latex-edbt/` (PDF: `artigo-slm-koa-edbt.pdf`). The rest of this README and the notes are in
+Portuguese; the table at the end maps the Portuguese identifiers to the English names used in
+the paper.
+
+| path | content |
+|---|---|
+| `prompts/` | the literal prompt of every configuration, as sent to the model |
+| `dados/` | stored output of every run (one record per work and concept) and the answers of the 34 search questions over each knowledge base |
+| `dados/por_obra/` | author-keyword reference and per-work scores behind the tables |
+| `analise_ic.py`, `ICS.md` | recomputes every confidence interval in the paper from the stored files, without any model call |
+| `codigo/` | experiment scripts and the extractor as it was when the experiments ran |
+| `bndes/` | BNDES instance: protocol, prompts, evaluation code and per-contract scores (no contracts, model outputs or reference outputs, which reproduce BNDES documents) |
+| `RESULTADOS.md`, `METODOLOGIA.md` | every run with its conditions and metrics; the method in detail |
+
+---
+
+# Modelos menores na extração guiada por ontologia — material de reprodução
 
 Material do artigo sobre o uso de LLMs mais baratos na metodologia KOA (Seabra, 2026)
 aplicada ao QuemPUC: onde a qualidade cai, por quê, e como a instrução precisa mudar
