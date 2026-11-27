@@ -1,27 +1,17 @@
-\section{KOA and its two instances}
+\section{The methodology and its two instances}
 \label{sec:instancias}
 
-KOA \cite{seabra2026} builds a knowledge base for a decision in four pillars. \emph{Ontological Unpacking} decomposes the decision objective into concepts, criteria and rules; \emph{Semantic Onboarding} turns documents into facts grounded in the ontology, with the help of a language model; \emph{Semantic Bridging} links the criteria to the facts that support them; and \emph{Knowledge Exploration} answers questions by symbolic reasoning. The language model acts as a translator rather than as a reasoner, and the methodology is independent of the domain: an instance is defined by its documents, its ontology and its decision. This study uses two instances, summarized in Table~\ref{tab:casos}.
+KCE \cite{seabra2026,seabra2026iswc} builds a knowledge base for a decision in four pillars (Figure~\ref{fig:koa}). \emph{Ontological Unpacking} decomposes the decision objective into concepts, criteria and rules; \emph{Semantic Onboarding} turns documents into facts grounded in the ontology, with the help of a language model; \emph{Semantic Bridging} links the criteria to the facts that support them; and \emph{Knowledge Exploration} answers questions by symbolic reasoning, with the facts behind each answer as its explanation. The language model acts as a translator rather than as a reasoner, and the methodology is independent of the domain: an instance is defined by its documents, its ontology and its decision.
 
-\paragrafo{QuemPUC.} The first instance identifies the expertise of PUC-Rio faculty from their Lattes CVs, an application that the KOA thesis itself mentions as ongoing \cite[§8.5]{seabra2026}. Onboarding is the most expensive step of the system, since every published work goes through the language model, and Computer Science alone accounts for 7,276 works. A locally run model would also keep the CV data within the institution.
-
-\paragrafo{BNDES contracts.} The second instance is the one in which KOA was defined: IT service contracts of the Brazilian Development Bank (BNDES), assessed for their cybersecurity criticality. Here the language model must read a whole contract and write facts according to a service-contract ontology based on UFO.
-
-The two instances stress a small model in opposite ways. QuemPUC sends many short texts per call and offers a long list of candidate labels; BNDES sends one long document together with a schema and an output example. A challenge that appears in both is likely to belong to the model; one that appears in only one is likely to belong to the input.
-
-\begin{table}[t]
+\begin{figure}[tb]
   \centering
-  \caption{The two KOA instances and how they put pressure on a small model.}
-  \label{tab:casos}
-  \small
-  \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.45cm}LL@{}}
-    \toprule
-     & \textbf{QuemPUC} & \textbf{BNDES} \\
-    \midrule
-    LLM input & many short texts: titles and abstracts of 7,276 works & few long documents: 68 contracts, from 26,000 to 117,000 characters \\
-    Vocabulary & broad and shallow: CoReO competence ontology and 15,070 CSO/VIVO labels & narrow and deep: UFO-based service contract ontology \\
-    Pressure on a small model & many works per call, many labels & one long document, a rich schema \\
-    Reference & keywords declared by the authors & outputs of the KOA thesis author \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \resizebox{0.92\columnwidth}{!}{\input{figuras/koa}}
+  \caption{The KCE methodology, adapted from \cite{seabra2026}. Only Semantic Onboarding (in blue) depends on a language model; it is the step whose model is swapped in this study.}
+  \label{fig:koa}
+\end{figure}
+
+\paragrafo{QuemPUC.} The first instance is a system in production at PUC-Rio\footnote{\url{https://quempuc.biobd.inf.puc-rio.br}} that answers ``who works on what'' in the university: a question such as ``who applies machine learning to medicine?'' returns the faculty members whose works support the answer, with those works as evidence. It is built from the faculty's public Lattes CVs, the national curriculum platform, and the thesis mentions it as an ongoing application \cite[§8.5]{seabra2026}. The input is many short texts, the titles and abstracts of 7,276 works in Computer Science alone, and the vocabulary is broad and shallow: the CoReO competence ontology and 15,070 CSO and VIVO labels. Onboarding is the most expensive step, since every work goes through the language model, and a locally run model would keep the CV data within the institution. The reference is the keywords declared by the authors.
+
+\paragrafo{BNDES contracts.} The second instance is the one in which the methodology was defined. At the Brazilian Development Bank (BNDES), Contrato360 began as a question-answering system over IT service contracts and was extended to combine documents and databases through LLM agents \cite{seabra2024a,seabra2024b,seabra2025a,seabra2025b,seabra2026a}. When the cybersecurity area asked it which contracts should be prioritized for monitoring, retrieval and prompting were not enough, because criticality is not a property recorded in any contract. Ontological Unpacking makes it explicit, as criteria over factors such as privileged access to internal systems, access to sensitive information, dependence on critical infrastructure and subcontracting. In Onboarding, the language model reads a whole contract, one of 68 with 26,000 to 117,000 characters, and writes each clause as Prolog facts according to a narrow but deep service-contract ontology based on UFO. The reference is the output produced in the thesis.
+
+The two instances stress a small model in opposite ways: many works and many candidate labels per call in QuemPUC, one long document with a rich schema at BNDES. A challenge that appears in both is likely to belong to the model, and one that appears in only one, to the input.

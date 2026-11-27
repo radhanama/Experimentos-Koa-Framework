@@ -1,7 +1,7 @@
 \section{Challenges for small language models}
 \label{sec:desafios}
 
-Reading the two instances together, the failures of the smaller models fall into seven recurring challenges. Table~\ref{tab:desafios} gives the evidence from each instance and the mitigation that worked; the paragraphs below add only what the table cannot carry, namely why each failure happens and where its mitigation stops. Five of the seven can be compensated by calibration. The context budget can be compensated only when the input can be split, and the capability floor cannot be compensated at all.
+Read together, the failures of the smaller models fall into seven recurring challenges (Table~\ref{tab:desafios}). Five of the seven can be compensated by calibration. The context budget can be compensated only when the input can be split, and the capability floor cannot be compensated at all.
 
 \begin{table*}[t]
   \centering
@@ -23,18 +23,4 @@ Reading the two instances together, the failures of the smaller models fall into
   \end{tabularx}
 \end{table*}
 
-\paragrafo{C1. Distraction by prompt content.} The strongest models ignore parts of the prompt that do not fit the input; the weaker ones follow them, whether the part is a candidate list (QuemPUC), a header or an output example (BNDES). Asking the model to ignore the distracting part is not enough; it has to leave the prompt (Section~\ref{sec:resultados}). The mitigation is to keep in the prompt only what should shape the answer, and to move the alignment with the ontology to a deterministic mapping step after a free extraction. It is also where a choice per model pays off: the two models that over-follow the list are the only ones for which a configuration of their own beats the shared one on the tuning sample (Section~\ref{sec:unica}).
-
-\paragrafo{C2. Output structure under batching.} Asking for many items in one structured answer is where small models lose track of which output belongs to which input. The corrections are structural and suit almost every model, including the strongest ones: fewer items per call, identifiers short enough to copy, and an instruction that keeps the items apart.
-
-\paragrafo{C3. Context budget.} The useful context is a property of each model and is reached well before the advertised limit \cite{liu2024,modarressi2025}. In QuemPUC it is a tuning choice, since the works of a call can be split at will. At BNDES it is a hard limit: instruction, schema, output example and contract must share the call, the local models hold 16,000 tokens on a 6~GB GPU, and the example that fits no longer shows the schema. Splitting the contract solves the part that depends on the document, but not the part that depends on the schema; a compact schema description is the open problem.
-
-\paragrafo{C4. Reasoning budget.} Reasoning helps some models and hurts others, and its cost is paid from the same output budget as the answer. The same setting was free for one Gemma model and costly for another of the same family, and the local Gemma needed it off in one instance and on in the other. Reasoning is therefore a per-model and per-instance setting.
-
-\paragrafo{C5. Model-specific noise.} Outputs vary even at low temperature \cite{atil2024}, and the variation is a property of the model. A difference between configurations smaller than this range is not a difference, and the range itself grows as the sample shrinks, as the three-contract tuning at BNDES showed. Noise can also be turned into an advantage, since the union of the concepts of three runs of a cheap model outperformed a single run of an expensive one.
-
-\paragrafo{C6. Ungrounded continuation.} When the output of a long document does not fit one answer, the BNDES notebook asks for a continuation based only on the Prolog already generated, and that is where the invented facts come from. The problem is not specific to small models, but it weighs more on them, because resending the source costs exactly the context they lack. Processing the contract in chunks, so that no continuation is needed, removes it.
-
-\paragrafo{C7. Capability floor.} Below a certain capability, no configuration helps. The floor depends on the step, however: with short input, in Ontological Unpacking and in the semantic ground, models that fail at Onboarding still work. A cheap calibration sample is enough to detect a model below the floor before it is used at scale.
-
-\paragrafo{Operational challenges.} Two practical issues complete the picture: a smaller model is not necessarily a cheaper or faster one, and free API tiers proved unreliable for measurement (Sections~\ref{sec:resultados} and~\ref{sec:bndes}).
+Three points go beyond the table. First, asking a weak model to ignore a distracting part of the prompt is not enough: the part has to leave the prompt, and the alignment with the ontology moves to a deterministic mapping step after a free extraction (C1). Second, the useful context is a property of each model and is reached well before the advertised limit \cite{liu2024,modarressi2025}; it is a tuning choice when the works of a call can be split at will and a hard limit at BNDES, where instruction, schema, example and contract must share 16,000 tokens (C3). Third, outputs vary even at low temperature \cite{atil2024}, so a difference between configurations smaller than the model's own range is not a difference (C5).

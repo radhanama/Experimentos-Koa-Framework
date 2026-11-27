@@ -8,8 +8,8 @@
 %% unchanged; the preamble below follows edbt-paper-template.tex.
 %% Compile: latexmk -pdf main.tex   (pdfLaTeX + BibTeX)
 %%
-%% Limits (EDBT 2027 call): Experiments, Analysis & Benchmarks, 12 pages,
-%% references and the Artifacts section not counted.
+%% Version for the Industrial & Application track: 8 pages (body ends on page 8;
+%% references follow). At least one author with a non-academic affiliation.
 \documentclass[sigconf,review]{acmart}
 
 %% copied from acmart.cls, but modified to a4paper (EDBT template)
@@ -30,7 +30,7 @@
 \usepackage{makecell}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{balance}
 
 % characters inputenc does not know
@@ -50,38 +50,62 @@
 
 %% Address of the reproduction repository. It must be public (or an
 %% unmonitored link) AT SUBMISSION: EA&B papers are required to provide artifacts.
-\newcommand{\artifacturl}{\textcolor{red}{[repository URL: to be filled in before submission]}}
+\newcommand{\artifacturl}{\url{https://github.com/radhanama/Experimentos-Koa-Framework}}
+
+\settopmatter{authorsperrow=4}
 
 \begin{document}
 
-%% EDBT rule: title case. EA&B submissions start the title with "[EA&B]".
-\title[Small Models, Explicit Knowledge]{[EA\&B] Small Models, Explicit Knowledge: Per-Model Prompt Calibration for Ontology-Grounded Extraction}
+%% EDBT rule: title case. (For the EA&B track the title would start with "[EA&B]".)
+\title[Small Models, Explicit Knowledge]{Small Models, Explicit Knowledge: Per-Model Prompt Calibration for Ontology-Grounded Extraction}
 
 %% EDBT rule: at least the corresponding author needs a registered ORCID
 %% (ideally all); the author list in CMT must be identical to this one and
 %% cannot change after submission.
-%% Co-authors: Sérgio (advisor) confirmed on 23/11. Antony Seabra (author of
-%% KOA) was suggested by Sérgio and Daniel Schwabe was invited on 20/11;
-%% add each one once he accepts.
+%% Co-authors: Sérgio (advisor) confirmed on 23/11; Antony Seabra accepted on
+%% 27/11. Daniel Schwabe was added on 27/11.
 \author{Radhanama Mesiano}
 \email{radha@puc-rio.br}
 %\orcid{0000-0000-0000-0000}   % TODO: ORCID of the corresponding author
 \affiliation{%
-  \institution{Department of Informatics, Pontifical Catholic University of Rio de Janeiro (PUC-Rio)}
+  \institution{Department of Informatics, PUC-Rio}
+  \city{Rio de Janeiro}
+  \country{Brazil}
+}
+
+%% Antony Seabra accepted on 27/11 (author of KCE; BNDES = non-academic affiliation,
+%% required by the Industrial & Application track). TODO: confirm with him the
+%% affiliation line, the e-mail and the ORCID before submitting.
+\author{Antony Seabra}
+\email{antonyseabra@gmail.com}   % address Sérgio used on 27/11; confirm with Antony
+\orcid{0009-0007-9459-8216}
+\affiliation{%
+  \institution{Brazilian Development Bank (BNDES)}
+  \city{Rio de Janeiro}
+  \country{Brazil}
+}
+
+%% Daniel Schwabe: included on 27/11 at the first author's request. Affiliation as in
+%% his papers with Seabra and Lifschitz (PUC-Rio); confirm with him.
+\author{Daniel Schwabe}
+\email{dschwabe@gmail.com}
+\orcid{0000-0003-4347-2940}
+\affiliation{%
+  \institution{Department of Informatics, PUC-Rio}
   \city{Rio de Janeiro}
   \country{Brazil}
 }
 
 \author{Sérgio Lifschitz}
 \email{sergio@inf.puc-rio.br}
-%\orcid{0000-0000-0000-0000}   % TODO
+\orcid{0000-0003-3073-3734}
 \affiliation{%
-  \institution{Department of Informatics, Pontifical Catholic University of Rio de Janeiro (PUC-Rio)}
+  \institution{Department of Informatics, PUC-Rio}
   \city{Rio de Janeiro}
   \country{Brazil}
 }
 
-\renewcommand{\shortauthors}{Mesiano and Lifschitz}
+\renewcommand{\shortauthors}{Mesiano et al.}
 
 \input{secoes/resumo}
 

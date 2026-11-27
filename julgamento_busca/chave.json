@@ -1,0 +1,587 @@
+{
+ "A1|Marley Maria Bernardes Rebuzzi Vellasco": {
+  "prod": 1,
+  "25lite_padrao": 3
+ },
+ "A1|Karla Tereza Figueiredo Leite": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 3
+ },
+ "A1|Marcos Kalinowski": {
+  "prod": 3,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A2|Sergio Lifschitz": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A2|Marco Antonio Casanova": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "A2|Antonio Luz Furtado": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "A3|Sidnei Paciornik": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 1
+ },
+ "A3|Patrick Nigri Happ": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 1
+ },
+ "A3|Raul Queiroz Feitosa": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 2,
+  "gemma4e4b": 2
+ },
+ "A4|Sergio Lifschitz": {
+  "prod": 1,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 1
+ },
+ "A4|Marco Antonio Casanova": {
+  "prod": 2,
+  "25lite_padrao": 1,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3
+ },
+ "A4|Edward Hermann Haeusler": {
+  "prod": 3,
+  "25lite_top3": 1
+ },
+ "A5|Marcos Kalinowski": {
+  "prod": 1,
+  "25lite_top3": 1
+ },
+ "A5|Karla Tereza Figueiredo Leite": {
+  "prod": 2,
+  "25lite_top3": 3
+ },
+ "A5|Juliana Arriel": {
+  "prod": 3
+ },
+ "A6|Alessandro Fabricio Garcia": {
+  "prod": 1,
+  "25lite_padrao": 2,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "A6|Simone Diniz Junqueira Barbosa": {
+  "prod": 2,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "A6|Juliana Arriel": {
+  "prod": 3,
+  "25lite_padrao": 1,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A7|Juliana Arriel": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A7|Alessandro Fabricio Garcia": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "A7|Marcos Kalinowski": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "A8|Markus Endler": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A8|Vitor Pinheiro de Almeida": {
+  "prod": 2,
+  "gemma4e4b": 3
+ },
+ "A8|Carlos José Pereira de Lucena": {
+  "prod": 3,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "A9|Karla Tereza Figueiredo Leite": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A9|Jonatas dos Santos Grosman": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "A9|Simone Diniz Junqueira Barbosa": {
+  "prod": 3
+ },
+ "A10|Karla Tereza Figueiredo Leite": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "A10|Marley Maria Bernardes Rebuzzi Vellasco": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "A10|Marco Aurelio Cavalcanti Pacheco": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "A11|Marcelo Gattass": {
+  "prod": 1,
+  "25lite_padrao": 2,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 1
+ },
+ "A11|Luiz Fernando Campos Ramos Martha": {
+  "prod": 2,
+  "25lite_padrao": 1,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 2
+ },
+ "A11|Alberto Barbosa Raposo": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 3
+ },
+ "B1|Sergio Lifschitz": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "B2|Simone Diniz Junqueira Barbosa": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "B3|Markus Endler": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "C1|propositional_logics_complexity": {
+  "prod": 1
+ },
+ "C1|propriedade_sub_formula": {
+  "prod": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "C1|memory_performance": {
+  "prod": 3
+ },
+ "C2|Alessandro Fabricio Garcia": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "C2|Carlos José Pereira de Lucena": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "C2|Tatiana Escovedo": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "C3|Edward Hermann Haeusler": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "C3|Arthur Cezar de Araujo Ituassu Filho": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "C3|Daniel Schwabe": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "C4|OPLA-Tool-ASP: a Tool to Prevent Architectural Smells in Search-based Product Line Architecture Design": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "C4|An efficient approach for reviewing security-related aspects in agile requirements specifications of web applications": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "C4|On the Use of GPT to Reveal Common Questions in Developers? Discussions": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "C5|285": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "C6|Leonardo Lima Gomes": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "C6|Luiz Eduardo Teixeira Brandão": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "C6|Adriano Pilatti": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "D1|Marcos Kalinowski": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D1|Ivan Mathias Filho": {
+  "prod": 2,
+  "25lite_padrao": 3,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 2
+ },
+ "D1|Karla Tereza Figueiredo Leite": {
+  "prod": 3,
+  "25lite_top3": 3,
+  "gemma4e4b": 3
+ },
+ "D2|Luiz Fernando Gomes Soares": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D2|Sérgio Colcher": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "D2|Renato Fontoura de Gusmão Cerqueira": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "gemma4e4b": 3
+ },
+ "D3|Karla Tereza Figueiredo Leite": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D3|Marley Maria Bernardes Rebuzzi Vellasco": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "D3|Marco Aurelio Cavalcanti Pacheco": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "D4|Sergio Lifschitz": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D4|Antonio Luz Furtado": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "D4|Karin Koogan Breitman": {
+  "prod": 3
+ },
+ "D5|Marco Antonio Casanova": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D5|Karla Tereza Figueiredo Leite": {
+  "prod": 2,
+  "25lite_padrao": 3,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 2
+ },
+ "D5|Glauco José de Oliveira Rodrigues": {
+  "prod": 3
+ },
+ "D6|Sergio Lifschitz": {
+  "prod": 1,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D6|Marco Antonio Casanova": {
+  "prod": 2,
+  "25lite_padrao": 2,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2,
+  "gemma4e4b": 2
+ },
+ "D6|Antonio Luz Furtado": {
+  "prod": 3,
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "D7|Karla Tereza Figueiredo Leite": {
+  "prod": 1,
+  "25lite_top3": 2,
+  "31lite_central_nenhum": 2
+ },
+ "D7|Alberto Barbosa Raposo": {
+  "prod": 2,
+  "25lite_padrao": 1,
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1
+ },
+ "D7|Marley Maria Bernardes Rebuzzi Vellasco": {
+  "prod": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3
+ },
+ "D8|computacao": {
+  "prod": 1
+ },
+ "D8|ubiquitous_computing_environments": {
+  "prod": 2
+ },
+ "D8|auto_sintonia": {
+  "prod": 3
+ },
+ "A4|Karin Koogan Breitman": {
+  "25lite_padrao": 3
+ },
+ "A8|Anderson Oliveira da Silva": {
+  "25lite_padrao": 3,
+  "31lite_central_nenhum": 3
+ },
+ "A9|Marley Maria Bernardes Rebuzzi Vellasco": {
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 3
+ },
+ "C1|theorem_provers": {
+  "25lite_padrao": 1,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3
+ },
+ "C1|cache_performance": {
+  "25lite_padrao": 2
+ },
+ "C1|grafos_mimp": {
+  "25lite_padrao": 3,
+  "gemma4e4b": 3
+ },
+ "D1|Markus Endler": {
+  "25lite_padrao": 2
+ },
+ "D4|Rogério Luís de Carvalho Costa": {
+  "25lite_padrao": 3,
+  "25lite_top3": 3,
+  "31lite_central_nenhum": 3
+ },
+ "D5|Paulo Augusto Silva Veloso": {
+  "25lite_padrao": 2,
+  "25lite_top3": 3,
+  "gemma4e4b": 3
+ },
+ "D7|Wouter Caarls": {
+  "25lite_padrao": 2
+ },
+ "D7|Raul Queiroz Feitosa": {
+  "25lite_padrao": 3
+ },
+ "D8|database_systems": {
+  "25lite_padrao": 1,
+  "25lite_top3": 2,
+  "gemma4e4b": 1
+ },
+ "D8|outer_tuning": {
+  "25lite_padrao": 2,
+  "25lite_top3": 3,
+  "gemma4e4b": 2
+ },
+ "D8|fine_tuning_learning": {
+  "25lite_padrao": 3
+ },
+ "A1|Helio Côrtes Vieira Lopes": {
+  "25lite_top3": 3
+ },
+ "A5|Helio Côrtes Vieira Lopes": {
+  "25lite_top3": 2
+ },
+ "A8|Adriano Francisco Branco": {
+  "25lite_top3": 3
+ },
+ "C1|logica_proposicional": {
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 1
+ },
+ "D8|bioinformatics": {
+  "25lite_top3": 1,
+  "31lite_central_nenhum": 3
+ },
+ "A1|Juliana Arriel": {
+  "31lite_central_nenhum": 3,
+  "gemma4e4b": 2
+ },
+ "A3|Sérgio Colcher": {
+  "31lite_central_nenhum": 3
+ },
+ "A4|Jorge Calmon de Almeida Biolchini": {
+  "31lite_central_nenhum": 1,
+  "gemma4e4b": 2
+ },
+ "D1|Alessandro Fabricio Garcia": {
+  "31lite_central_nenhum": 2
+ },
+ "D2|Noemi de La Rocque Rodriguez": {
+  "31lite_central_nenhum": 3
+ },
+ "D5|Daniel Schwabe": {
+  "31lite_central_nenhum": 2
+ },
+ "D8|mobile_computing": {
+  "31lite_central_nenhum": 1
+ },
+ "D8|database": {
+  "31lite_central_nenhum": 2
+ },
+ "E2|Marley Maria Bernardes Rebuzzi Vellasco": {
+  "31lite_central_nenhum": 1
+ },
+ "A3|Karla Tereza Figueiredo Leite": {
+  "gemma4e4b": 3
+ },
+ "A4|Carlos José Pereira de Lucena": {
+  "gemma4e4b": 3
+ },
+ "D4|Marco Antonio Casanova": {
+  "gemma4e4b": 3
+ },
+ "D8|ontology": {
+  "gemma4e4b": 3
+ }
+}

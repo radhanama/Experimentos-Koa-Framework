@@ -1,0 +1,22 @@
+% The KCE methodology (adapted from Fig. 4.1 of Seabra's thesis). The step in blue is the one whose LLM is swapped.
+\definecolor{destaque}{HTML}{2A6FDB}
+\begin{tikzpicture}[
+    font=\small,
+    caixa/.style={draw=black!60, rounded corners=3pt, text width=3.25cm, minimum height=0.95cm, align=center, inner sep=2.5pt},
+    trocada/.style={caixa, draw=destaque, line width=1.1pt, fill=destaque!10},
+    larga/.style={caixa, text width=5.2cm},
+    seta/.style={-{Stealth[length=2.2mm]}, draw=black!60, line width=0.7pt},
+    node distance=0.38cm and 0.7cm
+  ]
+  \node[caixa] (obj) {\textbf{Decision objective}\\[-1pt]{\footnotesize\color{black!65}what needs to be determined}};
+  \node[caixa, right=of obj] (doc) {\textbf{Data sources}\\[-1pt]{\footnotesize\color{black!65}documents, databases}};
+  \node[caixa, below=of obj] (unp) {\textbf{Ontological Unpacking}\\[-1pt]{\footnotesize\color{black!65}concepts, criteria, rules}};
+  \node[trocada, below=of doc] (onb) {\textbf{Semantic Onboarding}\\[-1pt]{\footnotesize LLM: text $\rightarrow$ grounded facts}};
+  \node[larga, below=0.5cm of $(unp.south)!0.5!(onb.south)$] (bri) {\textbf{Semantic Bridging}\\[-1pt]{\footnotesize\color{black!65}criteria linked to the facts that support them}};
+  \node[larga, below=of bri] (exp) {\textbf{Knowledge Exploration}\\[-1pt]{\footnotesize\color{black!65}symbolic reasoning: answer + explanation}};
+  \draw[seta] (obj) -- (unp);
+  \draw[seta] (doc) -- (onb);
+  \draw[seta] (unp.south) -- (unp.south |- bri.north);
+  \draw[seta] (onb.south) -- (onb.south |- bri.north);
+  \draw[seta] (bri) -- (exp);
+\end{tikzpicture}
