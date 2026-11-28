@@ -362,10 +362,11 @@ def validacao_grande(saida: dict, linhas: list[str]) -> None:
     uids = sorted(next(iter(cel.values())))
     h = lambda k: [float(cel[k][u][0]) for u in uids]
     unica = ("separado+idcurto+lote5", "emb30")
-    propria = {"2.5-flash-lite": unica, "3.1-flash-lite": ("central", "nenhum"), "3.5-flash-lite": ("literal", "nenhum")}
+    propria = {"2.5-flash-lite": unica, "3.1-flash-lite": ("central", "nenhum"), "3.5-flash-lite": ("literal", "nenhum"),
+               "2.5-flash": ("padrao+lote5", "emb30"), "3.5-flash": ("padrao+lote5", "emb30")}
     reg = saida.setdefault("validacao_grande", {"obras": len(uids)})
     linhas += [f"\n## Validação maior (CC, {len(uids)} obras com palavra-chave, 15 docentes fora do ajuste e da validação)\n",
-               "Só os três modelos Gemini lite; quase todas as obras só têm título.\n",
+               "Cinco modelos Gemini (três lite, dois flash); quase todas as obras só têm título.\n",
                "| modelo | padrão [IC] | única [IC] | própria [IC] | única − padrão [IC] | própria − padrão [IC] | própria − única [IC] |",
                "|---|---|---|---|---|---|---|"]
     def taxa(x):
@@ -382,7 +383,7 @@ def validacao_grande(saida: dict, linhas: list[str]) -> None:
                       f"{'—' if cfg == unica else dif(o, u)} |")
     ref = h(("2.5-flash-lite",) + unica)
     linhas.append("\nCalibrado de cada modelo − calibrado da produção (2.5-flash-lite):")
-    for m in ("3.1-flash-lite", "3.5-flash-lite"):
+    for m in ("3.1-flash-lite", "3.5-flash-lite", "2.5-flash", "3.5-flash"):
         o = h((m,) + propria[m])
         reg[m]["menos_producao_ic"] = boot_dif(o, ref, random.Random(SEMENTE))
         linhas.append(f"- {m}: {dif(o, ref)}")
