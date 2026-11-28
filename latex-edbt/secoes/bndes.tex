@@ -13,7 +13,7 @@ Of the 68 contracts, 46 have a reference in valid Prolog and are not the example
 
 Since the contracts follow a single template, only the items specific to each contract are compared: each fact is broken down into items, those present in 3 or more of the 66 reference files are discarded as boilerplate, and the rest are matched one to one within the same clause by token overlap. F1 is the average per contract, and an uncovered contract counts as zero; comparing one contract's reference with another's gives a floor of 0.03. Because a reference run may omit correct facts, each item is also checked against the contract text: it is \emph{grounded} when 80\% of its tokens appear in the contract (the reference is 99.6\% grounded).
 
-Two problems were corrected during the runs. The pre-registered metric matched whole facts and scored zero for models that write one fact per obligation; it became item-level, the 200 runs were rescored and both versions were published, which altered the choice for two models. The notebook counted a contract with a lost call as complete; such a contract is now redone. The free tier was the least reliable part of the study, with 9\% of the calls to gemma-4-31b failing against 0.2\% for the paid Gemini models.
+Two problems were corrected during the runs. The pre-registered metric matched whole facts and scored zero for models that write one fact per obligation; it became item-level, the 200 runs were rescored and both versions were published, which altered the choice for two models. The notebook counted a contract with a lost call as complete; such a contract is now redone. On the free tier, 9\% of the calls to gemma-4-31b failed, against 0.2\% for the paid Gemini models.
 
 \input{tabelas/bndes}
 

@@ -16,7 +16,7 @@ With the default prompt, the models lie far apart. On the validation sample, the
   \label{fig:psicologia}
 \end{figure}
 
-The strongest models barely benefit from calibration because they already ignore an unsuitable candidate list on their own. The weaker ones, by contrast, tend to follow it even when it does not correspond to the work. An example illustrates this difference. For the work ``Optimization of Reservoir Development Plan Using the System OCTOPUS'', 2.5-flash returns \emph{oil well placement} and \emph{reservoir optimization}, whereas 3.1-flash-lite returns only \emph{intelligent computing}, which is the faculty member's area, copied from the prompt header.
+The strongest models barely benefit because they already ignore an unsuitable candidate list; the weaker ones follow it. For the work ``Optimization of Reservoir Development Plan Using the System OCTOPUS'', 2.5-flash returns \emph{oil well placement} and \emph{reservoir optimization}, whereas 3.1-flash-lite returns only \emph{intelligent computing}, the faculty member's area, copied from the prompt header.
 
 Three settings proved decisive, and the same adjustment can help one model and hurt another. \emph{The candidate list}: in Psychology, telling the 3.x lite models to ignore the list left them near 0.20, while removing it (with \cod{central}) brought them to 0.63--0.67. \emph{The format of the call}: batches of 5 works with short identifiers made the local models usable, raising the coverage of gemma3:4b from 0.34 to above 0.91, and helped even 3.5-flash. \emph{Reasoning}: the minimum level cost gemma-4-26b nothing and made it 4 to 13 times faster, but cost gemma-4-31b 14 to 22 points.
 

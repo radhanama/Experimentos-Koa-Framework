@@ -5,7 +5,7 @@ The methodology \cite{seabra2026,seabra2026iswc} builds a knowledge base for a d
 
 \begin{figure}[tb]
   \centering
-  \resizebox{0.92\columnwidth}{!}{\input{figuras/metodologia}}
+  \resizebox{0.84\columnwidth}{!}{\input{figuras/metodologia}}
   \caption{The methodology for constructing and exploring knowledge, adapted from \cite{seabra2026}. Only Semantic Onboarding (in blue) depends on a language model; it is the step whose model is swapped in this study.}
   \label{fig:metodologia}
 \end{figure}
@@ -14,4 +14,4 @@ The methodology \cite{seabra2026,seabra2026iswc} builds a knowledge base for a d
 
 \paragrafo{BNDES contracts.} The second instance is the one in which the methodology was defined. At the Brazilian Development Bank (BNDES), Contrato360 began as a question-answering system over IT service contracts and was extended to combine documents and databases through LLM agents \cite{seabra2024a,seabra2024b,seabra2025a,seabra2025b,seabra2026a}. When the cybersecurity area asked it which contracts should be prioritized for monitoring, retrieval and prompting were not enough, because criticality is not a property recorded in any contract. Ontological Unpacking makes it explicit, as criteria over factors such as privileged access to internal systems, access to sensitive information, dependence on critical infrastructure and subcontracting. In Onboarding, the language model reads a whole contract, one of 68 with 26,000 to 117,000 characters, and writes each clause as Prolog facts according to a narrow but deep service-contract ontology based on UFO. The reference is the output produced in the thesis.
 
-The two instances stress a small model in opposite ways: many works and many candidate labels per call in QuemPUC, one long document with a rich schema at BNDES. A challenge that appears in both is likely to belong to the model, and one that appears in only one, to the input.
+A challenge that appears in both instances is likely to belong to the model, and one that appears in only one, to the input.
